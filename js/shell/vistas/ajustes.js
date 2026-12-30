@@ -117,6 +117,9 @@ export async function vistaAjustes(main, ctx) {
       h('p.dato', {}, h('span', {}, 'Versión'), h('span.suave', {}, `Shell ${ctx.version}`)),
       h('div.campo', {}, bAct),
     ),
+    h('h2.titulo-seccion', {}, 'Diagnóstico'),
+    h('p.suave', {}, `Registro local de tiempos y errores, opcional. Ahora: ${ajustes().datos.diagnostico ? 'activado' : 'desactivado'}.`),
+    h('p', {}, h('a.enlace', { href: '#/ajustes/diagnostico' }, 'Ver diagnóstico')),
     h('p', {}, h('a.enlace', { href: './pruebas/' }, 'Páginas de prueba de la Fase 0')),
     h('div.estado-fijo', {}, estado),
   );

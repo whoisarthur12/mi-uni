@@ -3,17 +3,18 @@ import { h, $, $$ } from '../core/dom.js';
 import { startRouter } from '../core/router.js';
 import { temaActual, fijarTema, siguienteTema, NOMBRE_TEMA, alCambiarTema } from '../core/theme.js';
 import { registrarSW, aplicarActualizacion } from '../core/sw-client.js';
-import { diag } from '../core/hooks.js';
+import { diag, codigoDeError } from '../core/diag.js';
 import { vistaInicio } from './vistas/inicio.js';
 import { vistaProyectos } from './vistas/proyectos.js';
 import { vistaAjustes } from './vistas/ajustes.js';
 import { vistaModulo } from './vistas/modulo.js';
 import { vistaProyecto } from './vistas/proyecto.js';
+import { vistaDiagnostico } from './vistas/diagnostico.js';
 
 const RUTAS = [
   { pattern: '/', name: 'inicio' }, { pattern: '/proyectos', name: 'proyectos' },
   { pattern: '/ajustes', name: 'ajustes' }, { pattern: '/m/:id', name: 'modulo' },
-  { pattern: '/proyectos/:id', name: 'proyecto' },
+  { pattern: '/proyectos/:id', name: 'proyecto' }, { pattern: '/ajustes/diagnostico', name: 'diagnostico' },
 ];
 
 export function iniciarShell({ version, extras = {} } = {}) {
@@ -28,11 +29,11 @@ export function iniciarShell({ version, extras = {} } = {}) {
   alCambiarTema(pintarTema); fijarTema(temaActual());
 
   $('#aplicar-actualizacion').addEventListener('click', aplicarActualizacion);
-  registrarSW({ alHaberActualizacion: ctx.mostrarActualizacion }).catch((e) => diag('sw:error', { message: e.message }));
+  registrarSW({ alHaberActualizacion: ctx.mostrarActualizacion }).catch((e) => diag('sw:error', { modulo: 'nucleo', exito: false, codigo: codigoDeError(e) }));
 
   startRouter(window, RUTAS, async (r) => {
     const mio = ++turno;
-    try { actual?.desmontar?.(); } catch (e) { diag('modulo:desmontar', { message: e.message }); }
+    try { actual?.desmontar?.(); } catch (e) { diag('modulo:desmontar', { modulo: 'nucleo', exito: false, codigo: codigoDeError(e) }); }
     // Un diálogo abierto de la pantalla anterior (p. ej., pedir contraseña) se cierra como «Cancelar».
     for (const d of document.querySelectorAll('dialog.dialogo[open]')) d.close('no');
     actual = null;
@@ -42,12 +43,13 @@ export function iniciarShell({ version, extras = {} } = {}) {
     main.replaceChildren(zona);
     const enModulo = r.name === 'modulo';
     $('.volver').hidden = !enModulo; $('.marca').hidden = enModulo;
-    const pest = enModulo ? 'inicio' : r.name === 'proyecto' ? 'proyectos' : r.name;
+    const pest = enModulo ? 'inicio' : r.name === 'proyecto' ? 'proyectos' : r.name === 'diagnostico' ? 'ajustes' : r.name;
     $$('.pestanas a').forEach((a) => (a.dataset.pest === pest ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     if (r.name === 'inicio') await vistaInicio(zona, ctx);
     else if (r.name === 'proyectos') await vistaProyectos(zona, ctx);
     else if (r.name === 'ajustes') await vistaAjustes(zona, ctx);
-    else if (r.name === 'proyecto') await vistaProyecto(zona, ctx, r.params.id);
+    else if (r.name === 'proyecto') await vistaProyecto(zona, ctx, r.params.id, { resaltar: r.query.archivo });
+    else if (r.name === 'diagnostico') await vistaDiagnostico(zona, ctx);
     else if (enModulo) {
       const m = await vistaModulo(zona, ctx, r.params.id);
       if (mio !== turno) { m?.desmontar?.(); return; } // el usuario ya navegó a otra parte
@@ -58,6 +60,5 @@ export function iniciarShell({ version, extras = {} } = {}) {
     document.title = `${h1 ? h1.firstChild.textContent.replace(/\.\s*$/, '').trim() : 'Mi Uni'} — Mi Uni`;
     if (!primera) { scrollTo(0, 0); main.focus({ preventScroll: true }); }
     primera = false;
-    diag('ruta', { name: r.name });
   });
 }

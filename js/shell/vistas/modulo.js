@@ -3,7 +3,8 @@ import { icono } from '../../core/icons.js';
 import { herramienta } from '../registry.js';
 import { preguntarSW, registro } from '../../core/sw-client.js';
 import { downloadModule, isComplete, removeModule } from '../../core/offline.js';
-import { diag } from '../../core/hooks.js';
+import { diag, codigoDeError } from '../../core/diag.js';
+import { crearCanal } from '../../core/events.js';
 
 /** Tarjeta «Usar sin conexión» para módulos con archivos pesados (ADR-005). */
 async function tarjetaOffline(id) {
@@ -30,6 +31,7 @@ async function tarjetaOffline(id) {
   };
   bDesc.addEventListener('click', async () => {
     bDesc.disabled = true; pista.hidden = false;
+    const t0 = performance.now();
     navigator.storage?.persist?.().catch(() => {}); // Firefox puede pedir permiso: no se espera.
     try {
       const r = await downloadModule({ manifestUrl, cacheName, onProgress: ({ done, total }) => {
@@ -38,10 +40,11 @@ async function tarjetaOffline(id) {
         texto.textContent = `Descargando ${fmtMB(done)} de ${fmtMB(total)}`;
       } });
       await preguntarSW('CLEANUP').catch(() => {});
-      diag('offline:descarga', { id, bytes: r.bytes });
+      diag('offline:descarga', { modulo: id, exito: true, duracionMs: performance.now() - t0, bytes: r.bytes });
       await refrescar();
     } catch (e) {
       texto.textContent = `La descarga no terminó: ${e.message} Puedes reintentar; lo ya verificado no se vuelve a bajar.`;
+      diag('offline:descarga', { modulo: id, exito: false, codigo: codigoDeError(e), duracionMs: performance.now() - t0 });
     } finally { bDesc.disabled = false; pista.hidden = true; }
   });
   bQuitar.addEventListener('click', async () => { await removeModule(cacheName); await refrescar(); });
@@ -60,16 +63,22 @@ export async function vistaModulo(main, ctx, id) {
   const cargando = h('p.cargando', { role: 'status' }, 'Cargando…');
   main.append(zona, cargando);
   let mod;
+  const t0 = performance.now();
   try {
     mod = (await t.cargar()).default;
+    diag('modulo:carga', { modulo: id, exito: true, duracionMs: performance.now() - t0 });
   } catch (e) {
+    diag('modulo:carga', { modulo: id, exito: false, codigo: codigoDeError(e), duracionMs: performance.now() - t0 });
     cargando.replaceWith(h('p.estado-error', {}, navigator.onLine
       ? `No se pudo cargar la herramienta (${e.message}).`
       : 'Sin conexión y esta herramienta no está guardada en el teléfono. Ábrela una vez con internet.'));
     return null;
   }
   cargando.hidden = true;
-  await mod.montar(zona, ctx);
+  // Cada módulo recibe su propio canal de eventos: sus suscripciones se cancelan solas al desmontarlo.
+  const events = crearCanal(id);
+  const desmontar = () => { try { mod.desmontar?.(); } finally { events.cerrar(); } };
+  try { await mod.montar(zona, { ...ctx, events }); } catch (e) { desmontar(); throw e; }
   if (t.offline) main.append(await tarjetaOffline(id));
-  return mod;
+  return { desmontar };
 }

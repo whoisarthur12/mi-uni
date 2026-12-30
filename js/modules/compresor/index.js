@@ -3,7 +3,7 @@ import { h, fmtMB, descargarBlob } from '../../core/dom.js';
 import { icono } from '../../core/icons.js';
 import { confirmar, pedirTexto } from '../../core/dialogo.js';
 import { clasificarEntrada, marcarTrabajo, cierreAnterior } from '../../core/memoria.js';
-import { diag, publicar } from '../../core/hooks.js';
+import { diag, codigoDeError } from '../../core/diag.js';
 import { listarProyectos, listarRecursos, leerRecurso, guardarRecurso, crearProyecto } from '../../core/proyectos.js';
 import { diagnosticarPdf, pintarPagina, cifradoPorPropietario } from '../../engines/pdf/motores.js';
 import { analizar, comprimir } from './motor.js';
@@ -133,11 +133,11 @@ export default {
       const t0 = performance.now();
       try {
         const r = await comprimir(st.bytes, modo, { password: st.password, analisis: st.analisis, signal: ctrl.signal, alAvanzar: pintarProgreso });
-        diag('compresor:fin', { entrada: st.bytes.length, salida: r.archivos.map((x) => x.bytes), pasadas: r.pasadas, ms: r.ms, escalera: r.escalera || 0 });
+        diag('compresor:fin', { modulo: 'compresor', exito: true, duracionMs: r.ms, modo: modo.tipo === 'objetivo' ? 1 : 0, entrada: st.bytes.length, salida: r.archivos.reduce((a, x) => a + x.bytes, 0), partes: r.archivos.length, pasadas: r.pasadas, escalera: r.escalera || 0 });
         mostrarResultado(r, modo);
       } catch (e) {
         if (e.name === 'AbortError') avisar('Cancelado. Tu archivo no se modificó.');
-        else { avisar(`No se pudo comprimir: ${e.message}`); diag('compresor:error', { message: e.message, ms: Math.round(performance.now() - t0) }); }
+        else { avisar(`No se pudo comprimir: ${e.message}`); diag('compresor:fin', { modulo: 'compresor', exito: false, codigo: codigoDeError(e), duracionMs: performance.now() - t0, entrada: st.bytes.length }); }
         opciones.hidden = false;
       } finally { fin(); progreso.hidden = true; ctrl = null; }
     }
@@ -185,7 +185,6 @@ export default {
           h('p.suave.pequeno', {}, `${r.pasadas} ${r.pasadas === 1 ? 'pasada' : 'pasadas'} en ${(r.ms / 1000).toLocaleString('es', { maximumFractionDigits: 1 })} s. Tu archivo original no se modificó.`),
         )), comparar);
       resultado.querySelector('.ventana').focus();
-      publicar('compresor:resultado', { bytes: total, partes: r.archivos.length });
       pintarComparacion(comparar, r).catch((e) => { comparar.replaceChildren(h('p.suave.pequeno', {}, `No se pudo mostrar la comparación (${e.message}).`)); });
       opciones.hidden = false; bComprimir.textContent = 'Comprimir otra vez';
     }
@@ -225,7 +224,7 @@ export default {
           if (n == null) return;
           pid = (await crearProyecto(n)).id;
         }
-        for (let i = 0; i < blobs.length; i++) await guardarRecurso(pid, blobs[i], { nombre: nombres[i], origen: 'Comprimir PDF' });
+        for (let i = 0; i < blobs.length; i++) await guardarRecurso(pid, blobs[i], { nombre: nombres[i], origen: 'compresor' });
         avisar(`Guardado en el proyecto (${blobs.length} ${blobs.length === 1 ? 'archivo' : 'archivos'}). Recuerda respaldarlo.`);
       } catch (e) { avisar(`No se pudo guardar: ${e.message}`); }
     }

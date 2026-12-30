@@ -6,8 +6,11 @@ import { fmtFecha } from '../../core/ajustes-modelo.js';
 import { obtenerProyecto, listarRecursos, leerRecurso, borrarRecurso, borrarProyecto, renombrarProyecto } from '../../core/proyectos.js';
 import { estadoRespaldo, fraseRespaldo } from '../../core/respaldo.js';
 import { marcaEstado, respaldar } from './proyectos.js';
+import { herramienta } from '../registry.js';
 
-export async function vistaProyecto(main, ctx, id) {
+const nombreOrigen = (o) => herramienta(o)?.nombre || o; // id del módulo → nombre visible
+
+export async function vistaProyecto(main, ctx, id, { resaltar } = {}) {
   const a = await cargarAjustes();
   const estado = h('p.suave', { role: 'status' });
   const avisar = (t) => { estado.textContent = t; };
@@ -22,8 +25,8 @@ export async function vistaProyecto(main, ctx, id) {
     }
     const rs = await listarRecursos(id);
     const e = estadoRespaldo(p, new Date(), a.datos.avisoRespaldoDias);
-    const filas = rs.map((r) => h('li.recurso', {},
-      h('span.recurso-texto', {}, h('span.recurso-nombre', {}, r.nombre), h('span.suave.pequeno', {}, `${fmtMB(r.size)} · ${fmtFecha(r.creado, a.region.zonaHoraria)}${r.origen ? ` · ${r.origen}` : ''}`)),
+    const filas = rs.map((r) => h('li.recurso', r.id === resaltar ? { 'aria-current': 'true', tabindex: '-1' } : {},
+      h('span.recurso-texto', {}, h('span.recurso-nombre', {}, r.nombre), h('span.suave.pequeno', {}, `${fmtMB(r.size)} · ${fmtFecha(r.creado, a.region.zonaHoraria)}${r.origen ? ` · ${nombreOrigen(r.origen)}` : ''}`)),
       h('button.pildora.pildora-sec', { type: 'button', 'aria-label': `Descargar ${r.nombre}`, on: { click: async () => { const b = await leerRecurso(r.id); descargarBlob(b, r.nombre); } } }, 'Descargar'),
       h('button.pildora.pildora-sec', { type: 'button', 'aria-label': `Quitar ${r.nombre}`, on: { click: async () => {
         if (!(await confirmar('¿Quitar este archivo del proyecto?', `«${r.nombre}» se borrará de este teléfono. Si tienes una copia ZIP, ahí sigue.`, { aceptar: 'Quitar', peligro: true }))) return;
@@ -56,4 +59,8 @@ export async function vistaProyecto(main, ctx, id) {
     );
   };
   await pintar();
+  // Desde el buscador: lleva la vista al archivo elegido (solo la primera vez).
+  const marcado = resaltar && cuerpo.querySelector('.recurso[aria-current]');
+  if (marcado) requestAnimationFrame(() => { marcado.scrollIntoView({ block: 'center' }); marcado.focus({ preventScroll: true }); });
+  resaltar = null;
 }

@@ -243,6 +243,7 @@ main { max-width: 40rem; margin: 0 auto; padding: 0 max(20px, env(safe-area-inse
 /* Proyectos */
 .tarjeta-proy .acciones-fila { margin-top: 4px; }
 .recurso { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 12px 0; }
+.recurso[aria-current] { box-shadow: inset 3px 0 0 var(--naranja); margin: 0 calc(-1 * var(--relleno)); padding-left: var(--relleno); padding-right: var(--relleno); outline: none; }
 .recurso-texto { flex: 1 1 12rem; min-width: 0; display: flex; flex-direction: column; }
 .recurso-nombre { overflow-wrap: anywhere; }
 .progreso-linea { display: grid; gap: 6px; }
@@ -264,3 +265,7 @@ input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--tinta);
 .comp-antes { position: absolute; inset: 0 auto auto 0; }
 .comp-controles { display: flex; align-items: center; gap: var(--paso); margin: 6px 0 var(--paso); }
 .lista-dialogo { max-height: 50vh; overflow: auto; margin: 0; }
+.reporte { width: 100%; margin-top: var(--ritmo); padding: 12px 14px; border: 1px solid var(--borde-campo); border-radius: var(--radio); background: var(--lienzo); color: var(--tinta); font: .8125rem/1.5 ui-monospace, monospace; }
+.intro { margin-bottom: var(--ritmo); }
+.dato { gap: var(--paso); }
+.dato > span + span { flex: none; text-align: right; white-space: nowrap; } /* el valor no se parte; la etiqueta sí */
