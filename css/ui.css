@@ -332,3 +332,7 @@ input[type=range] { width: 100%; min-height: 44px; accent-color: var(--tinta); }
 /* Asa de 44×44 px para el dedo; el círculo visible es pequeño. */
 .firma-asa { position: absolute; right: -22px; bottom: -22px; width: 44px; height: 44px; cursor: nwse-resize; }
 .firma-asa::after { content: ''; position: absolute; inset: 14px; border-radius: 50%; background: var(--tinta); border: 2px solid var(--lienzo); }
+
+/* Rellenar formulario */
+.bloque { display: block; }
+#campos textarea { min-height: 6.5rem; resize: vertical; }
