@@ -72,6 +72,16 @@ export function crearEditor() {
       const r = await pedir('porTamano', { doc, max, titulo }, { signal, alProgreso });
       return r.salidas.map((s) => ({ ...s, datos: new Uint8Array(s.datos) }));
     },
+    /**
+     * Números de página y/o marca de agua sobre una copia (engines/pdf/estampar.js). `imagen`: Blob PNG/JPG o null.
+     * Con `indices` solo esas páginas (vista previa; los números siguen siendo los del documento entero).
+     */
+    async estampar(doc, { numeros, marca, imagen, indices, titulo, signal, alProgreso } = {}) {
+      await asegurarAbiertos(signal);
+      const img = imagen ? { bytes: await imagen.arrayBuffer(), tipo: imagen.type } : undefined;
+      const r = await pedir('estampar', { doc, numeros, marca, imagen: img, indices, titulo }, { signal, alProgreso, transfer: img ? [img.bytes] : [] });
+      return { ...r, datos: new Uint8Array(r.datos) };
+    },
     async cerrar(doc) { abiertos.delete(doc); if (w && !reabrir) await pedir('cerrar', { doc }).catch(() => {}); },
     terminar() { terminar(); abiertos.clear(); reabrir = false; },
     get vivo() { return !!w; },
