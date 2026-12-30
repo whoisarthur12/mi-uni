@@ -23,7 +23,7 @@ Mediciones en Chromium 158, Firefox 155 y WebKit 26.6 (Linux, contenedor de 4 vC
 | S3 Office→PDF | Fase 7 | Fidelidad y tamaño de LibreOffice WASM (>100 MB en Pages) | Sin empezar |
 
 ## Pendientes de dispositivo y del dueño
-1. **Modelo del iPhone** (y navegador): fija los presupuestos de memoria (ADR-003 y ADR-010) en lugar de los 3 GB supuestos.
+1. ~~Modelo del iPhone~~ → **iPhone 14 Pro Max, iOS 26** (30-dic-2026). Falta medir en él el tope real de una pestaña para recalibrar ADR-003 y ADR-010.
 2. **PDFs reales** (en `tests/real/`, solo los toca el dueño): calibrar el compresor; escaneos JBIG2/JPX para pdf.js.
 3. **S11, prueba de 8 días hasta el 2-dic-2026.**
 4. Mediciones en el iPhone con «Copiar resultados»: S1, S5, S11 y S12 (pasos en `spikes/s10-plataforma/README.md`).

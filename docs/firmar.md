@@ -31,7 +31,7 @@ La pantalla dice que es **una firma visible, como la de tinta, y no una firma di
 ## Decisiones
 - **Las firmas guardadas no entran en la copia completa** (`backup.js`). Están en IndexedDB, almacén `ajustes`, clave
   `firmas`, fuera del objeto de ajustes. Una firma es un dato sensible y se vuelve a dibujar en segundos.
-  **Pendiente de confirmar por el dueño.**
+  **Aceptado por el dueño (30-dic-2026)**, igual que «Guardarla en este teléfono» marcada por defecto.
 - **Coordenadas.** Las de la colocación son fracciones de la página **tal como se ve**, con la esquina superior
   izquierda como origen, igual que en la pantalla. `rectFirma` y `aPagina` las llevan a la página teniendo en cuenta
   `/Rotate` y la CropBox, y la imagen se gira con la página. Medido con pdfium en 0°, 90°, 180° y 270°: cae donde se

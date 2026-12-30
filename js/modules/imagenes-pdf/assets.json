@@ -1,0 +1,11 @@
+{
+ "module": "imagenes-pdf",
+ "version": 1,
+ "files": [
+  {
+   "path": "../../vendor/cantoo-pdf-lib-2.11.1/pdf-lib.esm.min.js",
+   "size": 614304,
+   "sha256": "ac197f002ca7b6f7789334be108ee13a97928b561eafa774d303d43bb7dd7fd1"
+  }
+ ]
+}

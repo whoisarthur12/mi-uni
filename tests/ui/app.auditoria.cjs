@@ -91,6 +91,18 @@ module.exports = {
       await p.waitForSelector('button:has-text("Elegir un PDF")');
       const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('button:has-text("Elegir un PDF")')]); await fc.setFiles(`${FX}/sint-formulario.pdf`);
       await p.waitForSelector('#campos [data-campo]', { timeout: 60000 }); } }] : []),
+    { nombre: 'imagenes-pdf-vacio', hash: '#/m/imagenes-pdf', preparar: (p) => p.waitForSelector('button:has-text("Elegir imágenes")') },
+    { nombre: 'imagenes-pdf-lista', hash: '#/m/imagenes-pdf', preparar: async (p) => {
+      await p.waitForSelector('button:has-text("Elegir imágenes")');
+      const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAEAAAAAwCAIAAAAuKetIAAAAU0lEQVR4nO3PQQ3AIADAQEANEpGIrIngcVnSU9DOfe74s6UDXjWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaB90JcByOCc2PwAAAAASUVORK5CYII=', 'base64');
+      const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('button:has-text("Elegir imágenes")')]);
+      await fc.setFiles([{ name: 'foto 1.png', mimeType: 'image/png', buffer: png }, { name: 'foto 2.png', mimeType: 'image/png', buffer: png }]);
+      await p.waitForSelector('#lista-imagenes li'); } },
+    { nombre: 'pdf-imagenes-vacio', hash: '#/m/pdf-imagenes', preparar: (p) => p.waitForSelector('button:has-text("Elegir un PDF")') },
+    ...(FX ? [{ nombre: 'pdf-imagenes-opciones', hash: '#/m/pdf-imagenes', preparar: async (p) => {
+      await p.waitForSelector('button:has-text("Elegir un PDF")');
+      const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('button:has-text("Elegir un PDF")')]); await fc.setFiles(`${FX}/sint-texto-30p.pdf`);
+      await p.waitForSelector('#resumen-pdf-imagenes:has-text("px")', { timeout: 60000 }); await p.check('#paginas-rango'); } }] : []),
     { nombre: 'no-encontrado', hash: '#/nada' },
   ],
 };

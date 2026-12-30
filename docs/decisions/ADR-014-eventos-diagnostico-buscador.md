@@ -1,6 +1,6 @@
 # ADR-014 — Eventos, diagnóstico local y buscador (bloque 5)
 
-- **Estado:** propuesta (30-dic-2026). Pendiente de que el dueño la apruebe con el PR.
+- **Estado:** aceptada por el dueño (30-dic-2026).
 - **Contexto:** ADR-011 dejó para después del Compresor y antes del MVP tres requisitos de la Fase 1 de INSTRUCTIONS: los puntos 6, 7 y 8 (eventos, diagnóstico y buscador). Hasta ahora existían como puntos de enganche mínimos en `js/core/hooks.js`: un bus sin catálogo, un registro en memoria y un filtro de herramientas. Ese archivo desaparece.
 
 ## Decisión
