@@ -181,6 +181,18 @@ async function caso(n) {
       await foto('proyecto-compartir');
       return p.evaluate(() => window.__compartido);
     });
+    await paso('9 ajustes: almacenamiento y red; inicio por categorías', async () => {
+      await ir('#/ajustes', '#uso-proyectos');
+      await p.waitForFunction(() => !/Calculando/.test(document.querySelector('#uso-proyectos')?.closest('.grupo')?.textContent || 'Calculando'));
+      const almacen = await p.$eval('#uso-proyectos', (e) => e.closest('.grupo').innerText.replace(/\n+/g, ' | '));
+      const red = await p.$eval('#peticiones', (e) => e.closest('.grupo').innerText.replace(/\n+/g, ' | '));
+      const bloq = await p.evaluate(async () => { const N = await import('./js/core/net-guard.js'); try { await N.fetchLocal('https://ejemplo.invalid/x'); } catch {} return N.registroRed(); });
+      await p.locator('#peticiones').scrollIntoViewIfNeeded(); await foto('ajustes-almacen-red');
+      await ir('#/', '.titulo-cat');
+      const cats = await p.$$eval('.titulo-cat', (e) => e.map((x) => `${x.textContent}:${x.nextElementSibling.children.length}`));
+      await foto('inicio-categorias');
+      return { almacen, red, bloqueadas: bloq.bloqueadas, ultimaBloqueada: JSON.stringify(bloq.ultimas.at(-1)), cats };
+    });
     r.errores = errs; r.peticionesAjenas = ajenas;
   } finally { await ctx.close(); fs.rmSync(dir, { recursive: true, force: true }); }
   return r;

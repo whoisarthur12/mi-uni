@@ -2,6 +2,8 @@ import { h, fmtMB } from '../../core/dom.js';
 import { formulario as abrirFormulario } from '../../core/dialogo.js';
 import { exportarTodo, leerRespaldo, importarTodo } from '../../core/backup.js';
 import { elegirArchivos, guardarArchivo } from '../../core/files.js';
+import { resumenAlmacen, nivelCuota, fmtTamano } from '../../core/almacen.js';
+import { registroRed } from '../../core/net-guard.js';
 import { TEMAS, NOMBRE_TEMA, temaActual, fijarTema } from '../../core/theme.js';
 import { buscarActualizacion } from '../../core/sw-client.js';
 import { ajustes, cargarAjustes, guardarAjustes, reemplazarAjustes, sePuedeGuardar } from '../../core/ajustes.js';
@@ -130,6 +132,45 @@ export async function vistaAjustes(main, ctx) {
     } catch (e) { verProgreso(''); avisar(`No se terminó: ${e.message}`); }
   }
 
+  // Almacenamiento (cuenta propia; la estimación del navegador solo como guía)
+  const almacen = h('div.grupo', {}, h('p.dato', {}, h('span', {}, 'Calculando…')));
+  const pintarAlmacen = async () => {
+    let s; try { s = await resumenAlmacen(); } catch (e) { almacen.replaceChildren(h('p.dato', {}, h('span', {}, `No se pudo calcular: ${e.message}`))); return; }
+    const nivel = nivelCuota(s.estimacion);
+    const pedir = h('button.pildora.pildora-sec', { type: 'button', on: { click: async () => {
+      const ok = await navigator.storage?.persist?.().catch(() => false);
+      avisar(ok ? 'El navegador no borrará estos datos por su cuenta.' : 'El navegador no lo concedió. En iPhone ayuda instalar la app en la pantalla de inicio. Respalda tus proyectos igualmente.');
+      await pintarAlmacen();
+    } } }, 'Pedir que no se borren');
+    almacen.replaceChildren(
+      h('p.dato', {}, h('span', {}, 'Proyectos'), h('span.suave', { id: 'uso-proyectos' }, `${fmtMB(s.proyectos)} · ${s.archivos} ${s.archivos === 1 ? 'archivo' : 'archivos'}`)),
+      h('p.dato', {}, h('span', {}, 'Papelera'), h('span.suave', {}, s.papelera ? fmtMB(s.papelera) : 'Vacía')),
+      h('p.dato', {}, h('span', {}, 'Herramientas sin conexión'), h('span.suave', { id: 'uso-offline' }, s.sinConexion ? fmtMB(s.sinConexion) : 'Ninguna descargada')),
+      s.estimacion ? h('p.dato', {}, h('span', {}, 'Según el navegador'), h('span.suave', {}, `${fmtTamano(s.estimacion.uso)} de ${fmtTamano(s.estimacion.cuota)}`)) : '',
+      nivel === 'poco' || nivel === 'critico' ? h('p.estado-error', {}, nivel === 'critico' ? 'Casi no queda espacio: vacía la papelera o respalda y quita proyectos antes de guardar más.' : 'Queda poco espacio: considera vaciar la papelera o respaldar y quitar proyectos viejos.') : '',
+      h('p.dato', {}, h('span', {}, 'Protección contra borrado'), h('span.suave', { id: 'persistente' }, s.persistente == null ? 'No disponible' : s.persistente ? 'Activada' : 'Sin activar')),
+      s.persistente === false ? h('div.campo', {}, pedir) : '',
+    );
+  };
+  pintarAlmacen();
+
+  // Red: qué se conectó en esta pestaña (net-guard)
+  const red = h('div.grupo', {});
+  const pintarRed = () => {
+    const rr = registroRed();
+    red.replaceChildren(
+      h('p.dato', {}, h('span', {}, 'Conexión'), h('span.suave', { id: 'en-linea' }, navigator.onLine ? 'Con internet' : 'Sin internet')),
+      h('p.dato', {}, h('span', {}, 'Adónde se conecta la app'), h('span.suave', {}, `Solo a ${location.host}`)),
+      h('p.dato', {}, h('span', {}, 'Peticiones en esta sesión'), h('span.suave', { id: 'peticiones' }, `${rr.permitidas}${rr.bloqueadas ? ` · ${rr.bloqueadas} bloqueadas` : ''}`)),
+      h('p.suave.pequeno', {}, 'Mi Uni solo baja sus propios archivos de este sitio. Tus documentos, tu perfil y tus proyectos nunca se envían.'),
+    );
+  };
+  pintarRed();
+  const enLinea = () => pintarRed();
+  addEventListener('online', enLinea); addEventListener('offline', enLinea);
+  // La vista no tiene desmontar(): el oyente se quita solo cuando el nodo deja de estar en el documento.
+  const vigia = setInterval(() => { if (!red.isConnected) { removeEventListener('online', enLinea); removeEventListener('offline', enLinea); clearInterval(vigia); } }, 5000);
+
   const bAct = h('button.pildora.pildora-sec', { type: 'button', on: { click: async () => {
     avisar('Buscando…');
     const r = await buscarActualizacion();
@@ -155,6 +196,10 @@ export async function vistaAjustes(main, ctx) {
       h('button.pildora.pildora-sec', { type: 'button', on: { click: copiaCompleta } }, 'Exportar todo'),
       h('button.pildora.pildora-sec', { type: 'button', on: { click: restaurarCopia } }, 'Restaurar una copia'),
     ),
+    h('h2.titulo-seccion', {}, 'Almacenamiento'),
+    almacen,
+    h('h2.titulo-seccion', {}, 'Red'),
+    red,
     h('h2.titulo-seccion', {}, 'App'),
     h('div.grupo', {},
       h('p.dato', {}, h('span', {}, 'Versión'), h('span.suave', {}, `Shell ${ctx.version}`)),

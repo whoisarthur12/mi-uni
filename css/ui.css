@@ -273,3 +273,5 @@ input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--tinta);
 .recurso-apilado .recurso-texto { flex-basis: 100%; }
 .soltando { outline: 2px dashed var(--naranja); outline-offset: 6px; border-radius: var(--radio); }
 @media (hover: none), (pointer: coarse) { .solo-puntero { display: none; } }
+.titulo-cat { font-size: 14px; font-weight: 500; color: var(--secundario); margin: calc(var(--ritmo) * .5) 0 var(--paso); }
+.titulo-seccion + .titulo-cat { margin-top: 0; }
