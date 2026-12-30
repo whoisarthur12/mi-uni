@@ -23,6 +23,13 @@ module.exports = {
       await p.evaluate((i) => { location.hash = `#/proyectos/${i}`; }, id); await p.waitForSelector('.recurso'); } },
     { nombre: 'proyectos-lista', hash: '#/proyectos', preparar: (p) => p.waitForSelector('.tarjeta-proy') },
     { nombre: 'inicio-con-proyectos', hash: '#/', preparar: (p) => p.waitForSelector('.lista') },
+    { nombre: 'buscar-resultados', hash: '#/', preparar: async (p) => { await p.waitForSelector('.lista'); await p.fill('input[type=search]', 'informe'); await p.waitForSelector('text=Archivos'); } },
+    { nombre: 'proyecto-resaltado', hash: '#/', preparar: async (p) => { await p.waitForSelector('.lista'); await p.fill('input[type=search]', 'informe'); await p.click('#contenido .fila-proy a[href*=archivo]'); await p.waitForSelector('.recurso[aria-current]'); } },
+    { nombre: 'diagnostico-apagado', hash: '#/ajustes/diagnostico', preparar: (p) => p.waitForSelector('#diag-activo') },
+    { nombre: 'diagnostico-con-datos', hash: '#/ajustes/diagnostico', preparar: async (p) => {
+      await p.waitForSelector('#diag-activo'); if (!(await p.isChecked('#diag-activo'))) { await p.check('#diag-activo'); await p.waitForTimeout(100); }
+      await p.evaluate(async () => { const D = await import('./js/core/diag.js'); for (let i = 0; i < 12; i++) D.diag('compresor:fin', { modulo: 'compresor', exito: i !== 3, duracionMs: 3000 + i * 700 }); await D.diagAlDia(); });
+      await p.evaluate(() => { location.hash = '#/ajustes'; }); await p.waitForSelector('.segmentos'); await p.evaluate(() => { location.hash = '#/ajustes/diagnostico'; }); await p.waitForSelector('#contenido .lista .recurso'); } },
     { nombre: 'ajustes', hash: '#/ajustes', preparar: (p) => p.waitForSelector('[data-clave=papel]') },
     { nombre: 'ajustes-guardado', hash: '#/ajustes', preparar: async (p) => { await p.waitForSelector('[data-clave=papel]'); await p.selectOption('[data-clave=papel]', 'a4'); await p.waitForFunction(() => /Guardado/.test(document.querySelector('.estado-fijo p')?.textContent || '')); } },
     { nombre: 'no-encontrado', hash: '#/nada' },
