@@ -93,6 +93,8 @@ export async function abrirVista(bytes, { password } = {}) {
   let cola = Promise.resolve();
   return {
     paginas: doc.numPages,
+    /** Tamaño de la página `numero` (1…) tal como se ve (con giro y CropBox), en puntos. */
+    async tamano(numero) { const v = (await doc.getPage(numero)).getViewport({ scale: 1 }); return { w: v.width, h: v.height }; },
     /** Pinta la página `numero` (1…) con el lado mayor = ladoCss. Se encolan: una a la vez. */
     pintar(numero, canvas, ladoCss = 120) {
       const t = cola.then(async () => {

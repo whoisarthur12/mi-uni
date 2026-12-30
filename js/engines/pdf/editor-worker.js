@@ -10,12 +10,14 @@
 //  - estampar { doc, numeros?, marca?, imagen?: { bytes, tipo }, indices?, previa?, titulo? } → { datos, paginas }
 //              números de página y/o marca de agua (engines/pdf/estampar.js). Con `indices` solo esas páginas (vista
 //              previa). Error TEXTO si el texto lleva caracteres que la fuente no escribe.
+//  - firmar  { doc, colocaciones: [{ indice, x, y, w }], imagen: { bytes, tipo }, indices?, titulo? } → { datos, paginas }
+//              la firma en las páginas indicadas (fracciones de la página tal como se ve; estampar.js: rectFirma)
 //  - cerrar  { doc }
 import { cargarPdfLib } from './motores.js';
 import { openForEdit } from './pdf-open.js';
 import { checkInput, checkOutput, AVISO_GUARDA } from './output-guard.js';
 import { pesosPaginas } from './pesos.js';
-import { dibujarNumeros, dibujarMarca, caracteresInvalidos, FORMATOS } from './estampar.js';
+import { dibujarNumeros, dibujarMarca, dibujarFirma, caracteresInvalidos, FORMATOS } from './estampar.js';
 
 const docs = new Map(); // doc → { pdf, tinta }
 
@@ -174,6 +176,31 @@ async function estampar({ doc, numeros, marca, imagen, indices, titulo }, progre
   if (!g.ok) throw Object.assign(new Error(`${AVISO_GUARDA} (${g.motivo})`), { code: 'GUARDA' });
   return { datos: datos.buffer, paginas: g.paginas, transfer: [datos.buffer] };
 }
+async function firmar({ doc, colocaciones, imagen, titulo }, progreso) {
+  const L = await cargarPdfLib();
+  const d = docs.get(doc);
+  if (!d) throw Object.assign(new Error('El PDF ya no está abierto; vuelve a elegirlo.'), { code: 'DOC_CERRADO' });
+  if (!colocaciones?.length) throw Object.assign(new Error('Coloca la firma en al menos una página.'), { code: 'VACIO' });
+  progreso({ fase: 'copiar' });
+  const indices = d.pdf.getPageIndices();
+  const out = await L.PDFDocument.create({ updateMetadata: false });
+  const pags = (await out.copyPages(d.pdf, indices)).map((p) => out.addPage(p));
+  let img;
+  try { img = imagen.tipo === 'image/png' ? await out.embedPng(imagen.bytes) : await out.embedJpg(imagen.bytes); }
+  catch { throw Object.assign(new Error('No se pudo leer la imagen de la firma. Usa un PNG o un JPG.'), { code: 'IMAGEN' }); }
+  progreso({ fase: 'estampar' });
+  for (const col of colocaciones) {
+    if (!pags[col.indice]) throw Object.assign(new Error(`La página ${col.indice + 1} no existe.`), { code: 'PAGINA' });
+    dibujarFirma(L, pags[col.indice], img, col);
+  }
+  if (titulo) out.setTitle(titulo);
+  out.setProducer('Mi Uni'); out.setCreator('Mi Uni');
+  progreso({ fase: 'verificar' });
+  const datos = await out.save({ useObjectStreams: true });
+  const g = await checkOutput(L, datos, { expectedPages: indices.length, expectInk: d.tinta });
+  if (!g.ok) throw Object.assign(new Error(`${AVISO_GUARDA} (${g.motivo})`), { code: 'GUARDA' });
+  return { datos: datos.buffer, paginas: g.paginas, transfer: [datos.buffer] };
+}
 // Página que no está en la vista previa: se cuenta para la numeración pero no se dibuja en ella.
 const fantasma = { getCropBox: () => ({ x: 0, y: 0, width: 1, height: 1 }), getRotation: () => ({ angle: 0 }), drawText() {} };
 
@@ -187,6 +214,7 @@ self.onmessage = async ({ data }) => {
     else if (op === 'partes') r = await partes(data, progreso);
     else if (op === 'porTamano') r = await porTamano(data, progreso);
     else if (op === 'estampar') r = await estampar(data, progreso);
+    else if (op === 'firmar') r = await firmar(data, progreso);
     else if (op === 'cerrar') { docs.delete(data.doc); r = true; }
     else throw new Error(`Operación desconocida: ${op}`);
     const transfer = r?.transfer || []; if (r?.transfer) delete r.transfer;

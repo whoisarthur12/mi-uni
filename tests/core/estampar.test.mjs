@@ -4,10 +4,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { writeFileSync, mkdtempSync } from 'node:fs';
+import { writeFileSync, readFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { planNumeros, cajaVisual, aPagina, origenCentrado, FORMATOS, dibujarNumeros, dibujarMarca, caracteresInvalidos } from '../../js/engines/pdf/estampar.js';
+import { planNumeros, cajaVisual, aPagina, origenCentrado, FORMATOS, dibujarNumeros, dibujarMarca, dibujarFirma, rectFirma, caracteresInvalidos } from '../../js/engines/pdf/estampar.js';
 
 const L = await import('../../js/vendor/cantoo-pdf-lib-2.11.1/pdf-lib.esm.min.js');
 
@@ -66,5 +66,35 @@ print(json.dumps(out))`;
     const cx = (g.x0 + g.x1) / 2; const cy = (g.y0 + g.y1) / 2;
     assert.ok(Math.abs(cx - g.w / 2) < 6 && Math.abs(cy - g.h / 2) < 8, `marca centrada: ${JSON.stringify(g)}`);
     assert.ok(g.x1 - g.x0 > g.y1 - g.y0, 'marca horizontal tal como se ve');
+  }
+});
+
+test('firma: rectángulo desde arriba a la izquierda, como en la pantalla', () => {
+  const c = cajaVisual({ x: 0, y: 0, width: 600, height: 800 }, 0);
+  assert.deepEqual(rectFirma(c, { x: 0.5, y: 0.1, w: 0.25 }, 0.5), { u: 300, v: 800 - 80 - 75, ancho: 150, alto: 75 });
+});
+
+test('al renderizar, la firma cae arriba a la derecha tal como se ve (0/90/180/270°)', { skip: !hayPdfium && 'sin pypdfium2' }, async () => {
+  const d = await L.PDFDocument.create();
+  for (const r of [0, 90, 180, 270]) { const p = d.addPage([400, 600]); p.setRotation(L.degrees(r)); p.setCropBox(20, 40, 360, 520); }
+  const dir = mkdtempSync(join(tmpdir(), 'miuni-fir-'));
+  // Firma de prueba: PNG rojo de 200×100 (PIL viene con pypdfium2 en este entorno).
+  execFileSync('python3', ['-I', '-c', 'import sys; from PIL import Image; Image.new("RGB",(200,100),(230,25,25)).save(sys.argv[1])', join(dir, 'f.png')]);
+  const emb = await d.embedPng(readFileSync(join(dir, 'f.png')));
+  for (const pg of d.getPages()) dibujarFirma(L, pg, emb, { x: 0.6, y: 0.05, w: 0.3 });
+  writeFileSync(join(dir, 'f.pdf'), await d.save());
+  const py = `import sys,json,pypdfium2 as P
+out=[]
+for pg in P.PdfDocument(sys.argv[1]):
+  im=pg.render(scale=1).to_pil().convert('RGB'); w,h=im.size; px=im.load()
+  pts=[(x,y) for y in range(0,h,2) for x in range(0,w,2) if px[x,y][0]>150 and px[x,y][1]<100]
+  out.append({"w":w,"h":h,"x0":min(p[0] for p in pts),"x1":max(p[0] for p in pts),"y0":min(p[1] for p in pts),"y1":max(p[1] for p in pts)})
+print(json.dumps(out))`;
+  const r = JSON.parse(execFileSync('python3', ['-I', '-c', py, join(dir, 'f.pdf')]).toString());
+  for (const [i, g] of r.entries()) {
+    const W = g.w, H = g.h;
+    // Esperado: x de 0,6·W a 0,9·W, y de 0,05·H hacia abajo, alto = 0,3·W·(100/200).
+    const ok = Math.abs(g.x0 - 0.6 * W) < 4 && Math.abs(g.x1 - 0.9 * W) < 4 && Math.abs(g.y0 - 0.05 * H) < 4 && Math.abs((g.y1 - g.y0) - 0.15 * W) < 5;
+    assert.ok(ok, `página ${i + 1} (${[0, 90, 180, 270][i]}°): ${JSON.stringify(g)}`);
   }
 });

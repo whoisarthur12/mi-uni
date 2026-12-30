@@ -1,14 +1,15 @@
 // Flujo común de las herramientas que estampan sobre un PDF (Numerar páginas, Marca de agua; CONTEXT §9.3):
 // elegir el PDF, vista previa REAL (se estampa una página en el worker y se pinta con pdf.js), aplicar con progreso y
 // cancelar, y el resultado (descargar, guardar en…, compartir, guardar en un proyecto). El original no se toca.
-import { h, fmtMB, descargarBlob } from '../../core/dom.js';
+import { h, fmtMB } from '../../core/dom.js';
+import { ventanaResultado } from '../../core/resultado.js';
 import { icono } from '../../core/icons.js';
 import { confirmar } from '../../core/dialogo.js';
 import { clasificarEntrada, marcarTrabajo } from '../../core/memoria.js';
 import { MODELOS } from '../../core/memoria-modelo.js';
 import { diag, codigoDeError } from '../../core/diag.js';
-import { elegirArchivos, zonaSoltar, guardarArchivo, puedeElegirDondeGuardar, puedeCompartir, compartirArchivos, comoArchivo, aceptaArchivo } from '../../core/files.js';
-import { elegirPdfDeProyecto, guardarEnProyectoUI } from '../../core/elegir-proyecto.js';
+import { elegirArchivos, zonaSoltar, comoArchivo, aceptaArchivo } from '../../core/files.js';
+import { elegirPdfDeProyecto } from '../../core/elegir-proyecto.js';
 import { abrirVista } from '../../engines/pdf/motores.js';
 import { crearEditor } from '../../engines/pdf/editor.js';
 import { abrirParaEditar } from '../../engines/pdf/abrir-ui.js';
@@ -132,21 +133,9 @@ export function herramientaEstampar(cfg) {
       }
 
       function mostrar(blob, nombre, paginas) {
-        const archivo = comoArchivo(blob, nombre, 'application/pdf');
-        resultado.replaceChildren(h('div.ventana', { tabindex: '-1', 'aria-labelledby': `t-res-${cfg.id}` },
-          h('div.ventana-barra', {}, h('span.ventana-puntos', { 'aria-hidden': 'true' }), h('span', { id: `t-res-${cfg.id}` }, 'PDF listo')),
-          h('div.ventana-cuerpo', {},
-            h('p.cifra', {}, `${paginas} ${paginas === 1 ? 'página' : 'páginas'} · ${fmtMB(blob.size)}`),
-            h('p.suave', { id: `nombre-${cfg.id}` }, nombre),
-            st.archivo.restringido ? h('p.suave.pequeno', {}, 'Las restricciones del PDF original no se conservan en este.') : '',
-            h('p.suave.pequeno', {}, 'Se comprobó que abre y que tiene todas sus páginas. El original no se tocó.'),
-            h('div.acciones', {},
-              h('button.pildora.pildora-prim', { type: 'button', on: { click: () => descargarBlob(blob, nombre) } }, 'Descargar'),
-              puedeElegirDondeGuardar() ? h('button.pildora.pildora-sec', { type: 'button', on: { click: async () => { if ((await guardarArchivo(blob, nombre)) === 'guardado') avisar('Guardado donde elegiste.'); } } }, 'Guardar en…') : '',
-              puedeCompartir([archivo]) ? h('button.pildora.pildora-sec', { type: 'button', on: { click: () => compartirArchivos([archivo], { titulo: nombre }) } }, 'Compartir') : '',
-              h('button.pildora.pildora-sec', { type: 'button', on: { click: async () => { const m = await guardarEnProyectoUI([blob], [nombre], { origen: cfg.id }); if (m) avisar(m); } } }, 'Guardar en un proyecto')))));
-        resultado.hidden = false; avisar('');
-        resultado.firstChild.focus();
+        ventanaResultado(resultado, { id: cfg.id, blob, nombre, paginas, origen: cfg.id, avisar,
+          avisos: st.archivo.restringido ? ['Las restricciones del PDF original no se conservan en este.'] : [] });
+        avisar('');
       }
 
       limpiar.push(() => clearTimeout(reloj));

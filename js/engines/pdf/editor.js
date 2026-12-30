@@ -82,6 +82,13 @@ export function crearEditor() {
       const r = await pedir('estampar', { doc, numeros, marca, imagen: img, indices, titulo }, { signal, alProgreso, transfer: img ? [img.bytes] : [] });
       return { ...r, datos: new Uint8Array(r.datos) };
     },
+    /** Firma (Blob PNG/JPG) en las colocaciones dadas: [{ indice, x, y, w }] en fracciones de la página tal como se ve. */
+    async firmar(doc, { colocaciones, imagen, titulo, signal, alProgreso } = {}) {
+      await asegurarAbiertos(signal);
+      const img = { bytes: await imagen.arrayBuffer(), tipo: imagen.type };
+      const r = await pedir('firmar', { doc, colocaciones, imagen: img, titulo }, { signal, alProgreso, transfer: [img.bytes] });
+      return { ...r, datos: new Uint8Array(r.datos) };
+    },
     async cerrar(doc) { abiertos.delete(doc); if (w && !reabrir) await pedir('cerrar', { doc }).catch(() => {}); },
     terminar() { terminar(); abiertos.clear(); reabrir = false; },
     get vivo() { return !!w; },
