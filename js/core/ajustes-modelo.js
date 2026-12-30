@@ -22,7 +22,7 @@ export const POR_DEFECTO = Object.freeze({
   perfil: { nombre: '', universidad: '', facultad: '', carrera: '', matricula: '', ciudad: '' },
   formato: { estiloCita: 'apa', papel: 'carta', margenCm: 2.54, fuente: 'Times New Roman', tamanoPt: 12 },
   region: { zonaHoraria: 'America/Santo_Domingo', idioma: 'es' },
-  datos: { avisoRespaldoDias: 7 },
+  datos: { avisoRespaldoDias: 7, diagnostico: false }, // diagnóstico local: opt-in (CONTEXT §8.8)
 });
 
 const MAX_TEXTO = 120;
@@ -53,7 +53,7 @@ export function normalizar(entrada = {}) {
       tamanoPt: numero(f.tamanoPt, 9, 16, P.formato.tamanoPt, 0.5),
     },
     region: { zonaHoraria: zonaValida(r.zonaHoraria) ? r.zonaHoraria : P.region.zonaHoraria, idioma: 'es' },
-    datos: { avisoRespaldoDias: numero(d.avisoRespaldoDias, 1, 60, P.datos.avisoRespaldoDias, 1) },
+    datos: { avisoRespaldoDias: numero(d.avisoRespaldoDias, 1, 60, P.datos.avisoRespaldoDias, 1), diagnostico: d.diagnostico === true },
   };
 }
 
