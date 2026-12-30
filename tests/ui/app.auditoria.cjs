@@ -58,6 +58,16 @@ module.exports = {
       const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('button:has-text("Elegir un PDF")')]); await fc.setFiles(`${FX}/sint-texto-30p.pdf`);
       await p.waitForSelector('#meta-dividir'); await p.fill('#rangos', '1-40'); await p.waitForSelector('#resumen-partes.estado-error');
       await p.fill('#rangos', '1-10, 11-20, 21-'); await p.click('button:has-text("Dividir")'); await p.waitForSelector('.ventana :text("listas")', { timeout: 60000 }); } }] : []),
+    ...(FX ? [{ nombre: 'numerar-opciones', hash: '#/m/numerar', preparar: async (p) => {
+      await p.waitForSelector('button:has-text("Elegir un PDF")');
+      const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('button:has-text("Elegir un PDF")')]); await fc.setFiles(`${FX}/sint-texto-30p.pdf`);
+      await p.waitForFunction(() => /tal como quedará/.test(document.getElementById('previa-numerar')?.textContent || ''), null, { timeout: 60000 });
+      await p.fill('#inicio-num', '-3'); await p.waitForSelector('#error-numerar:not([hidden])'); } },
+    { nombre: 'marca-opciones', hash: '#/m/marca', preparar: async (p) => {
+      await p.waitForSelector('button:has-text("Elegir un PDF")');
+      const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('button:has-text("Elegir un PDF")')]); await fc.setFiles(`${FX}/sint-texto-30p.pdf`);
+      await p.waitForFunction(() => /tal como quedará/.test(document.getElementById('previa-marca')?.textContent || ''), null, { timeout: 60000 });
+      await p.check('input[name=tipo-marca][value=imagen]'); await p.waitForSelector('#error-marca:not([hidden])'); } }] : []),
     { nombre: 'no-encontrado', hash: '#/nada' },
   ],
 };
