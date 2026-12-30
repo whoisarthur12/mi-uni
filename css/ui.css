@@ -336,3 +336,11 @@ input[type=range] { width: 100%; min-height: 44px; accent-color: var(--tinta); }
 /* Rellenar formulario */
 .bloque { display: block; }
 #campos textarea { min-height: 6.5rem; resize: vertical; }
+
+/* Imágenes a PDF */
+.lista-imagenes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--paso); }
+.imagen-fila { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 12px; border-radius: var(--radio); background: var(--tarjeta); }
+.imagen-mini { flex: none; width: 56px; height: 56px; object-fit: cover; border-radius: 6px; background: var(--control); }
+.imagen-botones { flex: none; display: flex; gap: 4px; }
+.icono-solo { width: 44px; padding: 0; }
+.fila-rango { display: grid; grid-template-columns: 1fr 1fr; gap: var(--paso); }

@@ -22,6 +22,12 @@ export const HERRAMIENTAS = [
   { id: 'formulario', nombre: 'Rellenar formulario', desc: 'Llena los campos de un PDF y, si quieres, déjalo fijo.', icono: 'formulario', categoria: 'PDF',
     claves: ['formulario', 'rellenar', 'llenar', 'campos', 'solicitud', 'planilla', 'aplanar', 'acroform', 'inscripción'], estado: 'disponible', offline: true,
     cargar: () => import('../modules/formulario/index.js') },
+  { id: 'imagenes-pdf', nombre: 'Imágenes a PDF', desc: 'Junta fotos o capturas en un PDF, una por página.', icono: 'imagen', categoria: 'PDF',
+    claves: ['imagen', 'imágenes', 'foto', 'fotos', 'jpg', 'jpeg', 'png', 'captura', 'convertir', 'juntar', 'pasar a pdf'], estado: 'disponible', offline: true,
+    cargar: () => import('../modules/imagenes-pdf/index.js') },
+  { id: 'pdf-imagenes', nombre: 'PDF a imágenes', desc: 'Saca cada página como JPG o PNG, a la resolución que elijas.', icono: 'pdfimagen', categoria: 'PDF',
+    claves: ['imagen', 'imágenes', 'jpg', 'png', 'exportar', 'convertir', 'dpi', 'páginas', 'captura', 'zip'], estado: 'disponible', offline: true,
+    cargar: () => import('../modules/pdf-imagenes/index.js') },
   { id: 'citas', nombre: 'Citas y bibliografía', desc: 'APA 7 a partir de un DOI o un ISBN.', icono: 'citas', categoria: 'Escritura', claves: ['referencias', 'APA', 'fuentes', 'DOI', 'ISBN', 'libro', 'artículo'], estado: 'pronto' },
   { id: 'portadas', nombre: 'Portadas', desc: 'Con los datos de tu perfil y tu curso.', icono: 'portada', categoria: 'Escritura', claves: ['carátula', 'trabajo', 'perfil', 'curso'], estado: 'pronto' },
 ];
