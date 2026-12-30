@@ -122,3 +122,21 @@ export function dibujarMarca(L, pags, font, opts, imagen = null) {
     }
   }
 }
+
+/**
+ * Rectángulo visual de una firma colocada en fracciones de la página tal como se ve (origen arriba a la izquierda,
+ * como en la pantalla): { x, y, w } con w = ancho / W; el alto sale de la proporción de la imagen (aspecto = alto/ancho).
+ * Devuelve { u, v, ancho, alto } en puntos, con (u, v) la esquina inferior izquierda visual.
+ */
+export function rectFirma(c, { x, y, w }, aspecto) {
+  const ancho = w * c.W; const alto = ancho * aspecto;
+  return { u: x * c.W, v: c.H - y * c.H - alto, ancho, alto };
+}
+
+/** Dibuja la imagen de la firma (PDFImage) en la página según la colocación (fracciones, ver rectFirma). */
+export function dibujarFirma(L, pg, imagen, col) {
+  const c = cajaVisual(pg.getCropBox(), pg.getRotation().angle);
+  const r = rectFirma(c, col, imagen.height / imagen.width);
+  const p = aPagina(c, r.u, r.v);
+  pg.drawImage(imagen, { x: p.x, y: p.y, width: r.ancho, height: r.alto, rotate: L.degrees(c.r) });
+}
