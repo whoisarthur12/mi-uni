@@ -2,7 +2,8 @@
 // Si el navegador no deja guardar (p. ej., ciertas ventanas privadas), funciona en memoria y lo avisa.
 import { leer, escribir } from './db.js';
 import { normalizar, aplicarCambio, POR_DEFECTO } from './ajustes-modelo.js';
-import { publicar, diag } from './hooks.js';
+import { publicar } from './events.js';
+import { diag, codigoDeError } from './diag.js';
 
 let actual = normalizar(POR_DEFECTO);
 let persistente = true;
@@ -13,7 +14,7 @@ export function cargarAjustes() {
   if (!cargado) {
     cargado = leer('ajustes', 'principal')
       .then((v) => { actual = normalizar(v || POR_DEFECTO); })
-      .catch((e) => { persistente = false; diag('ajustes:sin-almacenamiento', { message: e.message }); });
+      .catch((e) => { persistente = false; diag('ajustes:sin-almacenamiento', { modulo: 'nucleo', exito: false, codigo: codigoDeError(e) }); });
   }
   return cargado.then(() => actual);
 }
@@ -26,7 +27,7 @@ export async function guardarAjustes(cambio) {
   if (persistente) await escribir('ajustes', 'principal', nuevo);
   actual = nuevo;
   for (const f of oyentes) f(actual);
-  publicar('perfil:cambiado', {});
+  publicar('perfil:actualizado', {});
   return actual;
 }
 
@@ -35,7 +36,7 @@ export async function reemplazarAjustes(todo) {
   if (persistente) await escribir('ajustes', 'principal', nuevo);
   actual = nuevo;
   for (const f of oyentes) f(actual);
-  publicar('perfil:cambiado', {});
+  publicar('perfil:actualizado', {});
   return actual;
 }
 

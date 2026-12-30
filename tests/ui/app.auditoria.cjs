@@ -19,7 +19,7 @@ module.exports = {
     { nombre: 'proyectos-vacio', hash: '#/proyectos', preparar: (p) => p.waitForSelector('.vacio, .tarjeta-proy') },
     { nombre: 'dialogo-nuevo', hash: '#/proyectos', preparar: async (p) => { await p.waitForSelector('.vacio, .tarjeta-proy'); await p.click('button:has-text("proyecto")'); await p.waitForSelector('dialog'); await p.click('dialog button[value=ok]'); await p.waitForSelector('.dialogo-error:not([hidden])'); } },
     { nombre: 'proyecto-con-archivo', hash: '#/proyectos', preparar: async (p) => {
-      const id = await p.evaluate(async () => { const P = await import('./js/core/proyectos.js'); const pr = (await P.listarProyectos())[0] || await P.crearProyecto('Tesis, capítulo 2'); if (!(await P.listarRecursos(pr.id)).length) await P.guardarRecurso(pr.id, new Blob([new Uint8Array(200000)], { type: 'application/pdf' }), { nombre: 'informe.pdf', origen: 'Comprimir PDF' }); return pr.id; });
+      const id = await p.evaluate(async () => { const P = await import('./js/core/proyectos.js'); const pr = (await P.listarProyectos())[0] || await P.crearProyecto('Tesis, capítulo 2'); if (!(await P.listarRecursos(pr.id)).length) await P.guardarRecurso(pr.id, new Blob([new Uint8Array(200000)], { type: 'application/pdf' }), { nombre: 'informe.pdf', origen: 'compresor' }); return pr.id; });
       await p.evaluate((i) => { location.hash = `#/proyectos/${i}`; }, id); await p.waitForSelector('.recurso'); } },
     { nombre: 'proyectos-lista', hash: '#/proyectos', preparar: (p) => p.waitForSelector('.tarjeta-proy') },
     { nombre: 'inicio-con-proyectos', hash: '#/', preparar: (p) => p.waitForSelector('.lista') },

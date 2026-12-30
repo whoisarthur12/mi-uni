@@ -72,3 +72,8 @@ test('limpieza de cachés', () => {
   assert.deepEqual(C.planCleanup(['assets-compresor-v0', C.assetsCache('compresor')], []), []);
   assert.deepEqual(C.planCleanup(['assets-compresor-v0', C.assetsCache('compresor')], [C.assetsCache('compresor')]), ['assets-compresor-v0']);
 });
+
+test('la versión que ve el usuario (js/core/version.js) coincide con SHELL_VERSION', () => {
+  const v = Number(fs.readFileSync(path.join(ROOT, 'js/core/version.js'), 'utf8').match(/SHELL_VERSION = (\d+);/)[1]);
+  assert.equal(v, C.SHELL_VERSION);
+});

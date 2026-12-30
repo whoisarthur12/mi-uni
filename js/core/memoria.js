@@ -1,6 +1,6 @@
 // Tope de memoria en el navegador (ADR-003): datos del dispositivo y aprendizaje de cierres de pestaña.
 import { clasificar, aprenderDeCierre, MODELOS } from './memoria-modelo.js';
-import { diag } from './hooks.js';
+import { diag } from './diag.js';
 
 const MARCA = 'mi-uni:trabajo';      // sessionStorage: trabajo pesado en curso
 const APRENDIDO = 'mi-uni:fallaMB';  // localStorage: menor tamaño que cerró la pestaña en este dispositivo
@@ -17,7 +17,7 @@ export function revisarCierreAnterior() {
   if (r.cierre) {
     cierreDetectado = r.cierre;
     try { localStorage.setItem(APRENDIDO, JSON.stringify(r.fallaAprendidaMB)); sessionStorage.removeItem(MARCA); } catch { /* sin almacenamiento */ }
-    diag('memoria:cierre', { mb: r.cierre.mb, modulo: r.cierre.modulo });
+    diag('memoria:cierre', { modulo: r.cierre.modulo, exito: false, codigo: 'cierre-pestana', mb: r.cierre.mb });
   }
   return cierreDetectado;
 }

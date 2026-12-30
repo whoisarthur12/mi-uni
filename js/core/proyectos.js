@@ -7,7 +7,8 @@
 //    con marca `importando` y limpieza al arrancar.
 import { abrirDB, prom, fin } from './db.js';
 import { crc32, crc32Blob, buildZip, readZip } from './zip.js';
-import { publicar } from './hooks.js';
+import { publicar } from './events.js';
+import { eventoDeRecurso, esId } from './events-modelo.js';
 
 const FORMATO = 'mi-uni-proyecto/1';
 export const TROZO = 8 * 1048576;
@@ -49,6 +50,11 @@ export async function listarRecursos(proyectoId) {
   const db = await abrirDB();
   const rs = await prom(db.transaction('recursos').objectStore('recursos').index('proyectoId').getAll(proyectoId));
   return rs.sort((a, b) => b.creado.localeCompare(a.creado));
+}
+/** Metadatos de todos los recursos (sin sus datos): buscador e indicador de integración. */
+export async function listarTodosRecursos() {
+  const db = await abrirDB();
+  return prom(db.transaction('recursos').objectStore('recursos').getAll());
 }
 /** Tamaño total por proyecto (la cuenta propia: storage.estimate() no sirve en WebKit, S11). */
 export async function espacioUsado() {
@@ -101,7 +107,8 @@ async function escribirTrozos(rid, blob, { trozo = TROZO, esperado, alAvanzar, s
 
 /**
  * Guarda un Blob/File como recurso del proyecto. Solo se confirma si todos los trozos se verificaron.
- * tipo: 'documento' | 'referencia' | 'nota' | … (CONTEXT §8.6). origen: módulo que lo generó (opcional).
+ * tipo: 'documento' | 'referencia' | 'nota' | … (CONTEXT §8.6). origen: id del módulo que lo generó (p. ej., 'compresor');
+ * sin origen, el archivo lo añadió el usuario (documento:importado).
  */
 export async function guardarRecurso(proyectoId, blob, { nombre, tipo = 'documento', origen, alAvanzar, signal } = {}) {
   if (!(await obtenerProyecto(proyectoId))) throw error('Ese proyecto ya no existe.', 'SIN_PROYECTO');
@@ -111,7 +118,8 @@ export async function guardarRecurso(proyectoId, blob, { nombre, tipo = 'documen
   const r = { id, proyectoId, nombre: String(nombre || 'archivo').slice(0, 200), tipo, origen, mime: blob.type || 'application/octet-stream', size: w.size, crc32: w.crc32, trozos: w.trozos, creado: ahora };
   const db = await abrirDB(); const tx = db.transaction('recursos', 'readwrite'); tx.objectStore('recursos').put(r); await hecho(tx);
   await retocar(proyectoId, { modificado: ahora });
-  publicar(tipo === 'documento' ? 'documento:generado' : `${tipo}:añadido`, { proyectoId, recursoId: id, origen });
+  const ev = eventoDeRecurso(tipo, origen);
+  if (ev) publicar(ev, { proyectoId, recursoId: id, tipo, bytes: w.size, origen: esId(origen) ? origen : undefined });
   return r;
 }
 
@@ -162,6 +170,7 @@ export async function exportarProyecto(id) {
   const manif = new Blob([JSON.stringify({ formato: FORMATO, exportado: fecha, proyecto: { ...p, ultimoRespaldo: fecha }, recursos: meta }, null, 1)], { type: 'application/json' });
   const zip = buildZip([{ name: 'proyecto.json', blob: manif, crc32: await crc32Blob(manif) }, ...archivos]);
   await retocar(id, { ultimoRespaldo: fecha });
+  publicar('proyecto:exportado', { proyectoId: id, bytes: zip.size, recursos: rs.length });
   return { zip, nombre: nombreZip(p, new Date(fecha)), bytes: zip.size };
 }
 
@@ -202,5 +211,6 @@ export async function importarProyecto(file, { alAvanzar } = {}) {
     await borrarProyecto(pid).catch(() => {});
     throw e;
   }
+  publicar('proyecto:creado', { proyectoId: pid, recursos: man.recursos.length, origen: 'importacion' });
   return { id: pid, copia: existe, recursos: man.recursos.length, bytes: total };
 }
