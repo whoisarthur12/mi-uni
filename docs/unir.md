@@ -33,6 +33,14 @@ Primera herramienta de la Caja PDF (INSTRUCTIONS 2.3, CONTEXT §9.3).
   Un PDF dañado no se añade («N de M páginas no se pueden leer»).
 - **Miniaturas:** pdf.js abre cada PDF **una vez** (`abrirVista`). Las páginas se pintan solo al entrar en pantalla
   (IntersectionObserver), una a la vez, con lado mayor de 120 px CSS. Una página duplicada reutiliza su miniatura.
+  **Se liberan al alejarse** (CONTEXT §9.3):
+  - el canvas de la tarjeta vuelve a 1×1 px;
+  - la caché guarda como mucho 48 páginas pintadas (LRU, unos 15 MB);
+  - solo se pinta lo que sigue cerca de la pantalla, así que al desplazarse rápido no se encola lo que se pasó de
+    largo.
+
+  Medido en el bloque 8, recorriendo 100 páginas: antes quedaban 84–93 canvas con contenido; ahora, 16 como mucho, en
+  los 3 motores (`bloque7.e2e`, paso 7).
 - **Cancelar** termina el worker y libera toda su memoria. El siguiente «Crear PDF» lo recrea y vuelve a abrir los
   PDF desde sus bytes, sin volver a preguntar permiso ni contraseña.
 - **Memoria** (ADR-003 + ADR-010): se suma lo que ya está abierto y se clasifica con `MODELOS.cajaPdf` (pico ≈ 8 ×
