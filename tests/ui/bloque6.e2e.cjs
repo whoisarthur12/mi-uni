@@ -3,6 +3,8 @@
 // Deja capturas del tamaño de la pantalla en $CAPTURAS (SIN_FOTOS=1: ninguna).
 // Uso: node tests/ui/bloque6.e2e.cjs [chromium,firefox,webkit]
 // Consola: en WebKit, page.screenshot() inyecta una hoja que la CSP rechaza (ADR-014): ese aviso se ignora.
+// Chromium en Linux da «download» como nombre si el nombre lleva tildes y LANG no es UTF-8 (medido 30-dic-2026).
+process.env.LANG = process.env.LANG || 'C.UTF-8';
 const pw = require('playwright'); const fs = require('fs'); const os = require('os'); const path = require('path');
 const BASE = 'http://localhost:8770/mi-uni/';
 const CAPT = process.env.CAPTURAS || fs.mkdtempSync(path.join(os.tmpdir(), 'miuni-capturas-'));

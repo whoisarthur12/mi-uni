@@ -47,6 +47,11 @@ module.exports = {
       await p.evaluate(() => { location.hash = '#/proyectos/papelera'; }); await p.waitForSelector('text=Vaciar papelera'); } },
     { nombre: 'ajustes-almacen-red', hash: '#/ajustes', preparar: async (p) => { await p.waitForSelector('#peticiones'); await p.waitForFunction(() => !document.querySelector('#uso-proyectos')?.closest('.grupo').textContent.includes('Calculando')); } },
     { nombre: 'exportar-contrasena', hash: '#/ajustes', preparar: async (p) => { await p.click('text=Exportar todo'); await p.waitForSelector('dialog[open] input[type=password]'); await p.fill('#dlg-c0', 'abc'); await p.fill('#dlg-c1', 'abd'); await p.click('dialog[open] button[value=ok]'); await p.waitForSelector('dialog[open] .dialogo-error:not([hidden])'); } },
+    { nombre: 'unir-vacio', hash: '#/m/unir', preparar: (p) => p.waitForSelector('button:has-text("Añadir PDF")') },
+    ...(FX ? [{ nombre: 'unir-paginas', hash: '#/m/unir', preparar: async (p) => {
+      await p.waitForSelector('button:has-text("Añadir PDF")');
+      const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('button:has-text("Añadir PDF")')]); await fc.setFiles([`${FX}/sint-texto-30p.pdf`, `${FX}/sint-formulario.pdf`]);
+      await p.waitForFunction(() => document.querySelectorAll('.pagina').length > 30, null, { timeout: 60000 }); await p.click('.pagina-btn >> nth=1'); await p.click('.pagina-btn >> nth=4'); } }] : []),
     { nombre: 'no-encontrado', hash: '#/nada' },
   ],
 };

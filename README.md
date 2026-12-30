@@ -18,7 +18,7 @@ Estado: **Fase 1 mínima** (ADR-011). App: `https://whoisarthur12.github.io/mi-u
 | `js/app.js`, `js/shell/` | Router por hash, cabecera, pestañas, vistas y catálogo de herramientas |
 | `js/core/` | Núcleo: `router`, `net-guard` (única salida de red: solo el propio sitio), `workers` (única fábrica de workers: `blob:` + `lockdown`), `offline`, `sw-client`, `theme`, `db` (IndexedDB versionada), `ajustes` (perfil), `proyectos` + `zip` + `respaldo` (ADR-006), `dialogo`, `events` (bus con catálogo), `diag` (diagnóstico local opt-in), `search` (buscador global) — ADR-014; `plantillas`, `files`, `backup`, `cifrado`, `almacen` — ADR-015 |
 | `js/engines/pdf/` | Motor PDF compartido (ADR-010): único punto que importa pdf.js y @cantoo/pdf-lib; apertura con permiso, guardas, pesos por página |
-| `js/modules/<id>/` | Herramientas; se cargan con `import()` al abrirlas. **Compresor:** `js/modules/compresor/` ([`docs/compresor.md`](docs/compresor.md)) |
+| `js/modules/<id>/` | Herramientas; se cargan con `import()` al abrirlas. **Compresor:** `js/modules/compresor/` ([`docs/compresor.md`](docs/compresor.md)); **Unir y ordenar:** `js/modules/unir/` ([`docs/unir.md`](docs/unir.md)) |
 | `js/vendor/` | Dependencias fijadas (versiones en `js/vendor/VERSIONS.md`) |
 
 ## Pruebas
@@ -62,6 +62,13 @@ node tools/auditar.cjs tests/ui/app.auditoria.cjs
 ```bash
 FX_S12=/tmp/s12fx node tests/ui/bloque6.e2e.cjs
 ```
+## Unir y ordenar PDF ([`docs/unir.md`](docs/unir.md))
+Primera herramienta de la Caja PDF: juntar PDF, ordenar arrastrando, girar, duplicar, quitar y extraer páginas. El PDF se arma en un worker (`js/engines/pdf/editor-worker.js`) y pasa la guarda de salida antes de entregarse.
+```bash
+LANG=C.UTF-8 FX_S12=/tmp/s12fx node tests/ui/bloque7.e2e.cjs
+```
+(`LANG=C.UTF-8`: en Linux, sin él, Chromium descarga «download» en vez de un nombre con tildes.)
+
 Tras cambiar un archivo pesado de un módulo: `node tools/gen-assets.mjs`. Tras cambiar un archivo del shell: subir `SHELL_VERSION` en `sw-config.js` y en `js/core/version.js` (una prueba exige que coincidan).
 
 Licencia: [AGPL-3.0](LICENSE). Licencias de terceros: [`LICENSES.md`](LICENSES.md).
