@@ -106,25 +106,48 @@ export async function vistaAjustes(main, ctx) {
   const progresoCopia = h('p.suave.pequeno', { role: 'status', 'aria-live': 'polite', hidden: true });
   const verProgreso = (t) => { progresoCopia.hidden = !t; progresoCopia.textContent = t || ''; };
   async function copiaCompleta(ev) {
-    const b = ev.currentTarget; b.disabled = true;
+    const b = ev.currentTarget;
+    const v = await abrirFormulario('Exportar todo', [
+      { clave: 'c1', etiqueta: 'Contraseña (opcional)', tipo: 'password', autocompletar: 'new-password', max: '200' },
+      { clave: 'c2', etiqueta: 'Repite la contraseña', tipo: 'password', autocompletar: 'new-password', max: '200' },
+    ], { aceptar: 'Exportar', texto: 'Con contraseña, la copia sale cifrada y nadie puede abrirla sin ella. Si la olvidas, no hay forma de recuperarla. Sin contraseña, sale un ZIP normal.',
+      validar: ({ c1, c2 }) => (c1 !== c2 ? 'Las contraseñas no coinciden.' : c1 && c1.length < 8 ? 'Usa al menos 8 caracteres o déjala vacía.' : null) });
+    if (!v) return;
+    b.disabled = true;
     try {
-      const r = await exportarTodo({ alAvanzar: (i, n) => verProgreso(`Preparando proyecto ${i} de ${n}…`) });
+      const r = await exportarTodo({ contrasena: v.c1 || undefined, alAvanzar: (i, n) => verProgreso(`Preparando proyecto ${i} de ${n}…`),
+        alCifrar: (x, t) => verProgreso(`Cifrando ${fmtMB(x)} de ${fmtMB(t)}`) });
       verProgreso('');
       const como = await guardarArchivo(r.zip, r.nombre);
-      avisar(como === 'cancelado' ? 'No se guardó la copia.' : `Copia lista: ${r.nombre} (${fmtMB(r.bytes)}, ${r.proyectos} ${r.proyectos === 1 ? 'proyecto' : 'proyectos'}). Guárdala fuera del teléfono.`);
+      avisar(como === 'cancelado' ? 'No se guardó la copia.' : `Copia ${r.cifrada ? 'cifrada ' : ''}lista: ${r.nombre} (${fmtMB(r.bytes)}, ${r.proyectos} ${r.proyectos === 1 ? 'proyecto' : 'proyectos'}). Guárdala fuera del teléfono.`);
     } catch (e) { verProgreso(''); avisar(`No se pudo hacer la copia: ${e.message}`); }
     b.disabled = false;
   }
   async function restaurarCopia() {
-    const [f] = await elegirArchivos({ accept: '.zip,application/zip' });
+    // Sin filtro de tipo: en iPhone un filtro con una extensión propia (.miuni) puede dejar el archivo en gris.
+    const [f] = await elegirArchivos();
     if (!f) return;
-    let info; try { info = await leerRespaldo(f); } catch (e) { avisar(e.message); return; }
+    let info;
+    try { info = await leerRespaldo(f); } catch (e) {
+      if (e.code !== 'NECESITA_CONTRASENA') { avisar(e.message); return; }
+      for (let fallo = ''; ;) {
+        const c = await abrirFormulario('Copia cifrada', [{ clave: 'c', etiqueta: 'Contraseña de la copia', tipo: 'password', autocompletar: 'current-password', max: '200', requerido: true, mensajeVacio: 'Escribe la contraseña.' }],
+          { aceptar: 'Abrir', texto: fallo || 'Esta copia está cifrada. Escribe la contraseña con la que se hizo.' });
+        if (!c) return;
+        verProgreso('Descifrando…');
+        try { info = await leerRespaldo(f, { contrasena: c.c }); verProgreso(''); break; } catch (x) {
+          verProgreso('');
+          if (x.code !== 'CONTRASENA') { avisar(x.message); return; }
+          fallo = 'La contraseña no es correcta. Inténtalo otra vez.';
+        }
+      }
+    }
     const v = await abrirFormulario('Restaurar copia', [{ clave: 'que', etiqueta: 'Qué restaurar', tipo: 'select', valor: 'proyectos',
       opciones: [['proyectos', 'Solo los proyectos'], ['todo', 'Proyectos, perfil y ajustes (reemplaza los de ahora)']] }],
-    { aceptar: 'Restaurar', texto: `Copia del ${fmtFecha(info.exportado, ajustes().region.zonaHoraria)}: ${info.proyectos} ${info.proyectos === 1 ? 'proyecto' : 'proyectos'}, ${fmtMB(info.bytes)}. Los proyectos se añaden a los que ya tienes; si uno ya existe, entra como copia.` });
+    { aceptar: 'Restaurar', texto: `Copia${info.cifrada ? ' cifrada' : ''} del ${fmtFecha(info.exportado, ajustes().region.zonaHoraria)}: ${info.proyectos} ${info.proyectos === 1 ? 'proyecto' : 'proyectos'}, ${fmtMB(info.bytes)}. Los proyectos se añaden a los que ya tienes; si uno ya existe, entra como copia.` });
     if (!v) return;
     try {
-      const r = await importarTodo(f, { conAjustes: v.que === 'todo', alAvanzar: (b, t) => verProgreso(`Restaurando y verificando ${fmtMB(b)} de ${fmtMB(t)}`) });
+      const r = await importarTodo(info, { conAjustes: v.que === 'todo', alAvanzar: (b, t) => verProgreso(`Restaurando y verificando ${fmtMB(b)} de ${fmtMB(t)}`) });
       verProgreso('');
       const msg = `Restaurados ${r.proyectos} ${r.proyectos === 1 ? 'proyecto' : 'proyectos'} (${fmtMB(r.bytes)})${r.copias ? `, ${r.copias} como copia porque ya existían` : ''}${r.ajustes ? ', con el perfil y los ajustes' : ''}.`;
       if (r.ajustes) { main.replaceChildren(); await vistaAjustes(main, ctx); main.querySelector('.estado-fijo [role=status]').textContent = msg; } // pinta los ajustes restaurados

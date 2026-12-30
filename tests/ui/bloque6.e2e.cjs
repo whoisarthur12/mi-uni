@@ -110,7 +110,8 @@ async function caso(n) {
         await P.guardarRecurso(b.id, bytes(50_000, 5), { nombre: 'guion.pdf' });
         const rs = await P.listarTodosRecursos(); return { crc: rs.map((x) => `${x.nombre}:${x.size}:${x.crc32}`).sort(), proyectos: (await P.listarProyectos()).length }; });
       await ir('#/ajustes', 'text=Exportar todo');
-      const [dl] = await Promise.all([p.waitForEvent('download'), p.click('text=Exportar todo')]);
+      await p.click('text=Exportar todo'); await p.waitForSelector('dialog[open] input[type=password]');
+      const [dl] = await Promise.all([p.waitForEvent('download'), p.click('dialog[open] button[value=ok]')]);
       const f = path.join(dir, 'copia.zip'); await dl.saveAs(f);
       const nombre = dl.suggestedFilename(); const bytes = fs.statSync(f).size; const msg = await estado();
       const respaldado = await p.evaluate(async () => (await (await import('./js/core/proyectos.js')).listarProyectos()).every((x) => x.ultimoRespaldo));
@@ -139,6 +140,32 @@ async function caso(n) {
         return { nombre, mb: +(bytes / 1e6).toFixed(2), msg, respaldado, texto, fin, mismosArchivos: JSON.stringify(tras.crc) === JSON.stringify(datos.crc), archivos: tras.crc.length,
           proyectos: tras.proyectos, perfil: tras.perfil, nombreEnPantalla: tras.nombreEnPantalla, cursos: tras.cursos, otraVez, solo };
       } finally { await c2.close(); fs.rmSync(dir2, { recursive: true, force: true }); }
+    });
+    await paso('5b copia cifrada: contraseña errónea y correcta', async () => {
+      await ir('#/ajustes', 'text=Exportar todo');
+      await p.click('text=Exportar todo'); await p.waitForSelector('dialog[open] input[type=password]');
+      await p.fill('#dlg-c0', 'corta'); await p.fill('#dlg-c1', 'corta'); await p.click('dialog[open] button[value=ok]');
+      const corta = await p.textContent('dialog[open] .dialogo-error');
+      await p.fill('#dlg-c0', 'mi clave de prueba'); await p.fill('#dlg-c1', 'mi clave distinta'); await p.click('dialog[open] button[value=ok]');
+      const distinta = await p.textContent('dialog[open] .dialogo-error');
+      await p.fill('#dlg-c1', 'mi clave de prueba');
+      const t0 = Date.now();
+      const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 120000 }), p.click('dialog[open] button[value=ok]')]);
+      const msCifrar = Date.now() - t0;
+      const f = path.join(dir, 'copia.miuni'); await dl.saveAs(f);
+      const cab = fs.readFileSync(f).subarray(0, 8).toString('latin1'); const bytes = fs.statSync(f).size;
+      const textoClaro = fs.readFileSync(f).includes(Buffer.from('respaldo.json')); // el ZIP no debe verse por dentro
+      const elegir = async () => { const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('text=Restaurar una copia')]); await fc.setFiles(f); };
+      await elegir(); await p.waitForSelector('dialog[open] input[type=password]');
+      await p.fill('#dlg-c0', 'no es esta'); await p.click('dialog[open] button[value=ok]');
+      await p.waitForFunction(() => /no es correcta/.test(document.querySelector('dialog[open] .suave')?.textContent || ''), null, { timeout: 60000 });
+      const errada = await p.textContent('dialog[open] .suave');
+      await p.fill('#dlg-c0', 'mi clave de prueba'); const t1 = Date.now(); await p.click('dialog[open] button[value=ok]');
+      await p.waitForSelector('dialog[open] select', { timeout: 60000 }); const msDescifrar = Date.now() - t1;
+      const resumen = await p.textContent('dialog[open] .suave');
+      await p.click('dialog[open] button[value=ok]');
+      await p.waitForFunction(() => /Restaurados/.test(document.querySelector('.estado-fijo [role=status]')?.textContent || ''), null, { timeout: 60000 });
+      return { nombre: dl.suggestedFilename(), cab, mb: +(bytes / 1e6).toFixed(2), textoClaro, corta, distinta, errada, resumen, fin: await estado(), msCifrar, msDescifrar };
     });
     await paso('6 guardar con selector (simulado) o descarga', async () => p.evaluate(async () => {
       const F = await import('./js/core/files.js'); const b = new Blob([new Uint8Array(1234)], { type: 'application/pdf' });
