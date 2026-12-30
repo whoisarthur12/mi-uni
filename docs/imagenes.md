@@ -60,8 +60,8 @@ Si no se puede leer ninguna, no se crea nada.
 ### Desviación de «todo lo pesado en workers»
 pdf.js **lee** el PDF en su worker, pero **dibuja** cada página en el hilo principal: no ofrece dibujar en un worker.
 Es lo mismo que ya hacen las vistas previas y miniaturas. Para que la pantalla siga respondiendo (y «Cancelar»
-funcione), se dibuja una página a la vez y se cede el turno entre páginas. **Pendiente de que el dueño lo acepte**
-(INSTRUCTIONS §0: se avisa, no se cambia en silencio).
+funcione), se dibuja una página a la vez y se cede el turno entre páginas. **Aceptado por el dueño el 30-dic-2026**
+(INSTRUCTIONS §0: se avisó antes en vez de cambiarlo en silencio).
 
 ## Versiones
 Las dos herramientas tienen sus propios archivos de motor: ni el worker editor ni las otras 6 herramientas cambian, y no
