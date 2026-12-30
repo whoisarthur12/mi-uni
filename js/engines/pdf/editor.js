@@ -1,0 +1,67 @@
+// Cliente del worker editor (editor-worker.js). Un worker por herramienta abierta, con los documentos de la sesión.
+// Si se cancela, el worker se termina (libera toda su memoria) y el siguiente uso lo recrea y reabre los
+// documentos desde sus bytes originales, sin volver a preguntar permiso ni contraseña.
+import { createWorker, abortError } from '../../core/workers.js';
+
+const URL_WORKER = new URL('./editor-worker.js', import.meta.url).href;
+
+export function crearEditor() {
+  let w = null, seq = 0;
+  const pendientes = new Map();
+  const abiertos = new Map(); // doc → { blob, password, permiso } para reabrir tras cancelar
+  let reabrir = false;
+
+  const iniciar = () => {
+    w = createWorker(URL_WORKER, { name: 'editor-pdf' });
+    w.onmessage = ({ data }) => {
+      const p = pendientes.get(data.id); if (!p) return;
+      if (data.progreso) { p.alProgreso?.(data.progreso); return; }
+      pendientes.delete(data.id); p.limpiar();
+      if (data.ok) p.ok(data.r); else p.ko(Object.assign(new Error(data.error.message), { code: data.error.code }));
+    };
+    w.onerror = (e) => { const err = new Error(e.message || 'El editor se detuvo por un error.'); for (const p of pendientes.values()) { p.limpiar(); p.ko(err); } pendientes.clear(); w?.terminate(); w = null; reabrir = true; };
+  };
+  const terminar = () => { w?.terminate(); w = null; for (const p of pendientes.values()) { p.limpiar(); p.ko(abortError()); } pendientes.clear(); };
+
+  function pedir(op, datos = {}, { transfer = [], signal, alProgreso } = {}) {
+    if (signal?.aborted) return Promise.reject(abortError());
+    if (!w) iniciar();
+    return new Promise((ok, ko) => {
+      const id = ++seq;
+      const onAbort = () => { terminar(); reabrir = true; };
+      signal?.addEventListener('abort', onAbort, { once: true });
+      pendientes.set(id, { ok, ko, alProgreso, limpiar: () => signal?.removeEventListener('abort', onAbort) });
+      w.postMessage({ id, op, ...datos }, transfer);
+    });
+  }
+
+  async function asegurarAbiertos(signal) {
+    if (!reabrir) return;
+    reabrir = false;
+    for (const [doc, a] of abiertos) {
+      const b = await a.blob.arrayBuffer();
+      const r = await pedir('abrir', { doc, bytes: b, password: a.password, permiso: a.permiso }, { transfer: [b], signal });
+      if (r.estado !== 'ok') throw new Error('No se pudo volver a abrir un PDF.');
+    }
+  }
+
+  return {
+    /** Abre un PDF. Devuelve la respuesta del worker; si es { necesita }, se vuelve a llamar con password o permiso. */
+    async abrir(doc, blob, { password, permiso, signal } = {}) {
+      await asegurarAbiertos(signal);
+      const b = await blob.arrayBuffer();
+      const r = await pedir('abrir', { doc, bytes: b, password, permiso }, { transfer: [b], signal });
+      if (r.estado === 'ok') abiertos.set(doc, { blob, password, permiso });
+      return r;
+    },
+    /** Arma un PDF con las páginas dadas. Devuelve { datos: Uint8Array, paginas }. */
+    async armar(paginas, { titulo, signal, alProgreso } = {}) {
+      await asegurarAbiertos(signal);
+      const r = await pedir('armar', { paginas, titulo }, { signal, alProgreso });
+      return { datos: new Uint8Array(r.datos), paginas: r.paginas };
+    },
+    async cerrar(doc) { abiertos.delete(doc); if (w && !reabrir) await pedir('cerrar', { doc }).catch(() => {}); },
+    terminar() { terminar(); abiertos.clear(); reabrir = false; },
+    get vivo() { return !!w; },
+  };
+}

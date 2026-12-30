@@ -82,3 +82,31 @@ export async function pintarPagina(bytes, numero, canvas, anchoCss, { password }
     return { ancho: canvas.width, alto: canvas.height };
   } finally { await task.destroy().catch(() => {}); }
 }
+
+/**
+ * Vista para miniaturas: abre el PDF con pdf.js UNA vez y pinta páginas a demanda (CONTEXT §9.3: perezosas,
+ * una a la vez, lado mayor ≤ 120 px CSS). Ver no modifica el PDF: no pide permiso; sí la contraseña de apertura.
+ */
+export async function abrirVista(bytes, { password } = {}) {
+  const task = await abrirPdfjs(bytes, password ? { password } : {});
+  const doc = await task.promise;
+  let cola = Promise.resolve();
+  return {
+    paginas: doc.numPages,
+    /** Pinta la página `numero` (1…) con el lado mayor = ladoCss. Se encolan: una a la vez. */
+    pintar(numero, canvas, ladoCss = 120) {
+      const t = cola.then(async () => {
+        const p = await doc.getPage(numero);
+        const base = p.getViewport({ scale: 1 });
+        const dpr = Math.min(globalThis.devicePixelRatio || 1, 2);
+        const vp = p.getViewport({ scale: (ladoCss * dpr) / Math.max(base.width, base.height) });
+        canvas.width = Math.ceil(vp.width); canvas.height = Math.ceil(vp.height);
+        await p.render({ canvas, viewport: vp }).promise;
+        p.cleanup();
+      });
+      cola = t.catch(() => {});
+      return t;
+    },
+    cerrar: () => task.destroy().catch(() => {}),
+  };
+}
