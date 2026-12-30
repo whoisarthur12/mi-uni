@@ -10,6 +10,12 @@ export const HERRAMIENTAS = [
   { id: 'dividir', nombre: 'Dividir PDF', desc: 'En partes por páginas o por tamaño para enviarlas.', icono: 'dividir', categoria: 'PDF',
     claves: ['partir', 'separar', 'extraer', 'rangos', 'partes', 'tamaño', 'MB', 'correo', 'enviar'], estado: 'disponible', offline: true,
     cargar: () => import('../modules/dividir/index.js') },
+  { id: 'numerar', nombre: 'Numerar páginas', desc: 'Pon «Página 1 de 10» donde quieras, sin número en la portada.', icono: 'numerar', categoria: 'PDF',
+    claves: ['números', 'numeración', 'paginar', 'página x de y', 'portada', 'pie de página', 'encabezado'], estado: 'disponible', offline: true,
+    cargar: () => import('../modules/numerar/index.js') },
+  { id: 'marca', nombre: 'Marca de agua', desc: 'Un texto o un logo encima de cada página.', icono: 'marca', categoria: 'PDF',
+    claves: ['marca de agua', 'borrador', 'confidencial', 'sello', 'logo', 'watermark', 'opacidad'], estado: 'disponible', offline: true,
+    cargar: () => import('../modules/marca/index.js') },
   { id: 'citas', nombre: 'Citas y bibliografía', desc: 'APA 7 a partir de un DOI o un ISBN.', icono: 'citas', categoria: 'Escritura', claves: ['referencias', 'APA', 'fuentes', 'DOI', 'ISBN', 'libro', 'artículo'], estado: 'pronto' },
   { id: 'portadas', nombre: 'Portadas', desc: 'Con los datos de tu perfil y tu curso.', icono: 'portada', categoria: 'Escritura', claves: ['carátula', 'trabajo', 'perfil', 'curso'], estado: 'pronto' },
 ];
