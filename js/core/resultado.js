@@ -7,16 +7,17 @@ import { guardarEnProyectoUI } from './elegir-proyecto.js';
 /**
  * Pinta la ventana en `contenedor`, lo muestra y le da el foco.
  * { id, blob, nombre, paginas, avisos?: string[], origen, avisar(texto), extra?: Element[] }
+ * Para otros archivos (ZIP, imagen): titulo, tipo (MIME), cifra (texto en vez de «N páginas») y nota (o '' sin nota).
  */
-export function ventanaResultado(contenedor, { id, blob, nombre, paginas, avisos = [], origen, avisar, extra = [] }) {
-  const archivo = comoArchivo(blob, nombre, 'application/pdf');
+export function ventanaResultado(contenedor, { id, blob, nombre, paginas, avisos = [], origen, avisar, extra = [], titulo = 'PDF listo', tipo = 'application/pdf', cifra, nota = 'Se comprobó que abre y que tiene todas sus páginas. El original no se tocó.' }) {
+  const archivo = comoArchivo(blob, nombre, tipo);
   contenedor.replaceChildren(h('div.ventana', { tabindex: '-1', 'aria-labelledby': `t-res-${id}` },
-    h('div.ventana-barra', {}, h('span.ventana-puntos', { 'aria-hidden': 'true' }), h('span', { id: `t-res-${id}` }, 'PDF listo')),
+    h('div.ventana-barra', {}, h('span.ventana-puntos', { 'aria-hidden': 'true' }), h('span', { id: `t-res-${id}` }, titulo)),
     h('div.ventana-cuerpo', {},
-      h('p.cifra', {}, `${paginas} ${paginas === 1 ? 'página' : 'páginas'} · ${fmtMB(blob.size)}`),
+      h('p.cifra', {}, `${cifra ?? `${paginas} ${paginas === 1 ? 'página' : 'páginas'}`} · ${fmtMB(blob.size)}`),
       h('p.suave', { id: `nombre-${id}` }, nombre),
       ...avisos.map((t) => h('p.suave.pequeno', {}, t)),
-      h('p.suave.pequeno', {}, 'Se comprobó que abre y que tiene todas sus páginas. El original no se tocó.'),
+      nota ? h('p.suave.pequeno', {}, nota) : '',
       h('div.acciones', {},
         h('button.pildora.pildora-prim', { type: 'button', on: { click: () => descargarBlob(blob, nombre) } }, 'Descargar'),
         puedeElegirDondeGuardar() ? h('button.pildora.pildora-sec', { type: 'button', on: { click: async () => { if ((await guardarArchivo(blob, nombre)) === 'guardado') avisar('Guardado donde elegiste.'); } } }, 'Guardar en…') : '',
