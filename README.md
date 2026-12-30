@@ -18,7 +18,7 @@ Estado: **Fase 1 mínima** (ADR-011). App: `https://whoisarthur12.github.io/mi-u
 | `js/app.js`, `js/shell/` | Router por hash, cabecera, pestañas, vistas y catálogo de herramientas |
 | `js/core/` | Núcleo: `router`, `net-guard` (única salida de red: solo el propio sitio), `workers` (única fábrica de workers: `blob:` + `lockdown`), `offline`, `sw-client`, `theme`, `db` (IndexedDB versionada), `ajustes` (perfil), `proyectos` + `zip` + `respaldo` (ADR-006), `dialogo`, `events` (bus con catálogo), `diag` (diagnóstico local opt-in), `search` (buscador global) — ADR-014; `plantillas`, `files`, `backup`, `cifrado`, `almacen` — ADR-015 |
 | `js/engines/pdf/` | Motor PDF compartido (ADR-010): único punto que importa pdf.js y @cantoo/pdf-lib; apertura con permiso, guardas, pesos por página |
-| `js/modules/<id>/` | Herramientas; se cargan con `import()` al abrirlas. **Compresor:** `js/modules/compresor/` ([`docs/compresor.md`](docs/compresor.md)); **Unir y ordenar:** `js/modules/unir/` ([`docs/unir.md`](docs/unir.md)); **Dividir:** `js/modules/dividir/` ([`docs/dividir.md`](docs/dividir.md)); **Numerar** y **Marca de agua:** `js/modules/numerar/`, `js/modules/marca/` ([`docs/estampar.md`](docs/estampar.md)); **Firmar:** `js/modules/firmar/` ([`docs/firmar.md`](docs/firmar.md)); **Formulario:** `js/modules/formulario/` ([`docs/formulario.md`](docs/formulario.md)); **Imágenes ↔ PDF:** `js/modules/imagenes-pdf/`, `js/modules/pdf-imagenes/` ([`docs/imagenes.md`](docs/imagenes.md)) |
+| `js/modules/<id>/` | Herramientas; se cargan con `import()` al abrirlas. **Compresor:** `js/modules/compresor/` ([`docs/compresor.md`](docs/compresor.md)); **Unir y ordenar:** `js/modules/unir/` ([`docs/unir.md`](docs/unir.md)); **Dividir:** `js/modules/dividir/` ([`docs/dividir.md`](docs/dividir.md)); **Numerar** y **Marca de agua:** `js/modules/numerar/`, `js/modules/marca/` ([`docs/estampar.md`](docs/estampar.md)); **Firmar:** `js/modules/firmar/` ([`docs/firmar.md`](docs/firmar.md)); **Formulario:** `js/modules/formulario/` ([`docs/formulario.md`](docs/formulario.md)); **Imágenes ↔ PDF:** `js/modules/imagenes-pdf/`, `js/modules/pdf-imagenes/` ([`docs/imagenes.md`](docs/imagenes.md)); **Datos del PDF:** `js/modules/metadatos/` ([`docs/metadatos.md`](docs/metadatos.md)) |
 | `js/vendor/` | Dependencias fijadas (versiones en `js/vendor/VERSIONS.md`) |
 
 ## Pruebas
@@ -102,3 +102,7 @@ LANG=C.UTF-8 node tests/ui/bloque12.e2e.cjs
 Tras cambiar un archivo pesado de un módulo: `node tools/gen-assets.mjs`. Tras cambiar un archivo del shell: subir `SHELL_VERSION` en `sw-config.js` y en `js/core/version.js` (una prueba exige que coincidan).
 
 Licencia: [AGPL-3.0](LICENSE). Licencias de terceros: [`LICENSES.md`](LICENSES.md).
+
+## Datos del PDF ([`docs/metadatos.md`](docs/metadatos.md))
+Mira y cambia el título, el autor, el asunto y las palabras clave de un PDF, y quita los datos ocultos (programa, fechas, XMP, datos privados) antes de entregarlo.
+

@@ -103,6 +103,17 @@ module.exports = {
       await p.waitForSelector('button:has-text("Elegir un PDF")');
       const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('button:has-text("Elegir un PDF")')]); await fc.setFiles(`${FX}/sint-texto-30p.pdf`);
       await p.waitForSelector('#resumen-pdf-imagenes:has-text("px")', { timeout: 60000 }); await p.check('#paginas-rango'); } }] : []),
+    { nombre: 'metadatos-vacio', hash: '#/m/metadatos', preparar: (p) => p.waitForSelector('button:has-text("Elegir un PDF")') },
+    ...(FX ? [{ nombre: 'metadatos-abierto', hash: '#/m/metadatos', preparar: async (p) => {
+      await p.waitForSelector('button:has-text("Elegir un PDF")');
+      const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('button:has-text("Elegir un PDF")')]); await fc.setFiles(`${FX}/sint-texto-30p.pdf`);
+      await p.waitForSelector('#meta-antes', { timeout: 60000 }); } },
+    { nombre: 'metadatos-resultado', hash: '#/m/metadatos', preparar: async (p) => {
+      await p.evaluate(() => { location.hash = '#/'; }); await p.waitForSelector('.rejilla'); await p.evaluate(() => { location.hash = '#/m/metadatos'; });
+      await p.waitForSelector('button:has-text("Elegir un PDF")');
+      const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('button:has-text("Elegir un PDF")')]); await fc.setFiles(`${FX}/sint-texto-30p.pdf`);
+      await p.waitForSelector('#meta-antes', { timeout: 60000 }); await p.fill('#m-autor', 'María José Peña'); await p.click('button:has-text("Guardar el PDF")');
+      await p.waitForSelector('#meta-despues', { timeout: 60000 }); } }] : []),
     { nombre: 'no-encontrado', hash: '#/nada' },
   ],
 };
