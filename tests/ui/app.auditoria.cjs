@@ -86,6 +86,11 @@ module.exports = {
       await p.mouse.move(b.x + 30, b.y + 120); await p.mouse.down(); await p.mouse.move(b.x + 200, b.y + 60, { steps: 5 }); await p.mouse.move(b.x + 300, b.y + 130, { steps: 5 }); await p.mouse.up();
       await p.click('dialog[open] button:has-text("Usar esta firma")'); await p.waitForSelector('.firma-img');
       await p.click('button:has-text("Poner la firma en esta página")'); await p.waitForSelector('.firma-caja:not([hidden])'); } }] : []),
+    { nombre: 'formulario-vacio', hash: '#/m/formulario', preparar: (p) => p.waitForSelector('button:has-text("Elegir un PDF")') },
+    ...(FX ? [{ nombre: 'formulario-campos', hash: '#/m/formulario', preparar: async (p) => {
+      await p.waitForSelector('button:has-text("Elegir un PDF")');
+      const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('button:has-text("Elegir un PDF")')]); await fc.setFiles(`${FX}/sint-formulario.pdf`);
+      await p.waitForSelector('#campos [data-campo]', { timeout: 60000 }); } }] : []),
     { nombre: 'no-encontrado', hash: '#/nada' },
   ],
 };

@@ -12,12 +12,15 @@
 //              previa). Error TEXTO si el texto lleva caracteres que la fuente no escribe.
 //  - firmar  { doc, colocaciones: [{ indice, x, y, w }], imagen: { bytes, tipo }, indices?, titulo? } → { datos, paginas }
 //              la firma en las páginas indicadas (fracciones de la página tal como se ve; estampar.js: rectFirma)
+//  - campos  { doc } → { xfa, campos: [...] }   campos del formulario (engines/pdf/formulario.js)
+//  - rellenar { doc, valores: { nombre: valor }, aplanar?, titulo? } → { datos, paginas, cambiados }
 //  - cerrar  { doc }
 import { cargarPdfLib } from './motores.js';
 import { openForEdit } from './pdf-open.js';
 import { checkInput, checkOutput, AVISO_GUARDA } from './output-guard.js';
 import { pesosPaginas } from './pesos.js';
 import { dibujarNumeros, dibujarMarca, dibujarFirma, caracteresInvalidos, FORMATOS } from './estampar.js';
+import { listarCampos, rellenar as rellenarCampos } from './formulario.js';
 
 const docs = new Map(); // doc → { pdf, tinta }
 
@@ -201,6 +204,34 @@ async function firmar({ doc, colocaciones, imagen, titulo }, progreso) {
   if (!g.ok) throw Object.assign(new Error(`${AVISO_GUARDA} (${g.motivo})`), { code: 'GUARDA' });
   return { datos: datos.buffer, paginas: g.paginas, transfer: [datos.buffer] };
 }
+function abierto(doc) {
+  const d = docs.get(doc);
+  if (!d) throw Object.assign(new Error('El PDF ya no está abierto; vuelve a elegirlo.'), { code: 'DOC_CERRADO' });
+  return d;
+}
+
+async function campos({ doc }) {
+  const L = await cargarPdfLib();
+  return listarCampos(L, abierto(doc).pdf);
+}
+
+/** Rellena una COPIA (copyPages no lleva el formulario: se guarda el documento abierto y se vuelve a cargar). */
+async function rellenar({ doc, valores, aplanar, titulo }, progreso) {
+  const L = await cargarPdfLib();
+  const d = abierto(doc);
+  progreso({ fase: 'copiar' });
+  const copia = await L.PDFDocument.load(await d.pdf.save(), { updateMetadata: false });
+  const font = await copia.embedFont(L.StandardFonts.Helvetica);
+  progreso({ fase: 'estampar' });
+  const cambiados = rellenarCampos(L, copia, valores, { aplanar, font });
+  if (titulo) copia.setTitle(titulo);
+  copia.setProducer('Mi Uni');
+  progreso({ fase: 'verificar' });
+  const datos = await copia.save({ useObjectStreams: true });
+  const g = await checkOutput(L, datos, { expectedPages: d.pdf.getPageCount(), expectInk: d.tinta });
+  if (!g.ok) throw Object.assign(new Error(`${AVISO_GUARDA} (${g.motivo})`), { code: 'GUARDA' });
+  return { datos: datos.buffer, paginas: g.paginas, cambiados, transfer: [datos.buffer] };
+}
 // Página que no está en la vista previa: se cuenta para la numeración pero no se dibuja en ella.
 const fantasma = { getCropBox: () => ({ x: 0, y: 0, width: 1, height: 1 }), getRotation: () => ({ angle: 0 }), drawText() {} };
 
@@ -215,6 +246,8 @@ self.onmessage = async ({ data }) => {
     else if (op === 'porTamano') r = await porTamano(data, progreso);
     else if (op === 'estampar') r = await estampar(data, progreso);
     else if (op === 'firmar') r = await firmar(data, progreso);
+    else if (op === 'campos') r = await campos(data);
+    else if (op === 'rellenar') r = await rellenar(data, progreso);
     else if (op === 'cerrar') { docs.delete(data.doc); r = true; }
     else throw new Error(`Operación desconocida: ${op}`);
     const transfer = r?.transfer || []; if (r?.transfer) delete r.transfer;

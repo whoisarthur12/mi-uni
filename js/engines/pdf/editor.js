@@ -89,6 +89,14 @@ export function crearEditor() {
       const r = await pedir('firmar', { doc, colocaciones, imagen: img, titulo }, { signal, alProgreso, transfer: [img.bytes] });
       return { ...r, datos: new Uint8Array(r.datos) };
     },
+    /** Campos del formulario del PDF abierto: { xfa, campos: [{ nombre, etiqueta, tipo, valor, opciones?, … }] }. */
+    async campos(doc, { signal } = {}) { await asegurarAbiertos(signal); return pedir('campos', { doc }, { signal }); },
+    /** Rellena (y aplana si se pide) una copia. valores: { nombre: valor }. → { datos: Uint8Array, paginas, cambiados } */
+    async rellenar(doc, { valores, aplanar, titulo, signal, alProgreso } = {}) {
+      await asegurarAbiertos(signal);
+      const r = await pedir('rellenar', { doc, valores, aplanar, titulo }, { signal, alProgreso });
+      return { ...r, datos: new Uint8Array(r.datos) };
+    },
     async cerrar(doc) { abiertos.delete(doc); if (w && !reabrir) await pedir('cerrar', { doc }).catch(() => {}); },
     terminar() { terminar(); abiertos.clear(); reabrir = false; },
     get vivo() { return !!w; },
