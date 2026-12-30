@@ -344,3 +344,8 @@ input[type=range] { width: 100%; min-height: 44px; accent-color: var(--tinta); }
 .imagen-botones { flex: none; display: flex; gap: 4px; }
 .icono-solo { width: 44px; padding: 0; }
 .fila-rango { display: grid; grid-template-columns: 1fr 1fr; gap: var(--paso); }
+
+/* Metadatos */
+.datos { display: grid; grid-template-columns: minmax(7.5rem, 40%) 1fr; gap: 6px 12px; margin: 0; padding: 12px var(--relleno); border-radius: var(--radio); background: var(--tarjeta); }
+.datos dt { color: var(--secundario); }
+.datos dd { margin: 0; overflow-wrap: anywhere; }

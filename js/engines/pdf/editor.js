@@ -97,6 +97,14 @@ export function crearEditor() {
       const r = await pedir('rellenar', { doc, valores, aplanar, titulo }, { signal, alProgreso });
       return { ...r, datos: new Uint8Array(r.datos) };
     },
+    /** Metadatos del PDF abierto: { campos, otros, extra, xmp, piece }. */
+    async metadatos(doc, { signal } = {}) { await asegurarAbiertos(signal); return pedir('metadatos', { doc }, { signal }); },
+    /** Copia con metadatos nuevos. campos: { Title, Author, Subject, Keywords }. → { datos: Uint8Array, paginas, quitado, despues } */
+    async guardarMetadatos(doc, { campos, limpiar, signal, alProgreso } = {}) {
+      await asegurarAbiertos(signal);
+      const r = await pedir('guardarMetadatos', { doc, campos, limpiar }, { signal, alProgreso });
+      return { ...r, datos: new Uint8Array(r.datos) };
+    },
     async cerrar(doc) { abiertos.delete(doc); if (w && !reabrir) await pedir('cerrar', { doc }).catch(() => {}); },
     terminar() { terminar(); abiertos.clear(); reabrir = false; },
     get vivo() { return !!w; },

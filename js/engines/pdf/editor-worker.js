@@ -14,6 +14,8 @@
 //              la firma en las páginas indicadas (fracciones de la página tal como se ve; estampar.js: rectFirma)
 //  - campos  { doc } → { xfa, campos: [...] }   campos del formulario (engines/pdf/formulario.js)
 //  - rellenar { doc, valores: { nombre: valor }, aplanar?, titulo? } → { datos, paginas, cambiados }
+//  - metadatos { doc } → { campos, otros, extra, xmp, piece }   (engines/pdf/metadatos.js)
+//  - guardarMetadatos { doc, campos, limpiar } → { datos, paginas, quitado, despues }
 //  - cerrar  { doc }
 import { cargarPdfLib } from './motores.js';
 import { openForEdit } from './pdf-open.js';
@@ -21,6 +23,7 @@ import { checkInput, checkOutput, AVISO_GUARDA } from './output-guard.js';
 import { pesosPaginas } from './pesos.js';
 import { dibujarNumeros, dibujarMarca, dibujarFirma, caracteresInvalidos, FORMATOS } from './estampar.js';
 import { listarCampos, rellenar as rellenarCampos } from './formulario.js';
+import { leerMetadatos, aplicarMetadatos } from './metadatos.js';
 
 const docs = new Map(); // doc → { pdf, tinta }
 
@@ -232,6 +235,27 @@ async function rellenar({ doc, valores, aplanar, titulo }, progreso) {
   if (!g.ok) throw Object.assign(new Error(`${AVISO_GUARDA} (${g.motivo})`), { code: 'GUARDA' });
   return { datos: datos.buffer, paginas: g.paginas, cambiados, transfer: [datos.buffer] };
 }
+async function metadatos({ doc }) {
+  const L = await cargarPdfLib();
+  return leerMetadatos(L, abierto(doc).pdf);
+}
+
+/** Copia con los metadatos cambiados (y limpios si se pide). No se añade «Mi Uni» como programa: sería otro dato más. */
+async function guardarMetadatos({ doc, campos, limpiar }, progreso) {
+  const L = await cargarPdfLib();
+  const d = abierto(doc);
+  progreso({ fase: 'copiar' });
+  const copia = await L.PDFDocument.load(await d.pdf.save(), { updateMetadata: false });
+  const quitado = aplicarMetadatos(L, copia, { campos, limpiar });
+  progreso({ fase: 'verificar' });
+  const datos = await copia.save({ useObjectStreams: true });
+  const g = await checkOutput(L, datos, { expectedPages: d.pdf.getPageCount(), expectInk: d.tinta });
+  if (!g.ok) throw Object.assign(new Error(`${AVISO_GUARDA} (${g.motivo})`), { code: 'GUARDA' });
+  // Se vuelve a leer el PDF nuevo: lo que la pantalla muestra «después» es lo que de verdad quedó.
+  const despues = leerMetadatos(L, await L.PDFDocument.load(datos, { updateMetadata: false }));
+  return { datos: datos.buffer, paginas: g.paginas, quitado, despues, transfer: [datos.buffer] };
+}
+
 // Página que no está en la vista previa: se cuenta para la numeración pero no se dibuja en ella.
 const fantasma = { getCropBox: () => ({ x: 0, y: 0, width: 1, height: 1 }), getRotation: () => ({ angle: 0 }), drawText() {} };
 
@@ -248,6 +272,8 @@ self.onmessage = async ({ data }) => {
     else if (op === 'firmar') r = await firmar(data, progreso);
     else if (op === 'campos') r = await campos(data);
     else if (op === 'rellenar') r = await rellenar(data, progreso);
+    else if (op === 'metadatos') r = await metadatos(data);
+    else if (op === 'guardarMetadatos') r = await guardarMetadatos(data, progreso);
     else if (op === 'cerrar') { docs.delete(data.doc); r = true; }
     else throw new Error(`Operación desconocida: ${op}`);
     const transfer = r?.transfer || []; if (r?.transfer) delete r.transfer;
