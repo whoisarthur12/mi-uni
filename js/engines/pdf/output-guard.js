@@ -10,9 +10,35 @@ const PAINT = /(?:^|[\s\]\)>])(Do|Tj|TJ|'|"|f\*?|F|B\*?|b\*?|S|s|sh|BI)(?=[\s\[\
 
 const stripInline = (text) => text.replace(/\bBI\b[\s\S]*?\bID\b[\s\S]*?\bEI\b/g, ' BI '); // imágenes en línea: binario legítimo
 
+/**
+ * Quita el interior de las cadenas literales «( … )», con paréntesis anidados y escapes: con fuentes subconjunto llevan
+ * códigos de glifo binarios legítimos (medido con un PDF real del dueño, bloque 13: 12,5 % de bytes no imprimibles en
+ * páginas sanas tras Ghostscript). Solo se quita una cadena que es operando de texto: va seguida de Tj, ' o ", o de
+ * otro elemento de un arreglo TJ (número, otra cadena o «] TJ»). Una cadena sin cerrar, o rodeada de bytes al azar,
+ * NO se quita: así la basura binaria de verdad (contenido aún cifrado o dañado) se sigue contando.
+ */
+const OPERANDO_TEXTO = /^\s*(?:Tj\b|'|"|[-+\d.\s]*(?:\(|\]\s*TJ\b))/;
+export function stripStrings(text) {
+  let out = '', i = 0;
+  while (i < text.length) {
+    const c = text[i];
+    if (c !== '(') { out += c; i++; continue; }
+    let j = i + 1, depth = 1;
+    while (j < text.length && depth > 0) {
+      const d = text[j];
+      if (d === '\\') j += 2;
+      else { if (d === '(') depth++; else if (d === ')') depth--; j++; }
+    }
+    if (depth > 0) { out += text.slice(i); break; } // sin cerrar: se deja tal cual
+    if (!OPERANDO_TEXTO.test(text.slice(j, j + 48))) { out += c; i++; continue; }
+    out += '()'; i = j;
+  }
+  return out;
+}
+
 /** ¿Más del 10 % de bytes no imprimibles (fuera de imágenes en línea)? Contenido que sigue cifrado o dañado. */
 export function isBinaryGarbage(text) {
-  const t = stripInline(text); if (!t.trim().length) return false;
+  const t = stripStrings(stripInline(text)); if (!t.trim().length) return false;
   let bad = 0;
   for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); if ((c < 32 && c !== 9 && c !== 10 && c !== 13 && c !== 12 && c !== 0) || c > 126) bad++; }
   return bad / t.length > 0.1;
