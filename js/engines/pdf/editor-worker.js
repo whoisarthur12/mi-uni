@@ -4,10 +4,14 @@
 //  - abrir   { doc, bytes: ArrayBuffer, password?, permiso? } → { estado: 'ok', paginas, tamanos, tinta }
 //                                                           | { necesita: 'permiso' | 'contrasena', incorrecta? } | { estado: 'danado', motivo }
 //  - armar   { paginas: [{ doc, indice, giro }], titulo? } → { datos: ArrayBuffer, paginas }   (guarda de salida incluida)
+//  - partes  { doc, partes: [[indice…]…], titulo? } → { salidas: [{ datos, paginas, indices }] }   (cada parte con guarda)
+//  - porTamano { doc, max, titulo? } → { salidas: [{ datos, paginas, indices, excede? }] }  partes ≤ max bytes; una sola
+//              página mayor que `max` sale sola y marcada `excede` (no se puede partir una página)
 //  - cerrar  { doc }
 import { cargarPdfLib } from './motores.js';
 import { openForEdit } from './pdf-open.js';
 import { checkInput, checkOutput, AVISO_GUARDA } from './output-guard.js';
+import { pesosPaginas } from './pesos.js';
 
 const docs = new Map(); // doc → { pdf, tinta }
 
@@ -31,19 +35,15 @@ async function abrir({ doc, bytes, password, permiso }) {
   return { estado: 'ok', paginas: r.doc.getPageCount(), tamanos, tinta: docs.get(doc).tinta, restringido: r.estado === 'restringido-confirmado' };
 }
 
-async function armar({ paginas, titulo }, progreso) {
-  const L = await cargarPdfLib();
+/** Construye un PDF con las páginas dadas, sin comprobarlo. */
+async function construir(L, paginas, titulo) {
   if (!paginas.length) throw Object.assign(new Error('No hay páginas para crear el PDF.'), { code: 'VACIO' });
   const out = await L.PDFDocument.create({ updateMetadata: false });
   // Se copia por documento de origen (copyPages acepta índices repetidos) y luego se añade en el orden pedido.
   const porDoc = new Map();
   for (const p of paginas) { if (!docs.has(p.doc)) throw Object.assign(new Error('Un PDF ya no está abierto; vuelve a añadirlo.'), { code: 'DOC_CERRADO' }); (porDoc.get(p.doc) || porDoc.set(p.doc, []).get(p.doc)).push(p.indice); }
   const copias = new Map();
-  let hechas = 0;
-  for (const [doc, indices] of porDoc) {
-    const cp = await out.copyPages(docs.get(doc).pdf, indices);
-    copias.set(doc, cp); hechas += cp.length; progreso({ fase: 'copiar', hechas, total: paginas.length });
-  }
+  for (const [doc, indices] of porDoc) copias.set(doc, await out.copyPages(docs.get(doc).pdf, indices));
   const usadas = new Map();
   for (const p of paginas) {
     const k = usadas.get(p.doc) || 0; usadas.set(p.doc, k + 1);
@@ -52,12 +52,82 @@ async function armar({ paginas, titulo }, progreso) {
   }
   if (titulo) out.setTitle(titulo);
   out.setProducer('Mi Uni'); out.setCreator('Mi Uni');
-  progreso({ fase: 'guardar' });
-  const datos = await out.save({ useObjectStreams: true });
-  progreso({ fase: 'verificar' });
+  return out.save({ useObjectStreams: true });
+}
+
+/** Guarda de salida (ADR-010): abre, mismo número de páginas y ninguna vacía cuyo origen tenía contenido. */
+async function verificar(L, datos, paginas) {
   const g = await checkOutput(L, datos, { expectedPages: paginas.length, expectInk: paginas.map((p) => docs.get(p.doc).tinta[p.indice]) });
   if (!g.ok) throw Object.assign(new Error(`${AVISO_GUARDA} (${g.motivo})`), { code: 'GUARDA' });
-  return { datos: datos.buffer, paginas: g.paginas, transfer: [datos.buffer] };
+  return g.paginas;
+}
+
+async function armar({ paginas, titulo }, progreso) {
+  const L = await cargarPdfLib();
+  progreso({ fase: 'copiar', hechas: 0, total: paginas.length });
+  const datos = await construir(L, paginas, titulo);
+  progreso({ fase: 'verificar' });
+  const n = await verificar(L, datos, paginas);
+  return { datos: datos.buffer, paginas: n, transfer: [datos.buffer] };
+}
+
+const deDoc = (doc, indices) => indices.map((indice) => ({ doc, indice, giro: 0 }));
+const salida = async (L, doc, indices, titulo, extra = {}) => {
+  const pags = deDoc(doc, indices); const datos = await construir(L, pags, titulo);
+  return { datos, indices, ...extra, verificar: () => verificar(L, datos, pags) };
+};
+const empaquetar = async (salidas) => {
+  const out = [];
+  for (const s of salidas) { const paginas = await s.verificar(); out.push({ datos: s.datos.buffer, paginas, indices: s.indices, ...(s.excede ? { excede: true } : {}) }); }
+  return { salidas: out, transfer: out.map((s) => s.datos) };
+};
+
+async function partes({ doc, partes: lista, titulo }, progreso) {
+  const L = await cargarPdfLib();
+  if (!docs.has(doc)) throw Object.assign(new Error('El PDF ya no está abierto; vuelve a elegirlo.'), { code: 'DOC_CERRADO' });
+  const out = [];
+  for (let i = 0; i < lista.length; i++) { progreso({ fase: 'parte', hechas: i, total: lista.length }); out.push(await salida(L, doc, lista[i], titulo)); }
+  progreso({ fase: 'verificar' });
+  return empaquetar(out);
+}
+
+/**
+ * Partes de como máximo `max` bytes:
+ *  1. se agrupan páginas por su peso estimado (pesos.js) hasta `max`;
+ *  2. se mide cada parte de verdad: si se pasa, se parte por la mitad y se vuelve a medir;
+ *  3. se intenta juntar partes vecinas si la suma medida cabe (se vuelve a medir la unión).
+ * Medido con 6 páginas de 4,6 MB y máximo 10 MB: con un margen del 90 % salían 6 partes; así salen 3.
+ * Como mucho 4 × páginas construcciones.
+ */
+async function porTamano({ doc, max, titulo }, progreso) {
+  const L = await cargarPdfLib();
+  const d = docs.get(doc);
+  if (!d) throw Object.assign(new Error('El PDF ya no está abierto; vuelve a elegirlo.'), { code: 'DOC_CERRADO' });
+  const pesos = pesosPaginas(L, d.pdf);
+  const meta = max;
+  const grupos = []; let g = [], suma = 0;
+  pesos.forEach((w, i) => { if (g.length && suma + w > meta) { grupos.push(g); g = []; suma = 0; } g.push(i); suma += w; });
+  if (g.length) grupos.push(g);
+  const cola = grupos.slice(); const hechas = []; let intentos = 0;
+  while (cola.length) {
+    if (++intentos > pesos.length * 4) throw Object.assign(new Error('No se pudo repartir el PDF en partes de ese tamaño.'), { code: 'SIN_REPARTO' });
+    const idx = cola.shift();
+    progreso({ fase: 'medir', hechas: hechas.length, total: hechas.length + cola.length + 1 });
+    const s = await salida(L, doc, idx, titulo);
+    if (s.datos.length <= max) { hechas.push(s); continue; }
+    if (idx.length === 1) { hechas.push({ ...s, excede: true }); continue; }
+    const m = Math.ceil(idx.length / 2); cola.unshift(idx.slice(0, m), idx.slice(m));
+  }
+  hechas.sort((a, b) => a.indices[0] - b.indices[0]);
+  for (let i = 0; i < hechas.length - 1;) {
+    const [a, b] = [hechas[i], hechas[i + 1]];
+    if (a.excede || b.excede || a.datos.length + b.datos.length > max || ++intentos > pesos.length * 4) { i++; continue; }
+    progreso({ fase: 'medir', hechas: i, total: hechas.length });
+    const u = await salida(L, doc, [...a.indices, ...b.indices], titulo);
+    if (u.datos.length <= max) hechas.splice(i, 2, u); else i++;
+  }
+  progreso({ fase: 'verificar' });
+  return empaquetar(hechas);
 }
 
 self.onmessage = async ({ data }) => {
@@ -67,6 +137,8 @@ self.onmessage = async ({ data }) => {
     let r;
     if (op === 'abrir') r = await abrir(data);
     else if (op === 'armar') r = await armar(data, progreso);
+    else if (op === 'partes') r = await partes(data, progreso);
+    else if (op === 'porTamano') r = await porTamano(data, progreso);
     else if (op === 'cerrar') { docs.delete(data.doc); r = true; }
     else throw new Error(`Operación desconocida: ${op}`);
     const transfer = r?.transfer || []; if (r?.transfer) delete r.transfer;

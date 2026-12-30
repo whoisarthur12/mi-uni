@@ -5,7 +5,7 @@
 //  - los originales nunca se modifican.
 import { h, fmtMB, descargarBlob } from '../../core/dom.js';
 import { icono } from '../../core/icons.js';
-import { confirmar, pedirTexto } from '../../core/dialogo.js';
+import { confirmar } from '../../core/dialogo.js';
 import { clasificarEntrada, marcarTrabajo } from '../../core/memoria.js';
 import { MODELOS } from '../../core/memoria-modelo.js';
 import { diag, codigoDeError } from '../../core/diag.js';
@@ -13,6 +13,7 @@ import { elegirArchivos, zonaSoltar, guardarArchivo, puedeElegirDondeGuardar, pu
 import { elegirPdfDeProyecto, guardarEnProyectoUI } from '../../core/elegir-proyecto.js';
 import { abrirVista } from '../../engines/pdf/motores.js';
 import { crearEditor } from '../../engines/pdf/editor.js';
+import { abrirParaEditar } from '../../engines/pdf/abrir-ui.js';
 import { mover, moverA, girar, duplicar, quitar, etiquetaPagina, nombreSalida, MAX_ARCHIVOS } from './modelo.js';
 
 const ACCEPT = 'application/pdf,.pdf';
@@ -63,24 +64,11 @@ export default {
       const doc = `d${++st.sig}`;
       const letra = String.fromCharCode(65 + (st.sig - 1) % 26);
       avisar(`Abriendo «${f.name}»…`);
-      let password, permiso, r;
-      try {
-        for (;;) {
-          r = await editor.abrir(doc, f, { password, permiso });
-          if (r.necesita === 'permiso') {
-            const ok = await confirmar('PDF con restricciones', `«${f.name}» tiene restricciones de su autor (por ejemplo, no permite modificarlo). ¿Es tuyo o tienes permiso para modificarlo? Si sigues, el PDF nuevo no conservará esas restricciones. El original no se modifica.`, { aceptar: 'Sí, tengo permiso', cancelar: 'No' });
-            if (!ok) { avisar(`«${f.name}» no se añadió. Puedes verlo y leerlo, o pedir a quien lo creó una copia sin restricciones.`); return; }
-            permiso = true; continue;
-          }
-          if (r.necesita === 'contrasena') {
-            const pw = await pedirTexto(r.incorrecta ? 'Contraseña incorrecta' : 'Este PDF tiene contraseña', { tipo: 'password', etiqueta: `Contraseña de «${f.name}»`, autocomplete: 'off', mensajeVacio: 'Escribe la contraseña.' }, { aceptar: 'Abrir' });
-            if (pw == null) { avisar(`Sin la contraseña no se puede abrir «${f.name}».`); return; }
-            password = pw; continue;
-          }
-          break;
-        }
-      } catch (e) { avisar(`No se pudo abrir «${f.name}»: ${e.message}`); diag('unir:abrir', { modulo: 'unir', exito: false, codigo: codigoDeError(e) }); return; }
-      if (r.estado !== 'ok') { avisar(r.motivo || r.mensaje || `No se pudo abrir «${f.name}».`); return; }
+      let r;
+      try { r = await abrirParaEditar(editor, doc, f, { avisar }); }
+      catch (e) { avisar(`No se pudo abrir «${f.name}»: ${e.message}`); diag('unir:abrir', { modulo: 'unir', exito: false, codigo: codigoDeError(e) }); return; }
+      if (!r) return;
+      const { password } = r;
       let vista = null;
       try { vista = await abrirVista(new Uint8Array(await f.arrayBuffer()), { password }); } catch (e) { diag('unir:vista', { modulo: 'unir', exito: false, codigo: codigoDeError(e) }); } // sin miniaturas: se ve el número
       st.archivos.push({ doc, letra, nombre: f.name, blob: f, paginas: r.paginas, tamanos: r.tamanos, vista, restringido: r.restringido });
