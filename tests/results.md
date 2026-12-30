@@ -66,3 +66,26 @@ Fixtures marcados `[SINT]` son sintéticos (generados), no reales. Dispositivo `
 | S12 cifrado | contraseña de usuario | sin / incorrecta ×3 / correcta | ✅ rechazo claro / rechazo / abre, guarda ok | — | — | los 3 | Nunca se salta |
 | S12 formulario | sint-formulario [SINT] | rellenar texto + casilla | ✅ pypdf lee los valores | — | — | los 3 | |
 | S12 corrupto | PDF truncado a la mitad | @cantoo + guarda de entrada | ⚠️ @cantoo abre 30 p sin error (21 vacías) → guarda: «21 de 30 ilegibles», no se procesa; pdf.js `InvalidPDFException` | — | — | los 3 | |
+
+## Bloque 13 — Compresor con los PDFs reales del dueño
+
+`node tools/banco-real.cjs 5,2,1` (Chromium headless, meta en MB, modo objetivo). Los archivos se citan solo por alias ([`tests/real/README.md`](real/README.md)). PSNR a 100 ppp, en gris, de la página 1 y la del medio (solo cuando sale un único archivo). Pico de RAM = RSS de todos los procesos del navegador menos el de partida. «Antes» = mismo banco antes de los dos arreglos del bloque 13 (guarda y rasterizado con pdf.js).
+
+| Módulo/Spike | Archivo | Parámetros | Resultado | Tiempo | Memoria aprox. | Dispositivo | Observación |
+|---|---|---|---|---|---|---|---|
+| Compresor real | real-01 9,51 MB (137 p, vectorial: 432 Form XObjects) | meta 5 MB | 2 partes: 4,56 + 1,91 MB ✅ 137 en total | 86,6 s | +937 MB | CI-headless | Antes: pestaña cerrada |
+| Compresor real | real-01 9,51 MB (137 p, vectorial: 432 Form XObjects) | meta 2 MB | 4 partes: 1,82 + 1,82 + 1,81 + 1,03 MB ✅ 137 en total | 91,0 s | +893 MB | CI-headless | Antes: pestaña cerrada |
+| Compresor real | real-01 9,51 MB (137 p, vectorial: 432 Form XObjects) | meta 1 MB | 8 partes: 0,90 + 0,87 + 0,89 + 0,89 + 0,87 + 0,88 + 0,89 + 0,29 MB ✅ 137 en total | 100,1 s | +933 MB | CI-headless | Antes: pestaña cerrada |
+| Compresor real | real-02 3,68 MB (64 p, 60 imágenes) | meta 2 MB | 1,81 MB ✅ 64/64, PSNR 49,8 / 30,3 dB | 12,3 s | +125 MB | CI-headless | Antes: guarda: «páginas en blanco» (falso) |
+| Compresor real | real-02 3,68 MB (64 p, 60 imágenes) | meta 1 MB | 2 partes: 0,93 + 0,41 MB ✅ 64 en total | 34,1 s | +399 MB | CI-headless | Antes: sin respuesta en 15 min |
+| Compresor real | real-03 10,80 MB (11 p, fotos del iPhone) | meta 5 MB | 4,14 MB ✅ 11/11, PSNR 45,9 / 46,2 dB | 9,5 s | +116 MB | CI-headless | Antes: igual |
+| Compresor real | real-03 10,80 MB (11 p, fotos del iPhone) | meta 2 MB | 1,98 MB ✅ 11/11, PSNR 40,9 / 41,3 dB | 7,2 s | +92 MB | CI-headless | Antes: igual |
+| Compresor real | real-03 10,80 MB (11 p, fotos del iPhone) | meta 1 MB | 2 partes: 0,81 + 0,59 MB ✅ 11 en total | 13,2 s | +658 MB | CI-headless | Antes: pestaña cerrada |
+| Compresor real | real-06 3,65 MB (51 p, exportado de PowerPoint) | meta 2 MB | 1,82 MB ✅ 51/51, PSNR 29,9 / 38,5 dB | 2,4 s | +103 MB | CI-headless | Antes: igual |
+| Compresor real | real-06 3,65 MB (51 p, exportado de PowerPoint) | meta 1 MB | 2 partes: 0,89 + 0,16 MB ✅ 51 en total | 8,1 s | +220 MB | CI-headless | Antes: memory access out of bounds |
+| Compresor real | real-07 1,51 MB (26 p) | meta 1 MB | 0,99 MB ✅ 26/26, PSNR 29,9 / 45,6 dB | 2,3 s | +82 MB | CI-headless | Antes: igual |
+
+Notas:
+- Todas las partes caben en la meta. Cuando el resultado se divide, es porque ni con todas las páginas en imagen a 72 ppp el archivo cabía entero.
+- real-01 son 7,45 MB de dibujos vectoriales: `pdfwrite` no lo reduce (sale 9,99 MB) y solo queda convertirlo en imagen. Su pico de RAM (≈ 0,9 GB) se tiene que medir en el iPhone.
+- real-04 y real-05 pesan menos de 1 MB: no se prueban.

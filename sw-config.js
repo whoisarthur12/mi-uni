@@ -5,7 +5,7 @@
 
   // Subir SHELL_VERSION en cada publicación que cambie un archivo del shell (si no, los teléfonos
   // con la app instalada seguirían con la versión vieja hasta que se borre la caché).
-  const SHELL_VERSION = 12;
+  const SHELL_VERSION = 13;
   const PRECACHE_MODE = 'reload'; // salta la caché HTTP de Pages (max-age=600)
 
   const SHELL_FILES = [
@@ -26,12 +26,12 @@
   //         `manifest` lista tamaño y SHA-256 de cada uno; se guarda al final = descarga completa.
   const MODULES = {
     compresor: {
-      version: 1,
+      version: 2, // 2: rasterizado con pdf.js y guarda nueva (bloque 13)
       // Código liviano del módulo y del motor PDF compartido (js/engines/pdf, INSTRUCTIONS 2.1).
       files: [
         'js/modules/compresor/index.js', 'js/modules/compresor/motor.js', 'js/modules/compresor/busqueda.js',
-        'js/modules/compresor/escala.js', 'js/modules/compresor/gs-args.js', 'js/modules/compresor/gs-worker.js',
-        'js/engines/pdf/motores.js', 'js/engines/pdf/pdf-open.js', 'js/engines/pdf/output-guard.js', 'js/engines/pdf/pesos.js',
+        'js/modules/compresor/escala.js', 'js/modules/compresor/gs-args.js', 'js/modules/compresor/gs-worker.js', 'js/modules/compresor/rasterizar.js',
+        'js/engines/pdf/motores.js', 'js/engines/pdf/pdf-open.js', 'js/engines/pdf/output-guard.js', 'js/engines/pdf/pesos.js', 'js/engines/pdf/raster.js',
       ],
       assets: {
         manifest: 'js/modules/compresor/assets.json',
@@ -44,11 +44,11 @@
       },
     },
     unir: {
-      version: 5, // 2: partes/porTamano y abrir-ui.js (bloque 8); 3: el worker importa estampar.js (bloque 9); 4: op firmar (bloque 10); 5: formulario.js (bloque 11)
+      version: 6, // 2: partes/porTamano y abrir-ui.js (bloque 8); 3: el worker importa estampar.js (bloque 9); 4: op firmar (bloque 10); 5: formulario.js (bloque 11); 6: guarda nueva y op metadatos (bloque 13)
       files: [
         'js/modules/unir/index.js', 'js/modules/unir/modelo.js',
         'js/engines/pdf/motores.js', 'js/engines/pdf/pdf-open.js', 'js/engines/pdf/output-guard.js',
-        'js/engines/pdf/editor.js', 'js/engines/pdf/editor-worker.js', 'js/engines/pdf/pesos.js', 'js/engines/pdf/abrir-ui.js', 'js/engines/pdf/estampar.js', 'js/engines/pdf/formulario.js',
+        'js/engines/pdf/editor.js', 'js/engines/pdf/editor-worker.js', 'js/engines/pdf/metadatos.js', 'js/engines/pdf/pesos.js', 'js/engines/pdf/abrir-ui.js', 'js/engines/pdf/estampar.js', 'js/engines/pdf/formulario.js',
       ],
       // Solo los motores PDF (sin Ghostscript): unos 2,3 MB.
       assets: {
@@ -61,11 +61,11 @@
       },
     },
     dividir: {
-      version: 4, // 2: el worker importa estampar.js (bloque 9); 3: op firmar (bloque 10); 4: formulario.js (bloque 11)
+      version: 5, // 2: el worker importa estampar.js (bloque 9); 3: op firmar (bloque 10); 4: formulario.js (bloque 11); 5: guarda nueva y op metadatos (bloque 13)
       files: [
         'js/modules/dividir/index.js', 'js/modules/dividir/modelo.js',
         'js/engines/pdf/motores.js', 'js/engines/pdf/pdf-open.js', 'js/engines/pdf/output-guard.js', 'js/engines/pdf/pesos.js',
-        'js/engines/pdf/editor.js', 'js/engines/pdf/editor-worker.js', 'js/engines/pdf/abrir-ui.js', 'js/engines/pdf/estampar.js', 'js/engines/pdf/formulario.js',
+        'js/engines/pdf/editor.js', 'js/engines/pdf/editor-worker.js', 'js/engines/pdf/metadatos.js', 'js/engines/pdf/abrir-ui.js', 'js/engines/pdf/estampar.js', 'js/engines/pdf/formulario.js',
       ],
       assets: {
         manifest: 'js/modules/dividir/assets.json',
@@ -77,11 +77,11 @@
       },
     },
     numerar: {
-      version: 3, // 2: comun.js usa core/resultado.js y el worker trae firmar (bloque 10); 3: formulario.js (bloque 11)
+      version: 4, // 2: comun.js usa core/resultado.js y el worker trae firmar (bloque 10); 3: formulario.js (bloque 11); 4: guarda nueva y op metadatos (bloque 13)
       files: [
         'js/modules/numerar/index.js', 'js/modules/estampar/comun.js',
         'js/engines/pdf/motores.js', 'js/engines/pdf/pdf-open.js', 'js/engines/pdf/output-guard.js', 'js/engines/pdf/pesos.js',
-        'js/engines/pdf/editor.js', 'js/engines/pdf/editor-worker.js', 'js/engines/pdf/abrir-ui.js', 'js/engines/pdf/estampar.js', 'js/engines/pdf/formulario.js',
+        'js/engines/pdf/editor.js', 'js/engines/pdf/editor-worker.js', 'js/engines/pdf/metadatos.js', 'js/engines/pdf/abrir-ui.js', 'js/engines/pdf/estampar.js', 'js/engines/pdf/formulario.js',
       ],
       assets: {
         manifest: 'js/modules/numerar/assets.json',
@@ -93,11 +93,11 @@
       },
     },
     marca: {
-      version: 3, // 2: comun.js usa core/resultado.js y el worker trae firmar (bloque 10); 3: formulario.js (bloque 11)
+      version: 4, // 2: comun.js usa core/resultado.js y el worker trae firmar (bloque 10); 3: formulario.js (bloque 11); 4: guarda nueva y op metadatos (bloque 13)
       files: [
         'js/modules/marca/index.js', 'js/modules/estampar/comun.js',
         'js/engines/pdf/motores.js', 'js/engines/pdf/pdf-open.js', 'js/engines/pdf/output-guard.js', 'js/engines/pdf/pesos.js',
-        'js/engines/pdf/editor.js', 'js/engines/pdf/editor-worker.js', 'js/engines/pdf/abrir-ui.js', 'js/engines/pdf/estampar.js', 'js/engines/pdf/formulario.js',
+        'js/engines/pdf/editor.js', 'js/engines/pdf/editor-worker.js', 'js/engines/pdf/metadatos.js', 'js/engines/pdf/abrir-ui.js', 'js/engines/pdf/estampar.js', 'js/engines/pdf/formulario.js',
       ],
       assets: {
         manifest: 'js/modules/marca/assets.json',
@@ -109,11 +109,11 @@
       },
     },
     firmar: {
-      version: 2, // 2: el worker importa formulario.js (bloque 11)
+      version: 3, // 2: el worker importa formulario.js (bloque 11); 3: guarda nueva y op metadatos (bloque 13)
       files: [
         'js/modules/firmar/index.js', 'js/modules/firmar/firmas.js', 'js/modules/firmar/trazo.js',
         'js/engines/pdf/motores.js', 'js/engines/pdf/pdf-open.js', 'js/engines/pdf/output-guard.js', 'js/engines/pdf/pesos.js',
-        'js/engines/pdf/editor.js', 'js/engines/pdf/editor-worker.js', 'js/engines/pdf/abrir-ui.js', 'js/engines/pdf/estampar.js', 'js/engines/pdf/formulario.js',
+        'js/engines/pdf/editor.js', 'js/engines/pdf/editor-worker.js', 'js/engines/pdf/metadatos.js', 'js/engines/pdf/abrir-ui.js', 'js/engines/pdf/estampar.js', 'js/engines/pdf/formulario.js',
       ],
       assets: {
         manifest: 'js/modules/firmar/assets.json',
@@ -125,11 +125,11 @@
       },
     },
     formulario: {
-      version: 1,
+      version: 2, // 2: guarda nueva y op metadatos (bloque 13)
       files: [
         'js/modules/formulario/index.js',
         'js/engines/pdf/motores.js', 'js/engines/pdf/pdf-open.js', 'js/engines/pdf/output-guard.js', 'js/engines/pdf/pesos.js',
-        'js/engines/pdf/editor.js', 'js/engines/pdf/editor-worker.js', 'js/engines/pdf/abrir-ui.js', 'js/engines/pdf/estampar.js', 'js/engines/pdf/formulario.js',
+        'js/engines/pdf/editor.js', 'js/engines/pdf/editor-worker.js', 'js/engines/pdf/metadatos.js', 'js/engines/pdf/abrir-ui.js', 'js/engines/pdf/estampar.js', 'js/engines/pdf/formulario.js',
       ],
       assets: {
         manifest: 'js/modules/formulario/assets.json',
@@ -140,8 +140,24 @@
         ],
       },
     },
-    'imagenes-pdf': {
+    metadatos: {
       version: 1,
+      files: [
+        'js/modules/metadatos/index.js',
+        'js/engines/pdf/motores.js', 'js/engines/pdf/pdf-open.js', 'js/engines/pdf/output-guard.js', 'js/engines/pdf/pesos.js',
+        'js/engines/pdf/editor.js', 'js/engines/pdf/editor-worker.js', 'js/engines/pdf/metadatos.js', 'js/engines/pdf/abrir-ui.js', 'js/engines/pdf/estampar.js', 'js/engines/pdf/formulario.js',
+      ],
+      assets: {
+        manifest: 'js/modules/metadatos/assets.json',
+        files: [
+          'js/vendor/pdfjs-6.5.438/pdf.min.mjs', 'js/vendor/pdfjs-6.5.438/pdf.worker.min.mjs',
+          'js/vendor/pdfjs-6.5.438/wasm/jbig2.wasm', 'js/vendor/pdfjs-6.5.438/wasm/openjpeg.wasm', 'js/vendor/pdfjs-6.5.438/wasm/qcms_bg.wasm',
+          'js/vendor/cantoo-pdf-lib-2.11.1/pdf-lib.esm.min.js',
+        ],
+      },
+    },
+    'imagenes-pdf': {
+      version: 2, // 2: guarda nueva (bloque 13)
       files: [
         'js/modules/imagenes-pdf/index.js',
         'js/engines/pdf/imagenes.js', 'js/engines/pdf/imagenes-worker.js', 'js/engines/pdf/motores.js', 'js/engines/pdf/output-guard.js',

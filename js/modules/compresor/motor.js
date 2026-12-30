@@ -11,7 +11,8 @@ import { cargarPdfLib } from '../../engines/pdf/motores.js';
 import { safeLoad } from '../../engines/pdf/pdf-open.js';
 import { pagesStatus } from '../../engines/pdf/output-guard.js';
 import { pesosPaginas, elegirMuestra, paginasPesadas } from '../../engines/pdf/pesos.js';
-import { buildArgs, rasterArgs, conExtras } from './gs-args.js';
+import { buildArgs, conExtras } from './gs-args.js';
+import { rasterizarPdf } from './rasterizar.js';
 import { NIVELES, RASTER, PISO_DPI, ZONA_MIN } from './escala.js';
 import { buscarNivel, estimarDesdeMuestra, planPartes } from './busqueda.js';
 
@@ -92,9 +93,10 @@ export async function comprimir(original, modo, { password, analisis, signal, al
     const args = conExtras(buildArgs({ dpi: nivel.dpi, quality: nivel.calidad, gray: !!nivel.gris }), { ...extras, paginas });
     return pasada(original, args, { signal, alPagina: (p) => alAvanzar({ fase: etiqueta || 'comprimir', ...p, pasada: pasadas }) });
   };
+  // Con pdf.js, no con pdfimage24: los dispositivos de rasterizado del Ghostscript WASM revientan con PDFs reales (rasterizar.js).
   const rasterizar = async (r, paginas) => {
     pasadas++;
-    return pasada(original, conExtras(rasterArgs({ dpi: r.dpi, quality: r.calidad }), { ...extras, paginas }), { signal, alPagina: (p) => alAvanzar({ fase: 'rasterizar', ...p, pasada: pasadas }) });
+    return rasterizarPdf(original, { dpi: r.dpi, calidad: r.calidad, paginas, password, signal, alPagina: (p) => alAvanzar({ fase: 'rasterizar', ...p, pasada: pasadas }) });
   };
   const fin = (archivos, extra = {}) => ({ archivos, efectos, pasadas, ms: Math.round(performance.now() - t0), original: original.length, paginas: a.paginas, ...extra });
 

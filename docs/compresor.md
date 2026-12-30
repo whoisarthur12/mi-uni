@@ -24,7 +24,7 @@ Primer módulo utilizable de Mi Uni (ADR-011). Código: `js/modules/compresor/`.
    - es **más pequeño que el original**.
    Si no se cumple, no se entrega nada y el original se queda como está.
 6. **Escalera de emergencia**, si ni el nivel más agresivo llega a la meta. **Siempre se avisa del efecto:**
-   1. convertir en imagen (`pdfimage24`, JPEG) **solo las páginas más pesadas** y unirlas con las demás ya comprimidas: en esas páginas el texto deja de ser seleccionable;
+   1. convertir en imagen (JPEG, con pdf.js: ver «Rasterizado» abajo) **solo las páginas más pesadas** y unirlas con las demás ya comprimidas: en esas páginas el texto deja de ser seleccionable;
    2. convertir en imagen **todas las páginas** (110 → 72 ppp);
    3. **dividir en partes** de como máximo la meta cada una.
 7. **Resultado:**
@@ -32,6 +32,27 @@ Primer módulo utilizable de Mi Uni (ADR-011). Código: `js/modules/compresor/`.
    - efectos aplicados;
    - **comparación antes/después** de la página más pesada, con deslizador y zoom;
    - **Descargar**, **Compartir** (si el navegador lo permite) y **Guardar en un proyecto** (uno existente o nuevo).
+
+### Rasterizado (bloque 13, con los PDFs reales del dueño)
+Al principio la escalera usaba los dispositivos de imagen de Ghostscript (`pdfimage24`). Con los PDFs reales del dueño
+**todos** revientan en el build WASM, con o sin `-sPageList` y a cualquier DPI (medido en Node con el mismo `gs.wasm`):
+- `pdfimage24`, `pdfimage8` → «memory access out of bounds»;
+- `png16m` → «table index is out of bounds».
+
+En el navegador eso salía como «No se pudo comprimir: memory access out of bounds», o como la pestaña cerrada (real-01, real-03).
+`pdfwrite` (la compresión normal) no falla con esos mismos PDFs.
+
+Ahora cada página se dibuja con **pdf.js** (`compresor/rasterizar.js`, con el tope de lienzo de iOS de `engines/pdf/raster.js`), se guarda
+como JPEG y se coloca en una página del mismo tamaño visual que la original. pdf.js ya venía en las descargas del Compresor,
+así que no se añade nada. Igual que en «PDF a imágenes», el dibujo va en el hilo principal, una página a la vez y cediendo el
+turno entre páginas para que «Cancelar» responda. Medido: 51 páginas en 2–3 s y 137 páginas en unos 44 s (CI-headless).
+
+### Guarda: texto con códigos de glifo binarios (bloque 13)
+La guarda marcaba como «ilegibles» (y por tanto «en blanco») páginas sanas que salían de Ghostscript (real-02, páginas 50–57).
+Causa: con fuentes subconjunto, el texto se escribe con **códigos de glifo binarios** dentro de las cadenas «( … )», y el
+12,5 % de los bytes de esas páginas no eran imprimibles, por encima del umbral del 10 % que detecta contenido cifrado.
+Ahora, antes de contar, se quitan las cadenas que son operando de texto (seguidas de `Tj`, `'`, `"` o dentro de `[ … ] TJ`). La
+basura de verdad (contenido aún cifrado, con paréntesis al azar) se sigue detectando: `tests/core/output-guard.test.mjs`.
 
 La **escala de 12 niveles es provisional**: se calibra con tus PDFs reales (ver abajo). No se cambia hasta tener tus resultados.
 
