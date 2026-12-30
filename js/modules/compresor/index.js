@@ -5,7 +5,7 @@ import { confirmar, pedirTexto } from '../../core/dialogo.js';
 import { clasificarEntrada, marcarTrabajo, cierreAnterior } from '../../core/memoria.js';
 import { diag, codigoDeError } from '../../core/diag.js';
 import { zonaSoltar, guardarArchivo, puedeElegirDondeGuardar, puedeCompartir, compartirArchivos, comoArchivo } from '../../core/files.js';
-import { listarProyectos, listarRecursos, leerRecurso, guardarRecurso, crearProyecto } from '../../core/proyectos.js';
+import { elegirPdfDeProyecto, guardarEnProyectoUI } from '../../core/elegir-proyecto.js';
 import { diagnosticarPdf, pintarPagina, cifradoPorPropietario } from '../../engines/pdf/motores.js';
 import { analizar, comprimir } from './motor.js';
 import { OBJETIVO_POR_DEFECTO, MANUAL } from './escala.js';
@@ -73,14 +73,9 @@ export default {
       alRechazar: () => avisar('Eso no es un PDF. Suelta un archivo .pdf.') });
 
     async function desdeProyecto() {
-      const ps = await listarProyectos().catch(() => []);
-      const pdfs = [];
-      for (const p of ps) for (const r of await listarRecursos(p.id)) if (/pdf/i.test(r.mime) || /\.pdf$/i.test(r.nombre)) pdfs.push({ p, r });
-      if (!pdfs.length) { avisar('No hay PDFs guardados en tus proyectos todavía.'); return; }
-      const elegido = await elegirDeLista('Elige un PDF', pdfs.map(({ p, r }) => ({ valor: r.id, texto: r.nombre, detalle: `${p.nombre} · ${fmtMB(r.size)}` })));
-      if (!elegido) return;
-      const { r } = pdfs.find((x) => x.r.id === elegido);
-      cargar(await leerRecurso(r.id), r.nombre);
+      const r = await elegirPdfDeProyecto();
+      if (r === null) { avisar('No hay PDFs guardados en tus proyectos todavía.'); return; }
+      if (r.length) cargar(r[0].blob, r[0].nombre);
     }
 
     async function cargar(blob, nombre) {
@@ -224,19 +219,8 @@ export default {
     }
 
     async function guardarEnProyecto(blobs, nombres) {
-      const ps = await listarProyectos().catch(() => []);
-      const op = [...ps.map((p) => ({ valor: p.id, texto: p.nombre })), { valor: '__nuevo', texto: 'Nuevo proyecto…' }];
-      let pid = await elegirDeLista('Guardar en un proyecto', op);
-      if (!pid) return;
-      try {
-        if (pid === '__nuevo') {
-          const n = await pedirTexto('Nuevo proyecto', { etiqueta: 'Nombre', mensajeVacio: 'Ponle un nombre al proyecto.' }, { aceptar: 'Crear' });
-          if (n == null) return;
-          pid = (await crearProyecto(n)).id;
-        }
-        for (let i = 0; i < blobs.length; i++) await guardarRecurso(pid, blobs[i], { nombre: nombres[i], origen: 'compresor' });
-        avisar(`Guardado en el proyecto (${blobs.length} ${blobs.length === 1 ? 'archivo' : 'archivos'}). Recuerda respaldarlo.`);
-      } catch (e) { avisar(`No se pudo guardar: ${e.message}`); }
+      const m = await guardarEnProyectoUI(blobs, nombres, { origen: 'compresor' });
+      if (m) avisar(m);
     }
 
     // Cierre de pestaña detectado en un trabajo anterior (ADR-003, aprendizaje de cierres).
@@ -249,17 +233,3 @@ export default {
     );
   },
 };
-
-/** Diálogo con una lista de opciones (radio). Devuelve el valor elegido o null. */
-function elegirDeLista(titulo, opciones) {
-  return new Promise((resolve) => {
-    const nombre = 'op-' + Math.random().toString(36).slice(2);
-    const items = opciones.map((o, i) => h('label.opcion', {}, h('input', { type: 'radio', name: nombre, value: o.valor, checked: i === 0 }),
-      h('span', {}, h('span.opcion-titulo', {}, o.texto), o.detalle ? h('span.suave.pequeno', {}, o.detalle) : '')));
-    const form = h('form.dialogo-cuerpo', { method: 'dialog' }, h('h2.dialogo-titulo', { id: 'dlg-l' }, titulo), h('div.opciones.lista-dialogo', {}, ...items),
-      h('div.acciones', {}, h('button.pildora.pildora-prim', { type: 'submit', value: 'ok' }, 'Elegir'), h('button.pildora.pildora-sec', { type: 'button', on: { click: () => d.close('no') } }, 'Cancelar')));
-    const d = h('dialog.dialogo', { 'aria-labelledby': 'dlg-l' }, form);
-    d.addEventListener('close', () => { const v = d.returnValue === 'ok' ? form.querySelector('input:checked')?.value : null; d.remove(); resolve(v || null); });
-    document.body.append(d); d.showModal();
-  });
-}
