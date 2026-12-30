@@ -129,8 +129,13 @@ async function caso(n, pdfs) {
       await paso('7 cancelar a mitad y volver a crear', async () => {
         for (const b of await p.$$('.archivos-unir button:has-text("Quitar")')) await p.click('.archivos-unir button:has-text("Quitar") >> nth=0');
         await anadir(path.join(FX, 'sint-100p.pdf')); await esperarEstado(/añadido: 100 páginas/, 120000);
-        await p.click('button:has-text("Crear PDF (")'); await p.waitForSelector('.progreso:not([hidden])');
-        await p.click('.progreso button:has-text("Cancelar")'); await esperarEstado(/Cancelado/);
+        // Crear y Cancelar en la misma tarea: con dos clics de Playwright, WebKit a veces terminaba antes del segundo
+        // (1 de 3 vueltas, 30-dic-2026). Hasta mostrar el progreso, crear() es síncrono: el worker ya tiene el trabajo.
+        await p.evaluate(() => {
+          [...document.querySelectorAll('button')].find((b) => b.textContent.startsWith('Crear PDF (')).click();
+          document.querySelector('.progreso:not([hidden]) button').click();
+        });
+        await esperarEstado(/Cancelado/);
         const cancelado = await estado();
         const s = await crear();
         return { cancelado, paginas: s.paginas.length, mb: +(s.bytes / 1e6).toFixed(1) };
@@ -165,7 +170,7 @@ async function caso(n, pdfs) {
 
 (async () => {
   const pdfs = await generar();
-  await ctl('shellVersion=7&down=false');
+  await ctl('shellVersion=8&down=false');
   const motores = (process.argv[2] || 'chromium,firefox,webkit').split(',');
   let mal = 0;
   for (const n of motores) {
