@@ -4,6 +4,7 @@ import { icono } from '../../core/icons.js';
 import { confirmar, pedirTexto } from '../../core/dialogo.js';
 import { clasificarEntrada, marcarTrabajo, cierreAnterior } from '../../core/memoria.js';
 import { diag, codigoDeError } from '../../core/diag.js';
+import { zonaSoltar, guardarArchivo, puedeElegirDondeGuardar, puedeCompartir, compartirArchivos, comoArchivo } from '../../core/files.js';
 import { listarProyectos, listarRecursos, leerRecurso, guardarRecurso, crearProyecto } from '../../core/proyectos.js';
 import { diagnosticarPdf, pintarPagina, cifradoPorPropietario } from '../../engines/pdf/motores.js';
 import { analizar, comprimir } from './motor.js';
@@ -14,9 +15,10 @@ const leerMB = (t) => { const n = Number(String(t).replace(/\s|MB/gi, '').replac
 const nombreBase = (n) => String(n || 'documento.pdf').replace(/\.pdf$/i, '');
 
 let ctrl = null; // AbortController del trabajo en curso
+let quitarZona = null; // zona para soltar un PDF (escritorio)
 
 export default {
-  desmontar() { ctrl?.abort(); ctrl = null; },
+  desmontar() { ctrl?.abort(); ctrl = null; quitarZona?.(); quitarZona = null; },
 
   async montar(zona) {
     const st = { archivo: null, nombre: '', bytes: null, password: undefined, analisis: null, forzar: false, modo: 'objetivo' };
@@ -31,6 +33,7 @@ export default {
     const elegir = h('div.pila', {},
       h('button.pildora.pildora-prim.ancho', { type: 'button', on: { click: () => entrada.click() } }, icono('pdf', { tam: 20 }), 'Elegir un PDF'),
       h('button.pildora.pildora-sec.ancho', { type: 'button', on: { click: desdeProyecto } }, 'Usar un PDF de un proyecto'),
+      h('p.suave.pequeno.solo-puntero', {}, 'También puedes soltar un PDF aquí.'),
     );
 
     // ---------- Opciones ----------
@@ -64,6 +67,10 @@ export default {
     const resultado = h('div', { hidden: true });
 
     entrada.addEventListener('change', () => { const f = entrada.files[0]; entrada.value = ''; if (f) cargar(f, f.name); });
+    // Escritorio: soltar un PDF sobre la herramienta equivale a elegirlo (no mientras comprime).
+    quitarZona = zonaSoltar(zona, { accept: 'application/pdf,.pdf',
+      alSoltar: ([f]) => { if (ctrl) { avisar('Espera a que termine la compresión o cancélala.'); return; } cargar(f, f.name); },
+      alRechazar: () => avisar('Eso no es un PDF. Suelta un archivo .pdf.') });
 
     async function desdeProyecto() {
       const ps = await listarProyectos().catch(() => []);
@@ -170,8 +177,11 @@ export default {
       const cumple = modo.tipo !== 'objetivo' || r.archivos.every((x) => x.bytes <= modo.objetivo);
       const acciones = h('div.acciones', {},
         ...blobs.map((b, i) => h('button.pildora.pildora-prim', { type: 'button', on: { click: () => descargarBlob(b, nombres[i]) } }, varias ? `Descargar parte ${i + 1} (${fmtMB(b.size)})` : 'Descargar')),
-        navigator.canShare?.({ files: [new File([blobs[0]], nombres[0], { type: 'application/pdf' })] })
-          ? h('button.pildora.pildora-sec', { type: 'button', on: { click: () => navigator.share({ files: blobs.map((b, i) => new File([b], nombres[i], { type: 'application/pdf' })), title: nombres[0] }).catch(() => {}) } }, 'Compartir') : '',
+        !varias && puedeElegirDondeGuardar() ? h('button.pildora.pildora-sec', { type: 'button', on: { click: async () => {
+          const c = await guardarArchivo(blobs[0], nombres[0]); if (c === 'guardado') avisar('Guardado donde elegiste.');
+        } } }, 'Guardar en…') : '',
+        puedeCompartir(blobs.map((b, i) => comoArchivo(b, nombres[i])))
+          ? h('button.pildora.pildora-sec', { type: 'button', on: { click: () => compartirArchivos(blobs.map((b, i) => comoArchivo(b, nombres[i])), { titulo: nombres[0] }) } }, 'Compartir') : '',
         h('button.pildora.pildora-sec', { type: 'button', on: { click: () => guardarEnProyecto(blobs, nombres) } }, 'Guardar en un proyecto'),
       );
       const comparar = h('div.comparar', {});

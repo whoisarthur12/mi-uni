@@ -1,4 +1,7 @@
-import { h } from '../../core/dom.js';
+import { h, fmtMB } from '../../core/dom.js';
+import { formulario as abrirFormulario } from '../../core/dialogo.js';
+import { exportarTodo, leerRespaldo, importarTodo } from '../../core/backup.js';
+import { elegirArchivos, guardarArchivo } from '../../core/files.js';
 import { TEMAS, NOMBRE_TEMA, temaActual, fijarTema } from '../../core/theme.js';
 import { buscarActualizacion } from '../../core/sw-client.js';
 import { ajustes, cargarAjustes, guardarAjustes, reemplazarAjustes, sePuedeGuardar } from '../../core/ajustes.js';
@@ -97,6 +100,36 @@ export async function vistaAjustes(main, ctx) {
     archivo.value = '';
   });
 
+  // Copia completa (core/backup.js)
+  const progresoCopia = h('p.suave.pequeno', { role: 'status', 'aria-live': 'polite', hidden: true });
+  const verProgreso = (t) => { progresoCopia.hidden = !t; progresoCopia.textContent = t || ''; };
+  async function copiaCompleta(ev) {
+    const b = ev.currentTarget; b.disabled = true;
+    try {
+      const r = await exportarTodo({ alAvanzar: (i, n) => verProgreso(`Preparando proyecto ${i} de ${n}…`) });
+      verProgreso('');
+      const como = await guardarArchivo(r.zip, r.nombre);
+      avisar(como === 'cancelado' ? 'No se guardó la copia.' : `Copia lista: ${r.nombre} (${fmtMB(r.bytes)}, ${r.proyectos} ${r.proyectos === 1 ? 'proyecto' : 'proyectos'}). Guárdala fuera del teléfono.`);
+    } catch (e) { verProgreso(''); avisar(`No se pudo hacer la copia: ${e.message}`); }
+    b.disabled = false;
+  }
+  async function restaurarCopia() {
+    const [f] = await elegirArchivos({ accept: '.zip,application/zip' });
+    if (!f) return;
+    let info; try { info = await leerRespaldo(f); } catch (e) { avisar(e.message); return; }
+    const v = await abrirFormulario('Restaurar copia', [{ clave: 'que', etiqueta: 'Qué restaurar', tipo: 'select', valor: 'proyectos',
+      opciones: [['proyectos', 'Solo los proyectos'], ['todo', 'Proyectos, perfil y ajustes (reemplaza los de ahora)']] }],
+    { aceptar: 'Restaurar', texto: `Copia del ${fmtFecha(info.exportado, ajustes().region.zonaHoraria)}: ${info.proyectos} ${info.proyectos === 1 ? 'proyecto' : 'proyectos'}, ${fmtMB(info.bytes)}. Los proyectos se añaden a los que ya tienes; si uno ya existe, entra como copia.` });
+    if (!v) return;
+    try {
+      const r = await importarTodo(f, { conAjustes: v.que === 'todo', alAvanzar: (b, t) => verProgreso(`Restaurando y verificando ${fmtMB(b)} de ${fmtMB(t)}`) });
+      verProgreso('');
+      const msg = `Restaurados ${r.proyectos} ${r.proyectos === 1 ? 'proyecto' : 'proyectos'} (${fmtMB(r.bytes)})${r.copias ? `, ${r.copias} como copia porque ya existían` : ''}${r.ajustes ? ', con el perfil y los ajustes' : ''}.`;
+      if (r.ajustes) { main.replaceChildren(); await vistaAjustes(main, ctx); main.querySelector('.estado-fijo [role=status]').textContent = msg; } // pinta los ajustes restaurados
+      else avisar(msg);
+    } catch (e) { verProgreso(''); avisar(`No se terminó: ${e.message}`); }
+  }
+
   const bAct = h('button.pildora.pildora-sec', { type: 'button', on: { click: async () => {
     avisar('Buscando…');
     const r = await buscarActualizacion();
@@ -114,6 +147,13 @@ export async function vistaAjustes(main, ctx) {
       h('button.pildora.pildora-sec', { type: 'button', on: { click: exportar } }, 'Exportar ajustes'),
       h('button.pildora.pildora-sec', { type: 'button', on: { click: () => archivo.click() } }, 'Importar ajustes'),
       archivo,
+    ),
+    h('h2.titulo-seccion', {}, 'Copia de todo'),
+    h('p.suave', {}, 'Un solo ZIP con tu perfil, tus ajustes y todos tus proyectos. Guárdalo fuera del teléfono; sirve para pasar a otro teléfono o recuperar todo.'),
+    progresoCopia,
+    h('div.acciones-fila', {},
+      h('button.pildora.pildora-sec', { type: 'button', on: { click: copiaCompleta } }, 'Exportar todo'),
+      h('button.pildora.pildora-sec', { type: 'button', on: { click: restaurarCopia } }, 'Restaurar una copia'),
     ),
     h('h2.titulo-seccion', {}, 'App'),
     h('div.grupo', {},

@@ -1,0 +1,68 @@
+// Copia completa (INSTRUCTIONS Fase 1, `backup.js`): perfil, ajustes y TODOS los proyectos en un solo ZIP.
+// Estructura: respaldo.json (formato, fecha, ajustes, índice) + proyectos/<n>.zip, cada uno el mismo ZIP que
+// «Respaldar en ZIP» de ese proyecto (se puede sacar e importar suelto). Sin compresión y sin copiar los datos:
+// la memoria es la de un proyecto a la vez. Lo que está en la papelera no entra.
+// Restaurar: cada proyecto se importa con importarProyecto() (verificación trozo a trozo; si ya existe, copia).
+// Los ajustes de la copia reemplazan a los actuales solo si el usuario lo pide.
+import { crc32Blob, buildZip, readZip } from './zip.js';
+import { listarProyectos, exportarProyecto, importarProyecto } from './proyectos.js';
+import { ajustes, cargarAjustes, reemplazarAjustes } from './ajustes.js';
+import { normalizar } from './ajustes-modelo.js';
+
+export const FORMATO_RESPALDO = 'mi-uni-respaldo/1';
+const error = (msg, code) => Object.assign(new Error(msg), { code });
+export const nombreRespaldo = (fecha = new Date()) => `Mi Uni - copia completa ${fecha.toISOString().slice(0, 10)}.zip`;
+
+/** Devuelve { zip, nombre, bytes, proyectos }. alAvanzar(hechos, total) por proyecto. */
+export async function exportarTodo({ alAvanzar } = {}) {
+  await cargarAjustes();
+  const ps = await listarProyectos();
+  const entradas = []; const indice = [];
+  for (let i = 0; i < ps.length; i++) {
+    const r = await exportarProyecto(ps[i].id);
+    const name = `proyectos/${String(i + 1).padStart(3, '0')}.zip`;
+    entradas.push({ name, blob: r.zip, crc32: await crc32Blob(r.zip) });
+    indice.push({ archivo: name, id: ps[i].id, bytes: r.bytes });
+    alAvanzar?.(i + 1, ps.length);
+  }
+  const fecha = new Date();
+  const man = new Blob([JSON.stringify({ formato: FORMATO_RESPALDO, exportado: fecha.toISOString(), ajustes: ajustes(), proyectos: indice }, null, 1)], { type: 'application/json' });
+  const zip = buildZip([{ name: 'respaldo.json', blob: man, crc32: await crc32Blob(man) }, ...entradas]);
+  return { zip, nombre: nombreRespaldo(fecha), bytes: zip.size, proyectos: ps.length };
+}
+
+/** Lee la copia sin escribir nada: { exportado, proyectos, bytes, ajustes } para confirmar antes de restaurar. */
+export async function leerRespaldo(file) {
+  let ents; try { ents = await readZip(file); } catch (e) { throw error(`El archivo no es un ZIP válido (${e.message}).`, 'NO_RESPALDO'); }
+  const me = ents.find((e) => e.name === 'respaldo.json');
+  if (!me) {
+    if (ents.some((e) => e.name === 'proyecto.json')) throw error('Este ZIP es la copia de un solo proyecto: impórtalo desde Proyectos.', 'ES_PROYECTO');
+    throw error('Este ZIP no es una copia completa de Mi Uni (falta respaldo.json).', 'NO_RESPALDO');
+  }
+  let man; try { man = JSON.parse(await (await me.blob()).text()); } catch { throw error('El respaldo.json del ZIP está dañado.', 'ZIP_INVALIDO'); }
+  if (man.formato !== FORMATO_RESPALDO) throw error(`Formato de copia no reconocido: ${man.formato}`, 'NO_RESPALDO');
+  const porNombre = new Map(ents.map((e) => [e.name, e]));
+  for (const p of man.proyectos || []) if (!porNombre.has(p.archivo)) throw error(`Falta ${p.archivo} en la copia.`, 'ZIP_INVALIDO');
+  return { exportado: man.exportado, proyectos: (man.proyectos || []).length, bytes: (man.proyectos || []).reduce((a, p) => a + (p.bytes || 0), 0), ajustes: normalizar(man.ajustes), _ents: porNombre, _man: man };
+}
+
+/**
+ * Restaura una copia completa. Los proyectos se añaden (si uno ya existe, entra como copia); si `conAjustes`,
+ * el perfil y los ajustes de la copia reemplazan a los actuales. Si un proyecto falla, los ya importados se
+ * quedan y el error dice cuál falló. Devuelve { proyectos, copias, bytes, ajustes }.
+ */
+export async function importarTodo(file, { conAjustes = false, alAvanzar } = {}) {
+  const r = await leerRespaldo(file);
+  let copias = 0, bytes = 0, hechos = 0;
+  for (const p of r._man.proyectos) {
+    const e = r._ents.get(p.archivo);
+    try {
+      const res = await importarProyecto(await e.blob(), { alAvanzar: alAvanzar && ((b) => alAvanzar(bytes + b, r.bytes)) });
+      if (res.copia) copias++; bytes += res.bytes; hechos++;
+    } catch (x) {
+      throw error(`Se restauraron ${hechos} de ${r.proyectos} proyectos. Falló ${p.archivo}: ${x.message}`, x.code || 'ZIP_INVALIDO');
+    }
+  }
+  if (conAjustes) await reemplazarAjustes(r.ajustes); // publica perfil:actualizado
+  return { proyectos: hechos, copias, bytes, ajustes: conAjustes };
+}

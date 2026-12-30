@@ -8,7 +8,8 @@ import { obtenerProyecto, listarRecursos, leerRecurso, aPapeleraRecurso, aPapele
 import { estadoRespaldo, fraseRespaldo } from '../../core/respaldo.js';
 import { marcaEstado, respaldar, subtituloProyecto } from './proyectos.js';
 import { icono } from '../../core/icons.js';
-import { herramienta, HERRAMIENTAS } from '../registry.js';
+import { herramienta } from '../registry.js';
+import { guardarArchivo, puedeElegirDondeGuardar, puedeCompartir, compartirArchivos, comoArchivo } from '../../core/files.js';
 
 const nombreOrigen = (o) => herramienta(o)?.nombre || o; // id del módulo → nombre visible
 
@@ -26,10 +27,18 @@ export async function vistaProyecto(main, ctx, id, { resaltar } = {}) {
       return;
     }
     const rs = await listarRecursos(id);
+    // Blobs armados de antemano (sin copiar datos): la hoja de compartir exige el gesto del usuario sin esperas antes.
+    const blobs = new Map(await Promise.all(rs.map(async (x) => [x.id, await leerRecurso(x.id)])));
+    const compartible = rs.length > 0 && puedeCompartir([comoArchivo(new Blob([]), 'x.pdf', 'application/pdf')]);
     const e = estadoRespaldo(p, new Date(), a.datos.avisoRespaldoDias);
-    const filas = rs.map((r) => h('li.recurso', r.id === resaltar ? { 'aria-current': 'true', tabindex: '-1' } : {},
+    const filas = rs.map((r) => h('li.recurso.recurso-apilado', r.id === resaltar ? { 'aria-current': 'true', tabindex: '-1' } : {},
       h('span.recurso-texto', {}, h('span.recurso-nombre', {}, r.nombre), h('span.suave.pequeno', {}, `${fmtMB(r.size)} · ${fmtFecha(r.creado, a.region.zonaHoraria)}${r.origen ? ` · ${nombreOrigen(r.origen)}` : ''}`)),
       h('button.pildora.pildora-sec', { type: 'button', 'aria-label': `Descargar ${r.nombre}`, on: { click: async () => { const b = await leerRecurso(r.id); descargarBlob(b, r.nombre); } } }, 'Descargar'),
+      // Compartir y «Guardar en…» deben abrirse con el gesto del usuario: se usa el Blob ya leído (leerRecurso no copia datos).
+      compartible ? h('button.pildora.pildora-sec', { type: 'button', 'aria-label': `Compartir ${r.nombre}`, on: { click: () => compartirArchivos([comoArchivo(blobs.get(r.id), r.nombre, r.mime)]) } }, 'Compartir') : '',
+      puedeElegirDondeGuardar() ? h('button.pildora.pildora-sec', { type: 'button', 'aria-label': `Guardar ${r.nombre} en…`, on: { click: async () => {
+        if ((await guardarArchivo(blobs.get(r.id), r.nombre, { tipo: r.mime })) === 'guardado') avisar(`«${r.nombre}» guardado donde elegiste.`);
+      } } }, 'Guardar en…') : '',
       h('button.pildora.pildora-sec', { type: 'button', 'aria-label': `Quitar ${r.nombre}`, on: { click: async () => {
         await aPapeleraRecurso(r.id); avisar(`«${r.nombre}» está en la papelera de Proyectos. Puedes restaurarlo desde ahí.`); await pintar();
       } } }, 'Quitar'),
