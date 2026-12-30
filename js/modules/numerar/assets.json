@@ -1,6 +1,6 @@
 {
  "module": "numerar",
- "version": 3,
+ "version": 4,
  "files": [
   {
    "path": "../../vendor/pdfjs-6.5.438/pdf.min.mjs",
