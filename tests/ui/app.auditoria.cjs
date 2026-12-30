@@ -68,6 +68,24 @@ module.exports = {
       const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('button:has-text("Elegir un PDF")')]); await fc.setFiles(`${FX}/sint-texto-30p.pdf`);
       await p.waitForFunction(() => /tal como quedará/.test(document.getElementById('previa-marca')?.textContent || ''), null, { timeout: 60000 });
       await p.check('input[name=tipo-marca][value=imagen]'); await p.waitForSelector('#error-marca:not([hidden])'); } }] : []),
+    { nombre: 'firmar-vacio', hash: '#/m/firmar', preparar: (p) => p.waitForSelector('button:has-text("Elegir un PDF")') },
+    ...(FX ? [{ nombre: 'firmar-dibujo', hash: '#/m/firmar', preparar: async (p) => {
+      await p.waitForSelector('button:has-text("Elegir un PDF")');
+      const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('button:has-text("Elegir un PDF")')]); await fc.setFiles(`${FX}/sint-texto-30p.pdf`);
+      await p.waitForSelector('.hoja-lienzo.pintada', { timeout: 60000 });
+      await p.click('button:has-text("Dibujar una firma")'); await p.waitForSelector('dialog[open] canvas.trazo'); } },
+    { nombre: 'firmar-colocada', hash: '#/m/firmar', preparar: async (p) => {
+      // Mismo hash que la pantalla anterior: sin pasar por Inicio, la herramienta seguiría con el PDF ya abierto.
+      await p.evaluate(() => { location.hash = '#/'; }); await p.waitForSelector('.rejilla .tarjeta');
+      await p.evaluate(() => { location.hash = '#/m/firmar'; });
+      await p.waitForSelector('button:has-text("Elegir un PDF")');
+      const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('button:has-text("Elegir un PDF")')]); await fc.setFiles(`${FX}/sint-texto-30p.pdf`);
+      await p.waitForSelector('.hoja-lienzo.pintada', { timeout: 60000 });
+      await p.click('button:has-text("Dibujar una firma")'); await p.waitForSelector('dialog[open] canvas.trazo');
+      const b = await p.locator('canvas.trazo').boundingBox();
+      await p.mouse.move(b.x + 30, b.y + 120); await p.mouse.down(); await p.mouse.move(b.x + 200, b.y + 60, { steps: 5 }); await p.mouse.move(b.x + 300, b.y + 130, { steps: 5 }); await p.mouse.up();
+      await p.click('dialog[open] button:has-text("Usar esta firma")'); await p.waitForSelector('.firma-img');
+      await p.click('button:has-text("Poner la firma en esta página")'); await p.waitForSelector('.firma-caja:not([hidden])'); } }] : []),
     { nombre: 'no-encontrado', hash: '#/nada' },
   ],
 };
