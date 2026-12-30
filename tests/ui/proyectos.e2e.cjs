@@ -1,6 +1,8 @@
 // Proyectos (ADR-006) en Chromium, Firefox y WebKit contra pages-server.cjs (:8770).
 // Uso: node tests/ui/proyectos.e2e.cjs [chromium,firefox,webkit] [--grande]
 //  --grande: además importa un proyecto de 200 MB en un perfil limpio y mide el pico de memoria (RSS).
+// Chromium en Linux da «download» como nombre si el nombre lleva tildes y LANG no es UTF-8 (medido 30-dic-2026).
+process.env.LANG = process.env.LANG || 'C.UTF-8';
 const pw = require('playwright'); const fs = require('fs'); const os = require('os'); const path = require('path');
 const { execFileSync } = require('child_process');
 const BASE = 'http://localhost:8770/mi-uni/';

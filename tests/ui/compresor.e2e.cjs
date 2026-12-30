@@ -2,6 +2,8 @@
 // Fixtures SINTÉTICOS (nunca PDFs del usuario): FX_S12 = carpeta de spikes/s12-pdf/gen_fixtures.py,
 // FX_S1 = carpeta de spikes/s1-ghostscript/gen_fixtures.py (opcional, para 80 MB).
 // Uso: FX_S12=/tmp/s12fx [FX_S1=/tmp/s1fx] OUTDIR=/tmp/comp node tests/ui/compresor.e2e.cjs [chromium,firefox,webkit] [casos]
+// Chromium en Linux da «download» como nombre si el nombre lleva tildes y LANG no es UTF-8 (medido 30-dic-2026).
+process.env.LANG = process.env.LANG || 'C.UTF-8';
 const pw = require('playwright'); const fs = require('fs'); const os = require('os'); const path = require('path');
 const { execFileSync } = require('child_process');
 const BASE = 'http://localhost:8770/mi-uni/#/m/compresor';

@@ -28,7 +28,8 @@ export const fmtNum = (n) => n.toLocaleString('es');
 /** Descarga un Blob con un nombre (en iPhone abre la hoja de «Guardar en Archivos»). */
 export function descargarBlob(blob, nombre) {
   const url = URL.createObjectURL(blob);
-  // Chromium descarta el nombre entero si lleva rayas tipográficas (— –): medido el 24-nov-2026.
+  // Rayas tipográficas (— –) → guion. Se añadió porque Chromium daba «download»; el 30-dic-2026 se vio que era el
+  // entorno de prueba (LANG vacío: tampoco aceptaba tildes) y no el navegador. Se deja: no estorba.
   const a = h('a', { href: url, download: String(nombre).replace(/[\u2013\u2014]/g, '-'), hidden: true });
   document.body.append(a); a.click();
   // Chromium lee el atributo download después del clic: si el enlace se quita al instante, el nombre se pierde.
