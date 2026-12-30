@@ -6,6 +6,7 @@ const D = {
   dividir: 'M6 2.5h12v7.5H6z M6 14h12v7.5H6z M3 12h2 M8 12h2 M14 12h2 M19 12h2',
   numerar: 'M6 2.5h12v19H6z M10 17.5h4 M12 15.5v4',
   marca: 'M6 2.5h12v19H6z M8.5 15.5l7-7 M10 7.5h5.5V13',
+  firmar: 'M4 18.5c3-1 4.5-6 6.5-6s.5 4 2.5 4 2-3 3.5-3 1.5 2 3.5 2 M4 21.5h16',
   citas: 'M5 4.5h10.5A3.5 3.5 0 0119 8v12H8.5A3.5 3.5 0 015 16.5z M9 9h6 M9 13h6',
   portada: 'M6 2.5h12v19H6z M9 7.5h6 M9 11.5h6 M9 15.5h3',
   inicio: 'M3.5 10.5L12 3.5l8.5 7V20.5h-5.5v-6h-6v6H3.5z',

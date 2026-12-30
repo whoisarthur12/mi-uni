@@ -16,6 +16,9 @@ export const HERRAMIENTAS = [
   { id: 'marca', nombre: 'Marca de agua', desc: 'Un texto o un logo encima de cada página.', icono: 'marca', categoria: 'PDF',
     claves: ['marca de agua', 'borrador', 'confidencial', 'sello', 'logo', 'watermark', 'opacidad'], estado: 'disponible', offline: true,
     cargar: () => import('../modules/marca/index.js') },
+  { id: 'firmar', nombre: 'Firmar PDF', desc: 'Dibuja tu firma con el dedo y colócala en la página.', icono: 'firmar', categoria: 'PDF',
+    claves: ['firma', 'firmar', 'rubrica', 'rúbrica', 'autógrafa', 'dedo', 'sello', 'iniciales'], estado: 'disponible', offline: true,
+    cargar: () => import('../modules/firmar/index.js') },
   { id: 'citas', nombre: 'Citas y bibliografía', desc: 'APA 7 a partir de un DOI o un ISBN.', icono: 'citas', categoria: 'Escritura', claves: ['referencias', 'APA', 'fuentes', 'DOI', 'ISBN', 'libro', 'artículo'], estado: 'pronto' },
   { id: 'portadas', nombre: 'Portadas', desc: 'Con los datos de tu perfil y tu curso.', icono: 'portada', categoria: 'Escritura', claves: ['carátula', 'trabajo', 'perfil', 'curso'], estado: 'pronto' },
 ];
