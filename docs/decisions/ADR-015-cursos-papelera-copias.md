@@ -1,7 +1,7 @@
 # ADR-015 — Cursos, plantillas, papelera, archivos y copia completa (bloque 6)
 
-- **Estado:** propuesta (30-dic-2026). Pendiente de que el dueño la apruebe con el PR. **El punto 6 se aparta de
-  CONTEXT §8.1** y necesita su visto bueno expreso.
+- **Estado:** aceptada por el dueño (30-dic-2026), **incluido el punto 6**, que se aparta de CONTEXT §8.1: se cifra la
+  copia completa que sale del teléfono, y el perfil en IndexedDB sigue sin cifrar por ahora.
 - **Contexto:** INSTRUCTIONS Fase 1 pide, además de lo hecho en los bloques 1–5: perfil con **cursos**
   (módulo 0), plantillas de proyecto, `files.js` (abrir, guardar y compartir) y `backup.js` (exportar e importar
   todo). Proyectos se pedía con papelera (CONTEXT §8.6: «borrar es reversible hasta vaciar la papelera»).

@@ -785,12 +785,12 @@ Se descarta la telemetría remota. En su lugar, un **registro local** pensado pa
 
 ### 12.2 Abiertas (el dueño debe confirmarlas)
 
-1. **Nombre definitivo** del proyecto y **dominio** (¿`usuario.github.io/mi-uni` o dominio propio?).
-2. **Licencia:** confirmar **AGPL-3.0** para todo el proyecto (recomendado) o separar el compresor en otro repositorio.
-3. **Formatos de su universidad:** reglamento de portadas, márgenes, fuentes, estilo de cita exigido. Es la materia prima para plantillas fieles.
+1. **Nombre definitivo** del proyecto y **dominio** (¿`usuario.github.io/mi-uni` o dominio propio?). *(30-dic-2026: por ahora se queda «Mi Uni» en `whoisarthur12.github.io/mi-uni`; GitHub Pages ya está activado.)*
+2. **Licencia:** confirmar **AGPL-3.0** para todo el proyecto (recomendado) o separar el compresor en otro repositorio. *(30-dic-2026: el dueño responde más adelante; mientras, sigue AGPL-3.0.)*
+3. **Formatos de su universidad:** reglamento de portadas, márgenes, fuentes, estilo de cita exigido. Es la materia prima para plantillas fieles. *(30-dic-2026: **APA 7 por defecto**. El dueño pide ofrecer además las variantes de APA más usadas; se propone en la ficha de la Fase 3.)*
 4. **Dónde alojar los assets muy grandes** (LibreOffice WASM), si se decide incluirlo: troceado en GitHub Pages u otro alojamiento gratuito con CORS.
-5. **Escala de notas / calendario académico:** no aplica a esta lista, pero el armador de horarios necesita las **fechas de inicio y fin** del semestre para el `.ics`.
-6. **Dispositivos de prueba** del dueño (modelo de celular y navegador) para fijar presupuestos de rendimiento. *(24-nov-2026: iPhone con Safari; falta el modelo. Pendientes de dispositivo en `docs/fase0-resumen.md`.)*
+5. **Escala de notas / calendario académico:** no aplica a esta lista, pero el armador de horarios necesita las **fechas de inicio y fin** del semestre para el `.ics`. *(30-dic-2026: **las escribe cada estudiante**, porque varían; la app no trae fechas fijas.)*
+6. **Dispositivos de prueba** del dueño (modelo de celular y navegador) para fijar presupuestos de rendimiento. *(30-dic-2026: **iPhone 14 Pro Max, iOS 26, Safari**: 6 GB de RAM. Safari no expone `navigator.deviceMemory`, así que la app sigue suponiendo 3 GB en móviles, lo prudente para teléfonos de otros estudiantes; el iPhone del dueño sirve para medir el tope real de una pestaña. Pendientes de dispositivo en `docs/fase0-resumen.md`.)*
 
 ---
 
