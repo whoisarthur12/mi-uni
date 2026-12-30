@@ -36,6 +36,13 @@ const filaArchivo = (r, proyecto) => h('li.fila-proy', {}, h('a', { href: enlace
  * Inicio con buscador global (ADR-014): sin texto muestra las herramientas y los proyectos recientes;
  * con texto, herramientas, proyectos y archivos guardados que coinciden. Todo en el dispositivo.
  */
+/** Herramientas agrupadas por categoría, en el orden del registro. */
+export function porCategoria(hs) {
+  const m = new Map();
+  for (const x of hs) { const c = x.categoria || 'Otras'; if (!m.has(c)) m.set(c, []); m.get(c).push(x); }
+  return [...m];
+}
+
 export async function vistaInicio(main) {
   let ps = [], rs = [], a = null;
   try { [a, ps, rs] = await Promise.all([cargarAjustes(), listarProyectos(), listarTodosRecursos()]); } catch { /* sin almacenamiento: inicio igual */ }
@@ -50,7 +57,7 @@ export async function vistaInicio(main) {
       contador.textContent = '';
       zona.replaceChildren(
         h('h2.titulo-seccion', {}, 'Herramientas'),
-        h('ul.rejilla', { role: 'list' }, ...HERRAMIENTAS.map(tarjeta)),
+        ...porCategoria(HERRAMIENTAS).flatMap(([cat, hs]) => [h('h3.titulo-cat', {}, cat), h('ul.rejilla', { role: 'list', 'aria-label': `Herramientas de ${cat}` }, ...hs.map(tarjeta))]),
         ...(ps.length ? [h('h2.titulo-seccion', {}, 'Proyectos recientes'), h('ul.lista', { role: 'list' }, ...ps.slice(0, 3).map((p) => filaProyecto(p, a)))] : []),
       );
       return;

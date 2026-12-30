@@ -5,3 +5,6 @@ spikes/**/fixtures-gen
 # Archivos reales del dueño: nunca al repo
 tests/real/*
 !tests/real/README.md
+
+# Caché de Python de los generadores de fixtures
+__pycache__/

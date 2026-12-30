@@ -23,7 +23,19 @@ export const POR_DEFECTO = Object.freeze({
   formato: { estiloCita: 'apa', papel: 'carta', margenCm: 2.54, fuente: 'Times New Roman', tamanoPt: 12 },
   region: { zonaHoraria: 'America/Santo_Domingo', idioma: 'es' },
   datos: { avisoRespaldoDias: 7, diagnostico: false }, // diagnóstico local: opt-in (CONTEXT §8.8)
+  cursos: [], // materias del periodo (CONTEXT §9.0.a): { id, nombre, codigo, profesor, seccion, periodo, archivado }
 });
+export const MAX_CURSOS = 60;
+const CAMPOS_CURSO = ['nombre', 'codigo', 'profesor', 'seccion', 'periodo'];
+const ID_CURSO = /^[A-Za-z0-9_-]{1,64}$/;
+
+/** Un curso válido, o null si no tiene nombre o id. */
+export function normalizarCurso(c) {
+  if (!c || typeof c !== 'object' || !ID_CURSO.test(c.id || '')) return null;
+  const n = Object.fromEntries(CAMPOS_CURSO.map((k) => [k, texto(c[k])]));
+  if (!n.nombre) return null;
+  return { id: c.id, ...n, archivado: c.archivado === true };
+}
 
 const MAX_TEXTO = 120;
 const texto = (v) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, MAX_TEXTO) : '');
@@ -54,6 +66,8 @@ export function normalizar(entrada = {}) {
     },
     region: { zonaHoraria: zonaValida(r.zonaHoraria) ? r.zonaHoraria : P.region.zonaHoraria, idioma: 'es' },
     datos: { avisoRespaldoDias: numero(d.avisoRespaldoDias, 1, 60, P.datos.avisoRespaldoDias, 1), diagnostico: d.diagnostico === true },
+    cursos: (Array.isArray(e.cursos) ? e.cursos : []).map(normalizarCurso).filter(Boolean)
+      .filter((c, i, a) => a.findIndex((x) => x.id === c.id) === i).slice(0, MAX_CURSOS),
   };
 }
 
@@ -61,7 +75,7 @@ export function normalizar(entrada = {}) {
 export function aplicarCambio(actual, cambio) {
   const a = normalizar(actual);
   const c = cambio || {};
-  return normalizar({ ...a, ...Object.fromEntries(['perfil', 'formato', 'region', 'datos'].map((k) => [k, { ...a[k], ...(c[k] || {}) }])) });
+  return normalizar({ ...a, ...Object.fromEntries(['perfil', 'formato', 'region', 'datos'].map((k) => [k, { ...a[k], ...(c[k] || {}) }])), cursos: c.cursos ?? a.cursos });
 }
 
 /** «24 de noviembre de 2026» en la zona horaria del perfil. */
@@ -79,3 +93,18 @@ export function importarJSON(texto) {
   if (!o || o.app !== 'mi-uni' || o.tipo !== 'ajustes') throw new Error('Este archivo no es una copia de ajustes de Mi Uni.');
   return normalizar(o.ajustes);
 }
+
+/** Cursos: añadir, cambiar o archivar uno, devolviendo la lista nueva (no toca la original). */
+export function ponerCurso(cursos, curso) {
+  const c = normalizarCurso(curso);
+  if (!c) throw new Error('El curso necesita un nombre.');
+  const i = cursos.findIndex((x) => x.id === c.id);
+  if (i < 0 && cursos.length >= MAX_CURSOS) throw new Error(`Hay ${MAX_CURSOS} cursos guardados: archiva o quita alguno.`);
+  return i < 0 ? [...cursos, c] : cursos.map((x, j) => (j === i ? c : x));
+}
+export const quitarCurso = (cursos, id) => cursos.filter((c) => c.id !== id);
+/** «Química Orgánica (QUI-201, sec. 03)». */
+export const nombreCurso = (c) => {
+  const extra = [c.codigo, c.seccion && `sec. ${c.seccion}`].filter(Boolean).join(', ');
+  return extra ? `${c.nombre} (${extra})` : c.nombre;
+};

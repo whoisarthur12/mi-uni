@@ -46,4 +46,4 @@ export const reemplazarAjustes = (todo) => enFila(() => normalizar(todo));
 export function alCambiarAjustes(f) { oyentes.add(f); return () => oyentes.delete(f); }
 
 /** API de solo lectura para los módulos (CONTEXT §9.0.a). */
-export const perfilCtx = { get: () => structuredClone(actual), suscribir: alCambiarAjustes };
+export const perfilCtx = { get: () => structuredClone(actual), curso: (id) => structuredClone(actual.cursos.find((c) => c.id === id) || null), suscribir: alCambiarAjustes };

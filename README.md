@@ -16,7 +16,7 @@ Estado: **Fase 1 mínima** (ADR-011). App: `https://whoisarthur12.github.io/mi-u
 | `sw.js`, `sw-config.js` | Service worker: shell en caché versionada, módulos livianos y descarga explícita de los pesados (ADR-005) |
 | `css/ui.css` | ui-kit: tokens y componentes de la maqueta aprobada (ADR-013) |
 | `js/app.js`, `js/shell/` | Router por hash, cabecera, pestañas, vistas y catálogo de herramientas |
-| `js/core/` | Núcleo: `router`, `net-guard` (única salida de red: solo el propio sitio), `workers` (única fábrica de workers: `blob:` + `lockdown`), `offline`, `sw-client`, `theme`, `db` (IndexedDB versionada), `ajustes` (perfil), `proyectos` + `zip` + `respaldo` (ADR-006), `dialogo`, `events` (bus con catálogo), `diag` (diagnóstico local opt-in), `search` (buscador global) — ADR-014 |
+| `js/core/` | Núcleo: `router`, `net-guard` (única salida de red: solo el propio sitio), `workers` (única fábrica de workers: `blob:` + `lockdown`), `offline`, `sw-client`, `theme`, `db` (IndexedDB versionada), `ajustes` (perfil), `proyectos` + `zip` + `respaldo` (ADR-006), `dialogo`, `events` (bus con catálogo), `diag` (diagnóstico local opt-in), `search` (buscador global) — ADR-014; `plantillas`, `files`, `backup`, `cifrado`, `almacen` — ADR-015 |
 | `js/engines/pdf/` | Motor PDF compartido (ADR-010): único punto que importa pdf.js y @cantoo/pdf-lib; apertura con permiso, guardas, pesos por página |
 | `js/modules/<id>/` | Herramientas; se cargan con `import()` al abrirlas. **Compresor:** `js/modules/compresor/` ([`docs/compresor.md`](docs/compresor.md)) |
 | `js/vendor/` | Dependencias fijadas (versiones en `js/vendor/VERSIONS.md`) |
@@ -51,6 +51,16 @@ node tests/ui/bloque5.e2e.cjs
 ```
 ```bash
 node tools/auditar.cjs tests/ui/app.auditoria.cjs
+```
+## Cursos, papelera, archivos y copias ([ADR-015](docs/decisions/ADR-015-cursos-papelera-copias.md))
+- **Cursos** en *Ajustes → Cursos* (se archivan al terminar el semestre). **Plantillas** al crear un proyecto: sugieren herramientas.
+- **Papelera** (`#/proyectos/papelera`): quitar un archivo o un proyecto no borra nada hasta vaciarla.
+- **`js/core/files.js`**: elegir o soltar archivos, «Guardar en…» (donde el navegador lo permite) y compartir con la hoja del sistema.
+- **Copia completa** (`js/core/backup.js`): *Ajustes → Copia de todo*; un ZIP con perfil, cursos y todos los proyectos, o un `.miuni` cifrado con contraseña (`js/core/cifrado.js`).
+- **Ajustes → Almacenamiento y Red**: lo que ocupa cada cosa y a dónde se conecta la app (solo a su sitio).
+- Publicar en Pages: [`docs/despliegue.md`](docs/despliegue.md) (documentado, no configurado).
+```bash
+FX_S12=/tmp/s12fx node tests/ui/bloque6.e2e.cjs
 ```
 Tras cambiar un archivo pesado de un módulo: `node tools/gen-assets.mjs`. Tras cambiar un archivo del shell: subir `SHELL_VERSION` en `sw-config.js` y en `js/core/version.js` (una prueba exige que coincidan).
 

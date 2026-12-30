@@ -12,9 +12,23 @@ export function urlLocal(url, base = self.location.href) {
   return u;
 }
 
+// Registro en memoria de esta pestaña (INSTRUCTIONS Fase 1: «envoltura de fetch con lista blanca y registro»):
+// las últimas 100 peticiones y las bloqueadas, para la sección «Red» de Ajustes. Solo la ruta, nunca la consulta.
+const REGISTRO_MAX = 100;
+const registro = [];
+const cuentas = { permitidas: 0, bloqueadas: 0 };
+function anotar(e) { registro.push({ t: Date.now(), ...e }); if (registro.length > REGISTRO_MAX) registro.shift(); }
+export const registroRed = () => ({ ...cuentas, ultimas: registro.slice() });
+
 /** fetch restringido al propio sitio: sin credenciales de terceros ni Referer. */
 export function fetchLocal(url, init = {}) {
-  const u = urlLocal(url, init.base);
+  let u;
+  try { u = urlLocal(url, init.base); } catch (e) {
+    cuentas.bloqueadas++;
+    try { anotar({ host: new URL(url, init.base || self.location.href).host, bloqueada: true }); } catch { anotar({ host: '?', bloqueada: true }); }
+    throw e;
+  }
   const { base, ...rest } = init;
+  cuentas.permitidas++; anotar({ ruta: u.pathname, bloqueada: false });
   return fetch(u.href, { credentials: 'same-origin', referrerPolicy: 'no-referrer', ...rest });
 }

@@ -269,3 +269,9 @@ input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--tinta);
 .intro { margin-bottom: var(--ritmo); }
 .dato { gap: var(--paso); }
 .dato > span + span { flex: none; text-align: right; white-space: nowrap; } /* el valor no se parte; la etiqueta sí */
+.fila-pronto { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; min-height: 56px; padding: 10px 0; }
+.recurso-apilado .recurso-texto { flex-basis: 100%; }
+.soltando { outline: 2px dashed var(--naranja); outline-offset: 6px; border-radius: var(--radio); }
+@media (hover: none), (pointer: coarse) { .solo-puntero { display: none; } }
+.titulo-cat { font-size: 14px; font-weight: 500; color: var(--secundario); margin: calc(var(--ritmo) * .5) 0 var(--paso); }
+.titulo-seccion + .titulo-cat { margin-top: 0; }
