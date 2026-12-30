@@ -60,6 +60,18 @@ export function crearEditor() {
       const r = await pedir('armar', { paginas, titulo }, { signal, alProgreso });
       return { datos: new Uint8Array(r.datos), paginas: r.paginas };
     },
+    /** Divide un PDF abierto en las partes dadas ([[índice…]…]). Devuelve [{ datos: Uint8Array, paginas, indices }]. */
+    async partes(doc, partes, { titulo, signal, alProgreso } = {}) {
+      await asegurarAbiertos(signal);
+      const r = await pedir('partes', { doc, partes, titulo }, { signal, alProgreso });
+      return r.salidas.map((s) => ({ ...s, datos: new Uint8Array(s.datos) }));
+    },
+    /** Divide en partes de como máximo `max` bytes (una página que no cabe sale sola con `excede`). */
+    async porTamano(doc, max, { titulo, signal, alProgreso } = {}) {
+      await asegurarAbiertos(signal);
+      const r = await pedir('porTamano', { doc, max, titulo }, { signal, alProgreso });
+      return r.salidas.map((s) => ({ ...s, datos: new Uint8Array(s.datos) }));
+    },
     async cerrar(doc) { abiertos.delete(doc); if (w && !reabrir) await pedir('cerrar', { doc }).catch(() => {}); },
     terminar() { terminar(); abiertos.clear(); reabrir = false; },
     get vivo() { return !!w; },

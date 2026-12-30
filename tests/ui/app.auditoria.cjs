@@ -52,6 +52,12 @@ module.exports = {
       await p.waitForSelector('button:has-text("Añadir PDF")');
       const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('button:has-text("Añadir PDF")')]); await fc.setFiles([`${FX}/sint-texto-30p.pdf`, `${FX}/sint-formulario.pdf`]);
       await p.waitForFunction(() => document.querySelectorAll('.pagina').length > 30, null, { timeout: 60000 }); await p.click('.pagina-btn >> nth=1'); await p.click('.pagina-btn >> nth=4'); } }] : []),
+    { nombre: 'dividir-vacio', hash: '#/m/dividir', preparar: (p) => p.waitForSelector('button:has-text("Elegir un PDF")') },
+    ...(FX ? [{ nombre: 'dividir-resultado', hash: '#/m/dividir', preparar: async (p) => {
+      await p.waitForSelector('button:has-text("Elegir un PDF")');
+      const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('button:has-text("Elegir un PDF")')]); await fc.setFiles(`${FX}/sint-texto-30p.pdf`);
+      await p.waitForSelector('#meta-dividir'); await p.fill('#rangos', '1-40'); await p.waitForSelector('#resumen-partes.estado-error');
+      await p.fill('#rangos', '1-10, 11-20, 21-'); await p.click('button:has-text("Dividir")'); await p.waitForSelector('.ventana :text("listas")', { timeout: 60000 }); } }] : []),
     { nombre: 'no-encontrado', hash: '#/nada' },
   ],
 };

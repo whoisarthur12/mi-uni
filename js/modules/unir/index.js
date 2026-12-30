@@ -5,7 +5,7 @@
 //  - los originales nunca se modifican.
 import { h, fmtMB, descargarBlob } from '../../core/dom.js';
 import { icono } from '../../core/icons.js';
-import { confirmar, pedirTexto } from '../../core/dialogo.js';
+import { confirmar } from '../../core/dialogo.js';
 import { clasificarEntrada, marcarTrabajo } from '../../core/memoria.js';
 import { MODELOS } from '../../core/memoria-modelo.js';
 import { diag, codigoDeError } from '../../core/diag.js';
@@ -13,8 +13,10 @@ import { elegirArchivos, zonaSoltar, guardarArchivo, puedeElegirDondeGuardar, pu
 import { elegirPdfDeProyecto, guardarEnProyectoUI } from '../../core/elegir-proyecto.js';
 import { abrirVista } from '../../engines/pdf/motores.js';
 import { crearEditor } from '../../engines/pdf/editor.js';
+import { abrirParaEditar } from '../../engines/pdf/abrir-ui.js';
 import { mover, moverA, girar, duplicar, quitar, etiquetaPagina, nombreSalida, MAX_ARCHIVOS } from './modelo.js';
 
+const MAX_MINIATURAS = 48; // ≈ 15 MB de canvas como mucho, además de las tarjetas a la vista
 const ACCEPT = 'application/pdf,.pdf';
 let editor = null, ctrl = null, limpiar = [];
 
@@ -30,7 +32,9 @@ export default {
     const st = { archivos: [], paginas: [], sel: new Set(), historial: [], sig: 0 };
     const estado = h('p.suave', { role: 'status' });
     const avisar = (t) => { estado.textContent = t; };
-    const miniaturas = new Map(); // `${doc}:${indice}` → canvas con la página pintada (se copia a cada tarjeta)
+    // `${doc}:${indice}` → canvas con la página pintada (se copia a cada tarjeta). LRU de MAX_MINIATURAS: al expulsar
+    // una se libera su memoria (CONTEXT §9.3: «las que salen de pantalla se liberan»). Unos 0,3 MB cada una.
+    const miniaturas = new Map();
     const pendientes = new Map(); // mismo key → promesa de pintado
 
     // ---------- Añadir PDFs ----------
@@ -63,24 +67,11 @@ export default {
       const doc = `d${++st.sig}`;
       const letra = String.fromCharCode(65 + (st.sig - 1) % 26);
       avisar(`Abriendo «${f.name}»…`);
-      let password, permiso, r;
-      try {
-        for (;;) {
-          r = await editor.abrir(doc, f, { password, permiso });
-          if (r.necesita === 'permiso') {
-            const ok = await confirmar('PDF con restricciones', `«${f.name}» tiene restricciones de su autor (por ejemplo, no permite modificarlo). ¿Es tuyo o tienes permiso para modificarlo? Si sigues, el PDF nuevo no conservará esas restricciones. El original no se modifica.`, { aceptar: 'Sí, tengo permiso', cancelar: 'No' });
-            if (!ok) { avisar(`«${f.name}» no se añadió. Puedes verlo y leerlo, o pedir a quien lo creó una copia sin restricciones.`); return; }
-            permiso = true; continue;
-          }
-          if (r.necesita === 'contrasena') {
-            const pw = await pedirTexto(r.incorrecta ? 'Contraseña incorrecta' : 'Este PDF tiene contraseña', { tipo: 'password', etiqueta: `Contraseña de «${f.name}»`, autocomplete: 'off', mensajeVacio: 'Escribe la contraseña.' }, { aceptar: 'Abrir' });
-            if (pw == null) { avisar(`Sin la contraseña no se puede abrir «${f.name}».`); return; }
-            password = pw; continue;
-          }
-          break;
-        }
-      } catch (e) { avisar(`No se pudo abrir «${f.name}»: ${e.message}`); diag('unir:abrir', { modulo: 'unir', exito: false, codigo: codigoDeError(e) }); return; }
-      if (r.estado !== 'ok') { avisar(r.motivo || r.mensaje || `No se pudo abrir «${f.name}».`); return; }
+      let r;
+      try { r = await abrirParaEditar(editor, doc, f, { avisar }); }
+      catch (e) { avisar(`No se pudo abrir «${f.name}»: ${e.message}`); diag('unir:abrir', { modulo: 'unir', exito: false, codigo: codigoDeError(e) }); return; }
+      if (!r) return;
+      const { password } = r;
       let vista = null;
       try { vista = await abrirVista(new Uint8Array(await f.arrayBuffer()), { password }); } catch (e) { diag('unir:vista', { modulo: 'unir', exito: false, codigo: codigoDeError(e) }); } // sin miniaturas: se ve el número
       st.archivos.push({ doc, letra, nombre: f.name, blob: f, paginas: r.paginas, tamanos: r.tamanos, vista, restringido: r.restringido });
@@ -125,25 +116,57 @@ export default {
 
     // ---------- Cuadrícula ----------
     const rejilla = h('ul.paginas', { role: 'list', 'aria-label': 'Páginas del PDF nuevo, en orden' });
-    const visor = new IntersectionObserver((ents) => { for (const e of ents) if (e.isIntersecting) { visor.unobserve(e.target); dibujar(e.target); } }, { rootMargin: '200px' });
+    // Se dibujan al acercarse a la pantalla y se vacían al alejarse (el canvas de la tarjeta vuelve a 1×1 px). Solo se
+    // pinta lo que sigue cerca: al desplazarse rápido no se encolan las páginas por las que se pasó de largo (medido:
+    // sin esto, 85 de 100 quedaban pintadas al llegar al final).
+    const cerca = new Set();
+    const visor = new IntersectionObserver((ents) => {
+      for (const e of ents) {
+        if (e.isIntersecting) cerca.add(e.target);
+        else { cerca.delete(e.target); if (e.target.classList.contains('pintada')) liberar(e.target); }
+      }
+      bombear();
+    }, { rootMargin: '400px 0px' });
+    let bombeando = false;
+    async function bombear() {
+      if (bombeando) return; bombeando = true;
+      try {
+        for (;;) {
+          const li = [...cerca].find((x) => !x.classList.contains('pintada') && !x.dataset.sinMiniatura);
+          if (!li) break;
+          await dibujar(li);
+        }
+      } finally { bombeando = false; }
+    }
     limpiar.push(() => visor.disconnect());
 
     function miniatura(doc, indice) {
       const key = `${doc}:${indice}`;
-      if (miniaturas.has(key)) return Promise.resolve(miniaturas.get(key));
+      if (miniaturas.has(key)) { const c = miniaturas.get(key); miniaturas.delete(key); miniaturas.set(key, c); return Promise.resolve(c); }
       if (!pendientes.has(key)) {
         const a = st.archivos.find((x) => x.doc === doc);
         const c = document.createElement('canvas');
         pendientes.set(key, (a?.vista ? a.vista.pintar(indice + 1, c, 120) : Promise.reject(new Error('sin vista')))
-          .then(() => { miniaturas.set(key, c); pendientes.delete(key); return c; })
+          .then(() => { guardarMiniatura(key, c); pendientes.delete(key); return c; })
           .catch((e) => { diag('unir:miniatura', { modulo: 'unir', exito: false, codigo: codigoDeError(e) }); pendientes.delete(key); return null; }));
       }
       return pendientes.get(key);
     }
+    function guardarMiniatura(key, c) {
+      miniaturas.set(key, c);
+      for (const [k, v] of miniaturas) { if (miniaturas.size <= MAX_MINIATURAS) break; miniaturas.delete(k); v.width = v.height = 0; }
+    }
+    function liberar(li) {
+      const c = li.querySelector('canvas'); if (c) { c.width = 1; c.height = 1; }
+      li.classList.remove('pintada');
+    }
     async function dibujar(li) {
-      const c = await miniatura(li.dataset.doc, Number(li.dataset.indice));
+      if (li.classList.contains('pintada')) return;
+      let c = await miniatura(li.dataset.doc, Number(li.dataset.indice));
+      if (c && !c.width) c = await miniatura(li.dataset.doc, Number(li.dataset.indice)); // la expulsó la LRU mientras esperaba
       const destino = li.querySelector('canvas');
-      if (!c || !destino) return;
+      if (!c || !c.width || !destino) { li.dataset.sinMiniatura = '1'; return; } // se ve el número de página
+      if (!cerca.has(li)) return; // se alejó mientras se pintaba: queda en la caché
       destino.width = c.width; destino.height = c.height;
       destino.getContext('2d').drawImage(c, 0, 0);
       li.classList.add('pintada');
@@ -285,9 +308,9 @@ export default {
       editorZona.hidden = !st.archivos.length;
       bProyecto.textContent = st.archivos.length ? 'Añadir PDF de un proyecto' : 'Usar PDF de un proyecto';
       bAnadir.lastChild.textContent = st.archivos.length ? 'Añadir otro PDF' : 'Añadir PDF';
-      visor.disconnect();
+      visor.disconnect(); cerca.clear();
       rejilla.replaceChildren(...st.paginas.map(tarjeta));
-      for (const li of rejilla.children) { if (miniaturas.has(`${li.dataset.doc}:${li.dataset.indice}`)) dibujar(li); else visor.observe(li); }
+      for (const li of rejilla.children) visor.observe(li); // el observador avisa enseguida de las que ya están a la vista
       bCrear.textContent = `Crear PDF (${st.paginas.length} ${st.paginas.length === 1 ? 'página' : 'páginas'})`;
       bCrear.disabled = !st.paginas.length;
       actualizarSeleccion();

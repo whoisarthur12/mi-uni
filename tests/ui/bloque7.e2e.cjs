@@ -129,11 +129,26 @@ async function caso(n, pdfs) {
       await paso('7 cancelar a mitad y volver a crear', async () => {
         for (const b of await p.$$('.archivos-unir button:has-text("Quitar")')) await p.click('.archivos-unir button:has-text("Quitar") >> nth=0');
         await anadir(path.join(FX, 'sint-100p.pdf')); await esperarEstado(/añadido: 100 páginas/, 120000);
-        await p.click('button:has-text("Crear PDF (")'); await p.waitForSelector('.progreso:not([hidden])');
-        await p.click('.progreso button:has-text("Cancelar")'); await esperarEstado(/Cancelado/);
+        // Miniaturas que se liberan (CONTEXT §9.3): recorrer las 100 páginas y contar los canvas con contenido.
+        const vivos = () => p.$$eval('.pagina canvas', (e) => e.filter((c) => c.width > 1).length);
+        let maxVivos = 0;
+        for (let y = 0; y < 40; y++) { await p.mouse.wheel(0, 500); await p.waitForTimeout(120); maxVivos = Math.max(maxVivos, await vivos()); }
+        const alFinal = await p.$$eval('.pagina.pintada', (e) => e.map((x) => Number(x.dataset.indice)));
+        await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(300);
+        await p.evaluate(() => document.querySelector('.paginas').scrollIntoView()); 
+        await p.waitForFunction(() => document.querySelector('.pagina')?.classList.contains('pintada'), null, { timeout: 30000 });
+        const miniaturas = { maxVivos, pintadasAlFinal: alFinal.length, primeraAlFinal: Math.min(...alFinal), primeraRepintada: true };
+        // Crear y Cancelar en la misma tarea: con dos clics de Playwright, WebKit a veces terminaba antes del segundo
+        // (1 de 3 vueltas, 30-dic-2026). Hasta mostrar el progreso, crear() es síncrono: el worker ya tiene el trabajo.
+        await p.evaluate(() => {
+          [...document.querySelectorAll('button')].find((b) => b.textContent.startsWith('Crear PDF (')).click();
+          document.querySelector('.progreso:not([hidden]) button').click();
+        });
+        await esperarEstado(/Cancelado/);
         const cancelado = await estado();
         const s = await crear();
-        return { cancelado, paginas: s.paginas.length, mb: +(s.bytes / 1e6).toFixed(1) };
+        if (miniaturas.maxVivos > 60 || miniaturas.primeraAlFinal < 20) throw new Error('las miniaturas no se liberan: ' + JSON.stringify(miniaturas));
+        return { cancelado, paginas: s.paginas.length, mb: +(s.bytes / 1e6).toFixed(1), miniaturas };
       });
     }
     await paso('8 diagnóstico y memoria', async () => p.evaluate(async () => {
@@ -165,7 +180,7 @@ async function caso(n, pdfs) {
 
 (async () => {
   const pdfs = await generar();
-  await ctl('shellVersion=7&down=false');
+  await ctl('shellVersion=8&down=false');
   const motores = (process.argv[2] || 'chromium,firefox,webkit').split(',');
   let mal = 0;
   for (const n of motores) {
