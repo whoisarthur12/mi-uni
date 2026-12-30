@@ -10,7 +10,7 @@ import { herramienta } from '../registry.js';
 
 const NOMBRE = { nucleo: 'App (núcleo)', app: 'App' };
 const nombreModulo = (m) => herramienta(m)?.nombre || NOMBRE[m] || m;
-const seg = (ms) => (ms == null ? '—' : ms < 1000 ? `${fmtNum(ms)} ms` : `${(ms / 1000).toLocaleString('es', { maximumFractionDigits: 1 })} s`);
+const seg = (ms) => (ms == null ? '—' : ms < 1000 ? `${fmtNum(ms)}\u00a0ms` : `${(ms / 1000).toLocaleString('es', { maximumFractionDigits: 1 })}\u00a0s`);
 
 export async function vistaDiagnostico(main) {
   const a = await cargarAjustes();
@@ -49,16 +49,16 @@ export async function vistaDiagnostico(main) {
       est.length
         ? h('ul.lista', { role: 'list' }, ...est.map((e) => h('li.recurso', {},
           h('span.recurso-texto', {}, h('span.recurso-nombre', {}, nombreModulo(e.modulo)),
-            h('span.suave.pequeno', {}, `${fmtNum(e.n)} ${e.n === 1 ? 'operación' : 'operaciones'} · ${Math.round(e.tasa * 100)} % sin errores · mediana ${seg(e.medianaMs)} · 9 de cada 10 en menos de ${seg(e.p90Ms)}`)))))
+            h('span.suave.pequeno', {}, `${fmtNum(e.n)} ${e.n === 1 ? 'operación' : 'operaciones'} · ${Math.round(e.tasa * 100)}\u00a0% sin errores${e.medianaMs == null ? '' : ` · ${e.n === 1 ? 'tardó' : 'mediana'} ${seg(e.medianaMs)}`}${e.n >= 10 && e.p90Ms != null ? ` · 9 de cada 10 en menos de ${seg(e.p90Ms)}` : ''}`)))))
         : h('p.suave', {}, a.datos.diagnostico || interruptor.checked ? 'Todavía no hay operaciones anotadas. Usa una herramienta y vuelve aquí.' : 'El registro está desactivado y vacío.'),
       h('h2.titulo-seccion', {}, 'Proyectos'),
       h('div.grupo', {},
         h('p.dato', {}, h('span', {}, 'Con archivos de 2 o más herramientas'),
-          h('span.suave', { id: 'integracion' }, integ.conRecursos ? `${integ.conVarios} de ${integ.conRecursos} (${integ.pct} %)` : 'Sin proyectos con archivos')),
+          h('span.suave', { id: 'integracion' }, integ.conRecursos ? `${integ.conVarios} de ${integ.conRecursos}\u00a0(${integ.pct}\u00a0%)` : 'Ninguno aún')),
       ),
       h('h2.titulo-seccion', {}, 'Este dispositivo'),
       h('div.grupo', {},
-        h('p.dato', {}, h('span', {}, 'Registros guardados'), h('span.suave', { id: 'n-registros' }, `${fmtNum(rs.length)} de 500 como máximo`)),
+        h('p.dato', {}, h('span', {}, 'Registros (máximo 500)'), h('span.suave', { id: 'n-registros' }, fmtNum(rs.length))),
         h('p.dato', {}, h('span', {}, 'Tipo y motor'), h('span.suave', {}, dispositivo ? `${dispositivo.tipo === 'movil' ? 'Móvil' : 'Escritorio'}, ${dispositivo.motor}` : '—')),
         h('p.dato', {}, h('span', {}, 'Memoria (según el navegador)'), h('span.suave', {}, dispositivo?.ramGB ? `${dispositivo.ramGB} GB` : 'No la informa')),
         h('p.dato', {}, h('span', {}, 'Versión de la app'), h('span.suave', {}, `Shell ${versionApp ?? '?'}`)),
@@ -70,7 +70,7 @@ export async function vistaDiagnostico(main) {
 
   main.append(
     h('h1.par', {}, 'Diagnóstico. ', h('span.suave', {}, 'Un registro que se queda en este teléfono.')),
-    h('p.suave', {}, 'Si lo activas, Mi Uni anota cuánto tarda cada operación y si salió bien, para encontrar fallos en teléfonos reales. Nunca anota nombres de archivo, textos ni contenido, y no envía nada: tú decides si copias el reporte y a quién se lo das.'),
+    h('p.suave.intro', {}, 'Si lo activas, Mi Uni anota cuánto tarda cada operación y si salió bien, para encontrar fallos en teléfonos reales. Nunca anota nombres de archivo, textos ni contenido, y no envía nada: tú decides si copias el reporte y a quién se lo das.'),
     h('div.grupo', {}, h('label.opcion-check', { for: 'diag-activo' }, interruptor, h('span', {}, 'Anotar el diagnóstico en este teléfono'))),
     cuerpo,
     h('p', {}, h('a.enlace', { href: '#/ajustes' }, 'Volver a Ajustes')),

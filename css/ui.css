@@ -266,3 +266,6 @@ input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--tinta);
 .comp-controles { display: flex; align-items: center; gap: var(--paso); margin: 6px 0 var(--paso); }
 .lista-dialogo { max-height: 50vh; overflow: auto; margin: 0; }
 .reporte { width: 100%; margin-top: var(--ritmo); padding: 12px 14px; border: 1px solid var(--borde-campo); border-radius: var(--radio); background: var(--lienzo); color: var(--tinta); font: .8125rem/1.5 ui-monospace, monospace; }
+.intro { margin-bottom: var(--ritmo); }
+.dato { gap: var(--paso); }
+.dato > span + span { flex: none; text-align: right; white-space: nowrap; } /* el valor no se parte; la etiqueta sí */
