@@ -22,23 +22,26 @@ export function cargarAjustes() {
 export const ajustes = () => actual;
 export const sePuedeGuardar = () => persistente;
 
-export async function guardarAjustes(cambio) {
-  const nuevo = aplicarCambio(actual, cambio);
-  if (persistente) await escribir('ajustes', 'principal', nuevo);
-  actual = nuevo;
-  for (const f of oyentes) f(actual);
-  publicar('perfil:actualizado', {});
-  return actual;
+// Las escrituras van EN FILA y cada una parte del estado que dejó la anterior. Antes, dos cambios seguidos
+// (margen y, enseguida, zona horaria) partían ambos del estado viejo y el segundo pisaba al primero:
+// visto en tests/ui/ajustes.e2e.cjs, 1 de cada 3 corridas en Chromium (30-dic-2026).
+let fila = Promise.resolve();
+function enFila(calcular) {
+  const t = fila.then(async () => {
+    await cargarAjustes();
+    const nuevo = calcular(actual);
+    if (persistente) await escribir('ajustes', 'principal', nuevo);
+    actual = nuevo;
+    for (const f of oyentes) { try { f(actual); } catch (e) { console.error(e); } }
+    publicar('perfil:actualizado', {});
+    return actual;
+  });
+  fila = t.catch(() => {});
+  return t;
 }
 
-export async function reemplazarAjustes(todo) {
-  const nuevo = normalizar(todo);
-  if (persistente) await escribir('ajustes', 'principal', nuevo);
-  actual = nuevo;
-  for (const f of oyentes) f(actual);
-  publicar('perfil:actualizado', {});
-  return actual;
-}
+export const guardarAjustes = (cambio) => enFila((a) => aplicarCambio(a, cambio));
+export const reemplazarAjustes = (todo) => enFila(() => normalizar(todo));
 
 export function alCambiarAjustes(f) { oyentes.add(f); return () => oyentes.delete(f); }
 

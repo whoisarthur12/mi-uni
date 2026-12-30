@@ -30,6 +30,10 @@ async function caso(n) {
     r.importado = { nombre: await val('[data-clave=nombre]'), papel: await val('[data-clave=papel]') };
     const malo = path.join(dir, 'malo.json'); fs.writeFileSync(malo, '{"x":1}'); await p.setInputFiles('input[type=file]', malo);
     await p.waitForFunction(() => /no es una copia/.test(document.querySelector('.estado-fijo p')?.textContent || '')); r.archivoAjeno = 'rechazado';
+    // Dos cambios seguidos sin esperar: los dos deben quedar guardados (antes el segundo pisaba al primero).
+    r.dosSeguidos = await p.evaluate(async () => { const A = await import('./js/core/ajustes.js'); const D = await import('./js/core/db.js');
+      await Promise.all([A.guardarAjustes({ formato: { margenCm: 4 } }), A.guardarAjustes({ region: { zonaHoraria: 'America/Bogota' } })]);
+      const g = await D.leer('ajustes', 'principal'); return `${g.formato.margenCm} ${g.region.zonaHoraria}`; });
   } catch (e) { r.error = String(e.message).slice(0, 300); }
   await ctx.close(); fs.rmSync(dir, { recursive: true, force: true });
   // Ventana efímera (equivale a navegación privada): ¿se puede guardar?
