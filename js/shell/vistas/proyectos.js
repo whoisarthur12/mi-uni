@@ -1,8 +1,10 @@
 import { h, fmtMB, descargarBlob } from '../../core/dom.js';
-import { pedirTexto } from '../../core/dialogo.js';
+import { formulario } from '../../core/dialogo.js';
 import { icono } from '../../core/icons.js';
-import { cargarAjustes } from '../../core/ajustes.js';
-import { listarProyectos, crearProyecto, exportarProyecto, importarProyecto, espacioUsado, listarRecursos } from '../../core/proyectos.js';
+import { cargarAjustes, ajustes } from '../../core/ajustes.js';
+import { nombreCurso } from '../../core/ajustes-modelo.js';
+import { PLANTILLAS, plantilla } from '../../core/plantillas.js';
+import { listarProyectos, crearProyecto, exportarProyecto, importarProyecto, espacioUsado, listarRecursos, listarPapelera } from '../../core/proyectos.js';
 import { estadoRespaldo, etiquetaRespaldo, fraseRespaldo } from '../../core/respaldo.js';
 
 /** Paisaje SVG ligero para estados vacíos (ADR-013). */
@@ -25,10 +27,22 @@ export async function respaldar(id) {
   return `Copia descargada: ${r.nombre} (${fmtMB(r.bytes)}). Guárdala fuera del teléfono (nube, correo o computador).`;
 }
 
-/** Crear proyecto con diálogo. Devuelve el proyecto o null. */
+/** Crear proyecto con diálogo: nombre, plantilla y, si hay, curso del perfil. Devuelve el proyecto o null. */
 export async function nuevoProyecto() {
-  const nombre = await pedirTexto('Nuevo proyecto', { etiqueta: 'Nombre', valor: '', mensajeVacio: 'Ponle un nombre al proyecto.' }, { aceptar: 'Crear' });
-  return nombre == null ? null : crearProyecto(nombre);
+  await cargarAjustes();
+  const cursos = ajustes().cursos.filter((c) => !c.archivado);
+  const v = await formulario('Nuevo proyecto', [
+    { clave: 'nombre', etiqueta: 'Nombre', requerido: true, mensajeVacio: 'Ponle un nombre al proyecto.' },
+    { clave: 'plantilla', etiqueta: 'Tipo de proyecto', tipo: 'select', valor: 'trabajo', opciones: PLANTILLAS.map((x) => [x.id, x.nombre]) },
+    ...(cursos.length ? [{ clave: 'cursoId', etiqueta: 'Curso (opcional)', tipo: 'select', valor: '', opciones: [['', 'Sin curso'], ...cursos.map((c) => [c.id, nombreCurso(c)])] }] : []),
+  ], { aceptar: 'Crear' });
+  return v ? crearProyecto(v.nombre, { plantilla: v.plantilla, cursoId: v.cursoId || null }) : null;
+}
+
+/** «Trabajo o tarea · Química Orgánica» */
+export function subtituloProyecto(p, cursos = ajustes().cursos) {
+  const c = p.cursoId && cursos.find((x) => x.id === p.cursoId);
+  return [p.plantilla && p.plantilla !== 'libre' ? plantilla(p.plantilla).nombre : '', c ? c.nombre : ''].filter(Boolean).join(' · ');
 }
 
 export async function vistaProyectos(main) {
@@ -40,11 +54,12 @@ export async function vistaProyectos(main) {
   const contenido = h('div');
 
   const pintar = async () => {
-    let ps, esp;
-    try { [ps, esp] = await Promise.all([listarProyectos(), espacioUsado()]); }
+    let ps, esp, pap;
+    try { [ps, esp, pap] = await Promise.all([listarProyectos(), espacioUsado(), listarPapelera()]); }
     catch (e) { contenido.replaceChildren(h('p.estado-error', {}, `No se pueden leer los proyectos: ${e.message}`)); return; }
+    const enlacePapelera = pap.total ? h('p', {}, h('a.enlace', { href: '#/proyectos/papelera' }, `Papelera (${pap.total})`)) : '';
     if (!ps.length) {
-      contenido.replaceChildren(h('div.vacio', {},
+      contenido.replaceChildren(enlacePapelera, h('div.vacio', {},
         paisaje(),
         h('p.vacio-titulo', {}, 'Todavía no hay proyectos.'),
         h('p.suave', {}, 'Un proyecto junta los archivos de un trabajo: borradores, PDFs y fuentes.'),
@@ -58,6 +73,7 @@ export async function vistaProyectos(main) {
       const n = (await listarRecursos(p.id)).length;
       return h('li.tarjeta.tarjeta-proy', {},
         h('a.enlace-titulo', { href: `#/proyectos/${encodeURIComponent(p.id)}` }, h('span.tarjeta-titulo', {}, p.nombre), icono('flecha', { tam: 16 })),
+        subtituloProyecto(p) ? h('span.pequeno', {}, subtituloProyecto(p)) : '',
         h('span.suave.pequeno', {}, `${n} ${n === 1 ? 'archivo' : 'archivos'} · ${fmtMB(esp.por[p.id] || 0)} · ${fraseRespaldo(p, a.region.zonaHoraria)}`),
         marcaEstado(e),
         e.nivel !== 'ok' ? h('button.pildora.pildora-prim', { type: 'button', on: { click: async (ev) => { ev.target.disabled = true; try { avisar(await respaldar(p.id)); await pintar(); } catch (x) { avisar(x.message); ev.target.disabled = false; } } } }, 'Respaldar en ZIP') : '',
@@ -68,7 +84,8 @@ export async function vistaProyectos(main) {
       h('div.acciones-fila', {},
         h('button.pildora.pildora-sec', { type: 'button', on: { click: crear } }, 'Nuevo proyecto'),
         h('button.pildora.pildora-sec', { type: 'button', on: { click: () => archivo.click() } }, 'Importar ZIP')),
-      h('p.suave.pequeno', {}, `En este teléfono: ${fmtMB(esp.total)} en ${esp.archivos} ${esp.archivos === 1 ? 'archivo' : 'archivos'}.`),
+      h('p.suave.pequeno', {}, `En este teléfono: ${fmtMB(esp.total)} en ${esp.archivos} ${esp.archivos === 1 ? 'archivo' : 'archivos'}${pap.bytes ? ` (${fmtMB(pap.bytes)} en la papelera)` : ''}.`),
+      enlacePapelera,
     );
   };
 

@@ -9,6 +9,7 @@ import { abrirDB, prom, fin } from './db.js';
 import { crc32, crc32Blob, buildZip, readZip } from './zip.js';
 import { publicar } from './events.js';
 import { eventoDeRecurso, esId } from './events-modelo.js';
+import { plantillaValida, PLANTILLA_POR_DEFECTO } from './plantillas.js';
 
 const FORMATO = 'mi-uni-proyecto/1';
 export const TROZO = 8 * 1048576;
@@ -27,10 +28,11 @@ async function retocar(id, campos) {
   const p = await prom(st.get(id)); if (p) st.put({ ...p, ...campos }); await hecho(tx);
 }
 
-export async function crearProyecto(nombre) {
+/** plantilla: trabajo | investigacion | presentacion | datos | libre (CONTEXT §8.6). cursoId: curso del perfil, opcional. */
+export async function crearProyecto(nombre, { plantilla = PLANTILLA_POR_DEFECTO, cursoId = null } = {}) {
   const n = String(nombre || '').replace(/\s+/g, ' ').trim().slice(0, 120);
   if (!n) throw error('Ponle un nombre al proyecto.', 'SIN_NOMBRE');
-  const p = { id: uid(), nombre: n, creado: ahoraISO() };
+  const p = { id: uid(), nombre: n, plantilla: plantillaValida(plantilla) ? plantilla : PLANTILLA_POR_DEFECTO, cursoId: esId(cursoId) ? cursoId : null, creado: ahoraISO() };
   const db = await abrirDB(); const tx = db.transaction('proyectos', 'readwrite'); tx.objectStore('proyectos').put(p); await hecho(tx);
   publicar('proyecto:creado', { proyectoId: p.id });
   return p;
@@ -40,21 +42,23 @@ export async function renombrarProyecto(id, nombre) {
   if (!n) throw error('Ponle un nombre al proyecto.', 'SIN_NOMBRE');
   await retocar(id, { nombre: n });
 }
+/** Cambia el curso del proyecto (null = sin curso). */
+export async function cambiarCursoProyecto(id, cursoId) { await retocar(id, { cursoId: esId(cursoId) ? cursoId : null, modificado: ahoraISO() }); }
 export async function obtenerProyecto(id) { const db = await abrirDB(); return prom(db.transaction('proyectos').objectStore('proyectos').get(id)); }
 export async function listarProyectos() {
   const db = await abrirDB();
-  const ps = (await prom(db.transaction('proyectos').objectStore('proyectos').getAll())).filter((p) => !p.importando);
+  const ps = (await prom(db.transaction('proyectos').objectStore('proyectos').getAll())).filter((p) => !p.importando && !p.papelera);
   return ps.sort((a, b) => (b.modificado || b.creado).localeCompare(a.modificado || a.creado));
 }
 export async function listarRecursos(proyectoId) {
   const db = await abrirDB();
-  const rs = await prom(db.transaction('recursos').objectStore('recursos').index('proyectoId').getAll(proyectoId));
+  const rs = (await prom(db.transaction('recursos').objectStore('recursos').index('proyectoId').getAll(proyectoId))).filter((r) => !r.papelera);
   return rs.sort((a, b) => b.creado.localeCompare(a.creado));
 }
-/** Metadatos de todos los recursos (sin sus datos): buscador e indicador de integración. */
+/** Metadatos de todos los recursos fuera de la papelera (sin sus datos): buscador e indicador de integración. */
 export async function listarTodosRecursos() {
   const db = await abrirDB();
-  return prom(db.transaction('recursos').objectStore('recursos').getAll());
+  return (await prom(db.transaction('recursos').objectStore('recursos').getAll())).filter((r) => !r.papelera);
 }
 /** Tamaño total por proyecto (la cuenta propia: storage.estimate() no sirve en WebKit, S11). */
 export async function espacioUsado() {
@@ -140,6 +144,51 @@ export async function borrarProyecto(id) {
   await hecho(tx);
 }
 
+// ---------- Papelera local (CONTEXT §8.6): borrar mueve a la papelera; solo «Vaciar» borra de verdad. ----------
+// Un recurso o proyecto en la papelera lleva `papelera: <fecha ISO>`. No aparece en listas, búsqueda ni ZIP,
+// pero sigue ocupando espacio hasta vaciarla. Restaurar un proyecto trae de vuelta los archivos que tenía.
+
+export async function aPapeleraRecurso(id) {
+  const db = await abrirDB();
+  const tx = db.transaction('recursos', 'readwrite'); const st = tx.objectStore('recursos');
+  const r = await prom(st.get(id)); if (!r) return; st.put({ ...r, papelera: ahoraISO() }); await hecho(tx);
+  await retocar(r.proyectoId, { modificado: ahoraISO() });
+}
+export async function aPapeleraProyecto(id) { await retocar(id, { papelera: ahoraISO() }); }
+
+/** { proyectos: [...], recursos: [...] (solo los sueltos: los de proyectos en la papelera van con su proyecto), bytes } */
+export async function listarPapelera() {
+  const db = await abrirDB();
+  const [ps, rs] = await Promise.all([prom(db.transaction('proyectos').objectStore('proyectos').getAll()), prom(db.transaction('recursos').objectStore('recursos').getAll())]);
+  const enPapelera = new Set(ps.filter((p) => p.papelera).map((p) => p.id));
+  const vivos = new Map(ps.filter((p) => !p.papelera && !p.importando).map((p) => [p.id, p]));
+  const proyectos = ps.filter((p) => p.papelera).map((p) => { const suyos = rs.filter((r) => r.proyectoId === p.id); return { ...p, archivos: suyos.length, bytes: suyos.reduce((a, r) => a + r.size, 0) }; });
+  const recursos = rs.filter((r) => r.papelera && vivos.has(r.proyectoId)).map((r) => ({ ...r, proyectoNombre: vivos.get(r.proyectoId).nombre }));
+  const bytes = proyectos.reduce((a, p) => a + p.bytes, 0) + recursos.reduce((a, r) => a + r.size, 0);
+  return { proyectos: proyectos.sort((a, b) => b.papelera.localeCompare(a.papelera)), recursos: recursos.sort((a, b) => b.papelera.localeCompare(a.papelera)), bytes, total: enPapelera.size + recursos.length };
+}
+
+export async function restaurarRecurso(id) {
+  const db = await abrirDB();
+  const tx = db.transaction('recursos', 'readwrite'); const st = tx.objectStore('recursos');
+  const r = await prom(st.get(id)); if (!r) return; const { papelera, ...vivo } = r; st.put(vivo); await hecho(tx);
+  await retocar(r.proyectoId, { modificado: ahoraISO() });
+}
+export async function restaurarProyecto(id) {
+  const db = await abrirDB();
+  const tx = db.transaction('proyectos', 'readwrite'); const st = tx.objectStore('proyectos');
+  const p = await prom(st.get(id)); if (!p) return; const { papelera, ...vivo } = p; st.put(vivo); await hecho(tx);
+}
+
+/** Borra de verdad todo lo que está en la papelera. Devuelve cuántos bytes liberó. */
+export async function vaciarPapelera() {
+  const { proyectos, recursos, bytes } = await listarPapelera();
+  for (const p of proyectos) await borrarProyecto(p.id);
+  const db = await abrirDB();
+  for (const r of recursos) { const tx = db.transaction(['recursos', 'trozos'], 'readwrite'); tx.objectStore('recursos').delete(r.id); tx.objectStore('trozos').delete(rango(r.id)); await hecho(tx); }
+  return bytes;
+}
+
 /** Borra importaciones a medias y trozos sin recurso confirmado (pestaña cerrada a mitad). Se llama al arrancar. */
 export async function limpiarIncompletos() {
   const db = await abrirDB();
@@ -191,7 +240,8 @@ export async function importarProyecto(file, { alAvanzar } = {}) {
   const existe = !!(await obtenerProyecto(man.proyecto.id));
   const pid = existe ? uid() : man.proyecto.id;
   const ahora = ahoraISO();
-  const proyecto = { ...man.proyecto, id: pid, nombre: existe ? `${man.proyecto.nombre} (copia)` : man.proyecto.nombre, importado: ahora, modificado: man.proyecto.modificado || ahora, ultimoRespaldo: man.exportado };
+  const { papelera: _p, ...guardado } = man.proyecto; // un respaldo nunca entra directo a la papelera
+  const proyecto = { ...guardado, id: pid, nombre: existe ? `${man.proyecto.nombre} (copia)` : man.proyecto.nombre, importado: ahora, modificado: man.proyecto.modificado || ahora, ultimoRespaldo: man.exportado };
   const db = await abrirDB();
   let tx = db.transaction('proyectos', 'readwrite'); tx.objectStore('proyectos').put({ ...proyecto, importando: true }); await hecho(tx);
   let hechos = 0;

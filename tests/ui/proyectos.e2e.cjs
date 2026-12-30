@@ -98,15 +98,20 @@ async function caso(n) {
     for (let i = 0; i < 25; i++) { r2 = await p.evaluate(LEER_CORTE); if (!r2.cortado && !r2.trozosHuerfanos) break; await p.waitForTimeout(200); }
     return r2;
   });
-  await paso('8 quitar archivo y borrar proyecto', async () => {
+  await paso('8 quitar archivo y borrar proyecto (papelera)', async () => {
     await p.goto(BASE + `#/proyectos/${encodeURIComponent(pid)}`); await p.waitForSelector('.recurso');
-    await p.click('.recurso button:has-text("Quitar")'); await p.click('dialog button:has-text("Cancelar")');
-    const sigue = await p.$$eval('.recurso', (e) => e.length);
-    await p.click('.recurso button:has-text("Quitar")'); await p.click('dialog button[value=ok]'); await esperarEstado(p, /quitado/);
-    await p.click('text=Borrar proyecto'); await p.click('dialog button[value=ok]');
+    const antes = await p.$$eval('.recurso', (e) => e.length);
+    await p.click('.recurso button:has-text("Quitar")'); await esperarEstado(p, /papelera/);
+    const trasQuitar = await p.$$eval('.recurso', (e) => e.length);
+    await p.click('text=Mover a la papelera'); await p.click('dialog button:has-text("Cancelar")');
+    const sigueTrasCancelar = await p.evaluate(() => location.hash.startsWith('#/proyectos/'));
+    await p.click('text=Mover a la papelera'); await p.click('dialog button[value=ok]');
     await p.waitForFunction(() => location.hash === '#/proyectos');
+    const enPapelera = await p.evaluate(CONTAR);
+    await p.goto(BASE + '#/proyectos/papelera'); await p.click('text=Vaciar papelera'); await p.click('dialog button[value=ok]');
+    await p.waitForSelector('text=La papelera está vacía.');
     const quedan = await p.evaluate(CONTAR);
-    return { trasCancelar: sigue, quedan };
+    return { antes, trasQuitar, sigueTrasCancelar, enPapelera, quedan };
   });
   r.consola = A.errs; await A.ctx.close();
   await paso('9 ventana privada (efímera)', async () => {
