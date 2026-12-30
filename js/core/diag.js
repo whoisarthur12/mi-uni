@@ -7,6 +7,8 @@
 import { abrirDB, prom, fin } from './db.js';
 import { sanear, dispositivoGenerico, MAX_REGISTROS } from './diag-modelo.js';
 
+export { codigoDeError } from './diag-modelo.js';
+
 const ALMACEN = 'diagnostico';
 const COLA_MAX = 50;
 let activo = null; // null: todavía no se sabe
