@@ -7,11 +7,15 @@
 //  - partes  { doc, partes: [[indice…]…], titulo? } → { salidas: [{ datos, paginas, indices }] }   (cada parte con guarda)
 //  - porTamano { doc, max, titulo? } → { salidas: [{ datos, paginas, indices, excede? }] }  partes ≤ max bytes; una sola
 //              página mayor que `max` sale sola y marcada `excede` (no se puede partir una página)
+//  - estampar { doc, numeros?, marca?, imagen?: { bytes, tipo }, indices?, previa?, titulo? } → { datos, paginas }
+//              números de página y/o marca de agua (engines/pdf/estampar.js). Con `indices` solo esas páginas (vista
+//              previa). Error TEXTO si el texto lleva caracteres que la fuente no escribe.
 //  - cerrar  { doc }
 import { cargarPdfLib } from './motores.js';
 import { openForEdit } from './pdf-open.js';
 import { checkInput, checkOutput, AVISO_GUARDA } from './output-guard.js';
 import { pesosPaginas } from './pesos.js';
+import { dibujarNumeros, dibujarMarca, caracteresInvalidos, FORMATOS } from './estampar.js';
 
 const docs = new Map(); // doc → { pdf, tinta }
 
@@ -130,6 +134,49 @@ async function porTamano({ doc, max, titulo }, progreso) {
   return empaquetar(hechas);
 }
 
+async function estampar({ doc, numeros, marca, imagen, indices, titulo }, progreso) {
+  const L = await cargarPdfLib();
+  const d = docs.get(doc);
+  if (!d) throw Object.assign(new Error('El PDF ya no está abierto; vuelve a elegirlo.'), { code: 'DOC_CERRADO' });
+  const todas = d.pdf.getPageIndices();
+  const elegidas = indices || todas;
+  progreso({ fase: 'copiar' });
+  const out = await L.PDFDocument.create({ updateMetadata: false });
+  const pags = (await out.copyPages(d.pdf, elegidas)).map((p) => out.addPage(p));
+  const font = await out.embedFont(L.StandardFonts.Helvetica);
+  const revisar = (t) => {
+    const malos = caracteresInvalidos(font, t);
+    if (malos.length) throw Object.assign(new Error(`Estos caracteres no se pueden escribir en el PDF: ${malos.join(' ')}. Quítalos o cámbialos.`), { code: 'TEXTO' });
+  };
+  progreso({ fase: 'estampar' });
+  if (numeros) {
+    revisar(FORMATOS[numeros.formato]?.texto(1, 1) || '1');
+    // En la vista previa se numera como en el documento entero: la página elegida conserva su número real.
+    if (indices) {
+      const sitio = new Map(elegidas.map((ix, k) => [ix, pags[k]]));
+      const todasPags = todas.map((ix) => sitio.get(ix) || null);
+      dibujarNumeros(L, todasPags.map((p) => p || fantasma), font, numeros);
+    } else dibujarNumeros(L, pags, font, numeros);
+  }
+  if (marca) {
+    let img = null;
+    if (imagen) {
+      try { img = imagen.tipo === 'image/png' ? await out.embedPng(imagen.bytes) : await out.embedJpg(imagen.bytes); }
+      catch { throw Object.assign(new Error('No se pudo leer la imagen. Usa un PNG o un JPG.'), { code: 'IMAGEN' }); }
+    } else revisar(marca.texto || '');
+    dibujarMarca(L, pags, font, marca, img);
+  }
+  if (titulo) out.setTitle(titulo);
+  out.setProducer('Mi Uni'); out.setCreator('Mi Uni');
+  progreso({ fase: 'verificar' });
+  const datos = await out.save({ useObjectStreams: true });
+  const g = await checkOutput(L, datos, { expectedPages: elegidas.length, expectInk: elegidas.map((ix) => d.tinta[ix]) });
+  if (!g.ok) throw Object.assign(new Error(`${AVISO_GUARDA} (${g.motivo})`), { code: 'GUARDA' });
+  return { datos: datos.buffer, paginas: g.paginas, transfer: [datos.buffer] };
+}
+// Página que no está en la vista previa: se cuenta para la numeración pero no se dibuja en ella.
+const fantasma = { getCropBox: () => ({ x: 0, y: 0, width: 1, height: 1 }), getRotation: () => ({ angle: 0 }), drawText() {} };
+
 self.onmessage = async ({ data }) => {
   const { id, op } = data;
   const progreso = (x) => self.postMessage({ id, progreso: x });
@@ -139,6 +186,7 @@ self.onmessage = async ({ data }) => {
     else if (op === 'armar') r = await armar(data, progreso);
     else if (op === 'partes') r = await partes(data, progreso);
     else if (op === 'porTamano') r = await porTamano(data, progreso);
+    else if (op === 'estampar') r = await estampar(data, progreso);
     else if (op === 'cerrar') { docs.delete(data.doc); r = true; }
     else throw new Error(`Operación desconocida: ${op}`);
     const transfer = r?.transfer || []; if (r?.transfer) delete r.transfer;

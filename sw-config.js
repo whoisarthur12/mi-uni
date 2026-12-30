@@ -5,7 +5,7 @@
 
   // Subir SHELL_VERSION en cada publicación que cambie un archivo del shell (si no, los teléfonos
   // con la app instalada seguirían con la versión vieja hasta que se borre la caché).
-  const SHELL_VERSION = 8;
+  const SHELL_VERSION = 9;
   const PRECACHE_MODE = 'reload'; // salta la caché HTTP de Pages (max-age=600)
 
   const SHELL_FILES = [
@@ -44,11 +44,11 @@
       },
     },
     unir: {
-      version: 2, // 2: editor-worker con partes/porTamano y abrir-ui.js (bloque 8)
+      version: 3, // 2: partes/porTamano y abrir-ui.js (bloque 8); 3: el worker importa estampar.js (bloque 9)
       files: [
         'js/modules/unir/index.js', 'js/modules/unir/modelo.js',
         'js/engines/pdf/motores.js', 'js/engines/pdf/pdf-open.js', 'js/engines/pdf/output-guard.js',
-        'js/engines/pdf/editor.js', 'js/engines/pdf/editor-worker.js', 'js/engines/pdf/pesos.js', 'js/engines/pdf/abrir-ui.js',
+        'js/engines/pdf/editor.js', 'js/engines/pdf/editor-worker.js', 'js/engines/pdf/pesos.js', 'js/engines/pdf/abrir-ui.js', 'js/engines/pdf/estampar.js',
       ],
       // Solo los motores PDF (sin Ghostscript): unos 2,3 MB.
       assets: {
@@ -61,14 +61,46 @@
       },
     },
     dividir: {
-      version: 1,
+      version: 2, // 2: el worker importa estampar.js (bloque 9)
       files: [
         'js/modules/dividir/index.js', 'js/modules/dividir/modelo.js',
         'js/engines/pdf/motores.js', 'js/engines/pdf/pdf-open.js', 'js/engines/pdf/output-guard.js', 'js/engines/pdf/pesos.js',
-        'js/engines/pdf/editor.js', 'js/engines/pdf/editor-worker.js', 'js/engines/pdf/abrir-ui.js',
+        'js/engines/pdf/editor.js', 'js/engines/pdf/editor-worker.js', 'js/engines/pdf/abrir-ui.js', 'js/engines/pdf/estampar.js',
       ],
       assets: {
         manifest: 'js/modules/dividir/assets.json',
+        files: [
+          'js/vendor/pdfjs-6.5.438/pdf.min.mjs', 'js/vendor/pdfjs-6.5.438/pdf.worker.min.mjs',
+          'js/vendor/pdfjs-6.5.438/wasm/jbig2.wasm', 'js/vendor/pdfjs-6.5.438/wasm/openjpeg.wasm', 'js/vendor/pdfjs-6.5.438/wasm/qcms_bg.wasm',
+          'js/vendor/cantoo-pdf-lib-2.11.1/pdf-lib.esm.min.js',
+        ],
+      },
+    },
+    numerar: {
+      version: 1,
+      files: [
+        'js/modules/numerar/index.js', 'js/modules/estampar/comun.js',
+        'js/engines/pdf/motores.js', 'js/engines/pdf/pdf-open.js', 'js/engines/pdf/output-guard.js', 'js/engines/pdf/pesos.js',
+        'js/engines/pdf/editor.js', 'js/engines/pdf/editor-worker.js', 'js/engines/pdf/abrir-ui.js', 'js/engines/pdf/estampar.js',
+      ],
+      assets: {
+        manifest: 'js/modules/numerar/assets.json',
+        files: [
+          'js/vendor/pdfjs-6.5.438/pdf.min.mjs', 'js/vendor/pdfjs-6.5.438/pdf.worker.min.mjs',
+          'js/vendor/pdfjs-6.5.438/wasm/jbig2.wasm', 'js/vendor/pdfjs-6.5.438/wasm/openjpeg.wasm', 'js/vendor/pdfjs-6.5.438/wasm/qcms_bg.wasm',
+          'js/vendor/cantoo-pdf-lib-2.11.1/pdf-lib.esm.min.js',
+        ],
+      },
+    },
+    marca: {
+      version: 1,
+      files: [
+        'js/modules/marca/index.js', 'js/modules/estampar/comun.js',
+        'js/engines/pdf/motores.js', 'js/engines/pdf/pdf-open.js', 'js/engines/pdf/output-guard.js', 'js/engines/pdf/pesos.js',
+        'js/engines/pdf/editor.js', 'js/engines/pdf/editor-worker.js', 'js/engines/pdf/abrir-ui.js', 'js/engines/pdf/estampar.js',
+      ],
+      assets: {
+        manifest: 'js/modules/marca/assets.json',
         files: [
           'js/vendor/pdfjs-6.5.438/pdf.min.mjs', 'js/vendor/pdfjs-6.5.438/pdf.worker.min.mjs',
           'js/vendor/pdfjs-6.5.438/wasm/jbig2.wasm', 'js/vendor/pdfjs-6.5.438/wasm/openjpeg.wasm', 'js/vendor/pdfjs-6.5.438/wasm/qcms_bg.wasm',

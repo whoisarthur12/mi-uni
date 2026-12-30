@@ -303,3 +303,12 @@ input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--tinta);
 .pagina.antes::before { left: -8px; }
 .pagina.despues::after { right: -8px; }
 .partes-previa .recurso { padding-block: 10px; }
+/* Vista previa de las herramientas que estampan (numerar, marca de agua) */
+.previa { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--paso); }
+.previa-marco { display: grid; place-items: center; padding: var(--paso); border-radius: var(--radio); background: var(--inset); min-height: 200px; }
+.previa-lienzo { max-width: 100%; height: auto; box-shadow: 0 1px 4px rgb(0 0 0 / .18); background: #fff; }
+.previa-lienzo:not(.pintada) { visibility: hidden; }
+@media (min-width: 640px) { .previa { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+input[type=range] { width: 100%; min-height: 44px; accent-color: var(--tinta); }
+.campo input[type=range] { border: 0; padding: 0; background: transparent; border-radius: 0; }
+.previa-marco.actualizando .previa-lienzo { opacity: .45; transition: opacity .15s; }

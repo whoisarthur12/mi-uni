@@ -59,5 +59,5 @@ test('el título pesa más que la descripción', () => {
 
 test('encuentra herramientas por categoría (INSTRUCTIONS, Fase 1)', () => {
   assert.deepEqual(ids('escritura'), ['citas', 'portadas']);
-  assert.deepEqual(buscar('pdf', IX).filter((e) => e.tipo === 'herramienta').map((e) => e.id).sort(), ['compresor', 'dividir', 'unir']);
+  assert.deepEqual(buscar('pdf', IX).filter((e) => e.tipo === 'herramienta').map((e) => e.id).sort(), ['compresor', 'dividir', 'marca', 'numerar', 'unir']);
 });
