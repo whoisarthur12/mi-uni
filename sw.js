@@ -57,7 +57,9 @@ async function staleWhileRevalidate(event, cacheName) {
 }
 
 async function heavy(request, id) {
-  const own = await caches.open(C.assetsCache(id)).then((c) => c.match(request, { ignoreSearch: true }));
+  // caches.has antes de open: open() crearía una caché vacía del módulo dueño solo por mirar (los motores PDF son
+  // de varios módulos y classify() devuelve el primero).
+  const own = (await caches.has(C.assetsCache(id))) ? await caches.open(C.assetsCache(id)).then((c) => c.match(request, { ignoreSearch: true })) : null;
   return own || (await caches.match(request, { ignoreSearch: true })) || fetch(request);
 }
 
