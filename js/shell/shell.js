@@ -21,6 +21,7 @@ export function iniciarShell({ version, extras = {} } = {}) {
   const main = $('#contenido');
   const banda = $('#actualizacion');
   let actual = null, primera = true, turno = 0;
+  const turnoDe = {}; // id de herramienta → último turno que empezó a montarla
   const ctx = { version, mostrarActualizacion: () => { banda.hidden = false; }, ...extras };
 
   const bTema = $('.tema');
@@ -55,8 +56,11 @@ export function iniciarShell({ version, extras = {} } = {}) {
     else if (r.name === 'privacidad') (await import('./vistas/privacidad.js')).vistaPrivacidad(zona, ctx);
     else if (r.name === 'creditos') (await import('./vistas/creditos.js')).vistaCreditos(zona, ctx);
     else if (enModulo) {
+      turnoDe[r.params.id] = mio;
       const m = await vistaModulo(zona, ctx, r.params.id);
-      if (mio !== turno) { m?.desmontar?.(); return; } // el usuario ya navegó a otra parte
+      // El usuario ya navegó a otra parte. Los módulos son únicos (estado a nivel de módulo): si un turno más nuevo
+      // ya montó esta misma herramienta, desmontar la vieja rompería la nueva (medido en Firmar: mataba su editor).
+      if (mio !== turno) { if (turnoDe[r.params.id] === mio) m?.desmontar?.(); return; }
       actual = m;
     } else zona.append(h('h1.par', {}, 'No encontrado. ', h('span.suave', {}, 'Esa página no existe.')), h('a.enlace', { href: '#/' }, 'Volver al inicio'));
     if (mio !== turno) return;

@@ -87,6 +87,8 @@ export async function vistaModulo(main, ctx, id) {
       h('p.suave.pequeno', {}, 'Todo se hace en este dispositivo: tus archivos no se suben a ningún sitio.'));
     const titulo = zona.querySelector('h1'); if (titulo) titulo.after(ayuda); else zona.prepend(ayuda);
   }
-  if (t.offline) main.append(await tarjetaOffline(id));
+  // La tarjeta «Usar sin conexión» pregunta a la caché (en la primera visita, con el SW instalándose, tarda): se pinta
+  // aparte para que la vista termine en cuanto la herramienta está montada (ver shell.js, turnos).
+  if (t.offline) tarjetaOffline(id).then((c) => { if (main.isConnected) main.append(c); }).catch(() => {});
   return { desmontar };
 }
