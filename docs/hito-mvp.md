@@ -13,6 +13,11 @@ los puede cerrar el dueño: aquí se dice cuáles y qué hace falta.
 | 6 | README, página de privacidad, enlace al código fuente (AGPL) y créditos | **Hecho** (bloque 17): `#/privacidad`, `#/creditos` (generados desde `js/vendor/VERSIONS.md`), aviso fijo en Inicio y enlaces al código en Inicio, Ajustes y Créditos | El dueño confirmó la licencia «después»: hasta entonces se mantiene AGPL-3.0, que es la del repositorio y la que exige Ghostscript |
 | 7 | Informe breve al dueño | **Este documento** | — |
 
+**Al revisar el flujo de referencia** (paso 4: unir portada + documento + bibliografía) faltaba la bibliografía en PDF.
+El bloque 18 la añade («PDF» en Citas → «Guardar en un proyecto» → «Usar PDF de un proyecto» en Unir; lo recorre
+`tests/ui/bloque18.e2e.cjs`). El mismo bloque convierte Ajustes en un panel de secciones, como pidió el dueño tras
+probar la app.
+
 ## Qué funcionó
 - **Todo en el teléfono:** no hay servidor. Compresión con Ghostscript WASM, PDF con pdf-lib y pdf.js, citas con
   citeproc. Todo en workers con red bloqueada (`core/lockdown.js`).

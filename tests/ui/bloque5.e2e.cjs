@@ -108,7 +108,7 @@ async function caso(n) {
     }));
     await paso('10 inicio y ajustes (capturas)', async () => {
       await ir('#/', '.rejilla'); await foto('inicio');
-      await ir('#/ajustes', '.segmentos'); await foto('ajustes', true);
+      await ir('#/ajustes', '.panel-ajustes'); await foto('ajustes', true);
       return 'ok';
     });
     r.errores = errs; r.peticionesAjenas = ajenas;

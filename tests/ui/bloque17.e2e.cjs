@@ -44,7 +44,7 @@ async function caso(n) {
       return { libs, enlaces, bien: libs.length >= 6 && libs.some((x) => /Ghostscript/.test(x)) && libs.some((x) => /citeproc/.test(x)) && enlaces.includes(REPO) && enlaces.includes(`${REPO}/blob/main/LICENSES.md`) };
     });
     await paso('4 Ajustes › Red: apagar las búsquedas se recuerda, Citas lo dice y no sale nada', async () => {
-      await ir('#/ajustes', '#consultas-externas');
+      await ir('#/ajustes/red', '#consultas-externas');
       const antes = await p.isChecked('#consultas-externas');
       await p.uncheck('#consultas-externas'); await p.waitForFunction(() => /desactivadas/.test(document.querySelector('.estado-fijo p')?.textContent || ''));
       await p.reload(); await p.waitForSelector('#consultas-externas'); const recordado = await p.isChecked('#consultas-externas');
@@ -55,7 +55,7 @@ async function caso(n) {
       await p.waitForFunction(() => /desactivadas/.test(document.querySelector('.estado-fijo p')?.textContent || ''), null, { timeout: 10000 });
       const msg = await p.textContent('.estado-fijo p');
       await foto('4-citas-sin-busquedas');
-      await ir('#/ajustes', '#consultas-externas'); await p.check('#consultas-externas');
+      await ir('#/ajustes/red', '#consultas-externas'); await p.check('#consultas-externas');
       await p.waitForFunction(() => /activadas/.test(document.querySelector('.estado-fijo p')?.textContent || ''));
       await ir('#/m/citas', '#aviso-red'); const aviso2 = await p.textContent('#aviso-red');
       return { antes, recordado, aviso, msg, aviso2, bien: antes && !recordado && /Ahora están desactivadas/.test(priv) && /desactivadas en Ajustes › Red/.test(aviso) && /desactivadas en Ajustes › Red/.test(msg) && ajenas.length === peticiones && /solo ese número/.test(aviso2) };
@@ -74,7 +74,7 @@ async function caso(n) {
 }
 
 (async () => {
-  await ctl('shellVersion=17&down=false');
+  await ctl('shellVersion=18&down=false');
   let mal = 0;
   for (const n of (process.argv[2] || 'chromium,firefox,webkit').split(',')) {
     const r = await caso(n);
