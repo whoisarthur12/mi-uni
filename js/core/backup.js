@@ -10,6 +10,7 @@ import { listarProyectos, exportarProyecto, importarProyecto } from './proyectos
 import { listarFuentes, importarFuentes } from './fuentes.js';
 import { ajustes, cargarAjustes, reemplazarAjustes } from './ajustes.js';
 import { normalizar } from './ajustes-modelo.js';
+import { leer, escribir } from './db.js';
 import { cifrar, descifrar, estaCifrado } from './cifrado.js';
 
 export const FORMATO_RESPALDO = 'mi-uni-respaldo/1';
@@ -30,7 +31,7 @@ export async function exportarTodo({ alAvanzar, contrasena, alCifrar } = {}) {
     alAvanzar?.(i + 1, ps.length);
   }
   const fecha = new Date();
-  const man = new Blob([JSON.stringify({ formato: FORMATO_RESPALDO, exportado: fecha.toISOString(), ajustes: ajustes(), proyectos: indice, fuentes: await listarFuentes() }, null, 1)], { type: 'application/json' });
+  const man = new Blob([JSON.stringify({ formato: FORMATO_RESPALDO, exportado: fecha.toISOString(), ajustes: ajustes(), proyectos: indice, fuentes: await listarFuentes(), horarios: (await leer('ajustes', 'horarios').catch(() => null)) || undefined }, null, 1)], { type: 'application/json' });
   let zip = buildZip([{ name: 'respaldo.json', blob: man, crc32: await crc32Blob(man) }, ...entradas]);
   if (contrasena) zip = await cifrar(zip, contrasena, { alAvanzar: alCifrar });
   return { zip, nombre: nombreRespaldo(fecha, !!contrasena), bytes: zip.size, proyectos: ps.length, cifrada: !!contrasena };
@@ -77,6 +78,8 @@ export async function importarTodo(fileOInfo, { conAjustes = false, alAvanzar, c
   }
   // Fuentes (bloque 16): se suman a la biblioteca; las que ya están (mismo id, DOI, ISBN o título y año) no se duplican.
   const fu = Array.isArray(r._man.fuentes) ? await importarFuentes(r._man.fuentes, { conservarIds: true }) : { nuevas: 0 };
+  // Materias y secciones del armador de horarios: con los ajustes, o si aquí no hay ninguna todavía.
+  if (r._man.horarios && typeof r._man.horarios === 'object' && Array.isArray(r._man.horarios.materias) && (conAjustes || !(await leer('ajustes', 'horarios').catch(() => null))?.materias?.length)) await escribir('ajustes', 'horarios', r._man.horarios); // el armador lo normaliza al abrirlo
   if (conAjustes) await reemplazarAjustes(r.ajustes); // publica perfil:actualizado
   return { proyectos: hechos, copias, bytes, ajustes: conAjustes, fuentes: fu.nuevas };
 }

@@ -109,7 +109,7 @@ async function caso(n, fx) {
   const L = await import(path.join(__dirname, '../../js/vendor/cantoo-pdf-lib-2.11.1/pdf-lib.esm.min.js'));
   const F = await import(path.join(__dirname, '../core/formulario-fx.mjs'));
   const fx = { formulario: Buffer.from(await F.formularioDePrueba(L)), xfa: Buffer.from(await F.formularioXfa(L)), sin: Buffer.from(await F.sinFormulario(L)) };
-  await ctl('shellVersion=21&down=false');
+  await ctl('shellVersion=22&down=false');
   let mal = 0;
   for (const n of (process.argv[2] || 'chromium,firefox,webkit').split(',')) {
     const r = await caso(n, fx);

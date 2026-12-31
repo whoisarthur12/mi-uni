@@ -8,7 +8,7 @@
 import { abrirDB, prom, fin } from './db.js';
 import { crc32, crc32Blob, buildZip, readZip } from './zip.js';
 import { publicar } from './events.js';
-import { eventoDeRecurso, esId } from './events-modelo.js';
+import { eventoDeRecurso, esId, CATALOGO } from './events-modelo.js';
 import { plantillaValida, PLANTILLA_POR_DEFECTO } from './plantillas.js';
 
 const FORMATO = 'mi-uni-proyecto/1';
@@ -123,7 +123,11 @@ export async function guardarRecurso(proyectoId, blob, { nombre, tipo = 'documen
   const db = await abrirDB(); const tx = db.transaction('recursos', 'readwrite'); tx.objectStore('recursos').put(r); await hecho(tx);
   await retocar(proyectoId, { modificado: ahora });
   const ev = eventoDeRecurso(tipo, origen);
-  if (ev) publicar(ev, { proyectoId, recursoId: id, tipo, bytes: w.size, origen: esId(origen) ? origen : undefined });
+  if (ev) {
+    // Solo los campos que el catálogo admite para ese evento (horario:fijado y referencia:añadida no llevan tipo ni bytes).
+    const todo = { proyectoId, recursoId: id, tipo, bytes: w.size };
+    publicar(ev, { ...Object.fromEntries(Object.entries(todo).filter(([k]) => CATALOGO[ev].includes(k))), origen: esId(origen) ? origen : undefined });
+  }
   return r;
 }
 
