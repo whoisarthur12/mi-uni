@@ -1,6 +1,6 @@
 # ADR-017: Comparador con diff propio (Myers + alineación por párrafos), sin jsdiff
 
-- **Estado:** **propuesta, pendiente del dueño**. Ya está construida así en el bloque 20. Si el dueño prefiere jsdiff,
+- **Estado:** **aceptada por el dueño** (31-dic-2026). CONTEXT §5 y §9.9 ya lo dicen. Si algún día se cambia a jsdiff,
   el cambio queda dentro de `js/engines/text/diff.js`: la pantalla, el worker y el informe no cambian.
 - **Contexto:** CONTEXT §5 dice «Diferencias de texto: `jsdiff` (o equivalente)», y §9.9 dice: «Cómo. `jsdiff`. Para
   documentos grandes: alinear primero por párrafos y luego comparar por palabras dentro de cada par». La segunda parte,
@@ -12,7 +12,7 @@
 | **A. Propio (elegida)** | 13 KB sin minificar, sin dependencias | — | un algoritmo propio que mantener; lo cubren 3.000 casos al azar contra fuerza bruta |
 | B. jsdiff 10.0.1 (BSD-3-Clause, 822 KB desempaquetado en npm; el módulo de palabras son unos 30 KB) | ~30 KB vendorizado | la alineación por párrafos, el emparejamiento de párrafos parecidos y la normalización | otra dependencia que fijar en VERSIONS.md, registrar en LICENSES.md y vigilar |
 
-## Decisión (propuesta)
+## Decisión
 A: `engines/text/diff.js`.
 - **Myers** O((N+M)·D), con recorte de prefijo y sufijo comunes y un tope de ediciones.
 - **Alineación previa por párrafos.** Myers sobre los párrafos; en cada racha de quitados y añadidos, los párrafos se
@@ -31,4 +31,4 @@ A: `engines/text/diff.js`.
 
 ## Consecuencias
 - Sin dependencia nueva: nada que añadir a LICENSES.md ni a VERSIONS.md.
-- CONTEXT §5 y §9.9 se actualizan cuando el dueño acepte (hoy dicen «jsdiff o equivalente»: esto es el equivalente).
+- CONTEXT §5 y §9.9 actualizados.

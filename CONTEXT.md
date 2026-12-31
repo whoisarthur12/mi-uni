@@ -160,7 +160,7 @@ El dueño tiene un catálogo ampliado de otra conversación (se conoce aquí sol
 | Word/PPT/Excel → PDF | Dos niveles: motor **liviano** en WASM por defecto + **LibreOffice WASM** opcional de "alta fidelidad" | Equilibrio entre peso y fidelidad |
 | Ortografía | Hunspell/`nspell` con diccionario español | Corrector local |
 | Citas | **CSL** (Citation Style Language) con un procesador JS (`citeproc-js` o `citation-js`) | Estilos oficiales; escribir APA a mano es propenso a errores |
-| Diferencias de texto | `jsdiff` (o equivalente) | Madura y suficiente |
+| Diferencias de texto | Diff propio: Myers + alineación por párrafos (ADR-017) | jsdiff no trae la alineación por párrafos; sin dependencia |
 | Gráficos | Chart.js o ECharts (elegir en la fase de pruebas según exportación SVG) | Gráficos exportables |
 | Diagramas | Mermaid (flujos, líneas de tiempo, mapas mentales) + markmap (Markdown→mapa mental) | Edición basada en texto |
 | Presentaciones | Marp Core (Markdown→diapositivas) o equivalente | Markdown → HTML/PDF |
@@ -173,7 +173,7 @@ El dueño tiene un catálogo ampliado de otra conversación (se conoce aquí sol
 ## 6. Licencias (importante, léelo)
 
 - **Ghostscript es AGPL** (con licencia comercial alternativa de Artifex). MuPDF también lo es. Como la app se **distribuye** a los usuarios (el navegador descarga el código), la forma segura de cumplir es publicar **todo el proyecto bajo AGPL-3.0**, con archivo `LICENSE`, y un **enlace visible al código fuente** en la interfaz.
-- Las demás librerías previstas (pdf-lib, pdf.js, docx, KaTeX, MathLive, Mermaid, Chart.js, nspell, jsdiff…) son MIT/Apache-2.0/BSD, **compatibles** con una distribución AGPL-3.0. **Verifica la licencia exacta de cada dependencia y anótala** en `vendor/VERSIONS.md`.
+- Las demás librerías previstas (pdf-lib, pdf.js, docx, KaTeX, MathLive, Mermaid, Chart.js, nspell…) son MIT/Apache-2.0/BSD, **compatibles** con una distribución AGPL-3.0. **Verifica la licencia exacta de cada dependencia y anótala** en `vendor/VERSIONS.md`.
 - **Diccionarios de ortografía** (Hunspell español) y **estilos CSL** tienen licencias propias (típicamente copyleft/atribución). **Revísalas antes de redistribuirlas** y conserva los avisos de atribución.
 - **Fuentes tipográficas** incluidas (si se añaden fuentes métricamente compatibles para la conversión de Office): comprobar licencia (suelen ser OFL).
 - **Si el dueño quisiera cerrar el código o vender el servicio como producto cerrado, necesitaría una licencia comercial de Artifex.** Avísale antes de cambiar el modelo de negocio.
@@ -640,7 +640,7 @@ Se descarta la telemetría remota. En su lugar, un **registro local** pensado pa
 - **Estadísticas** del cambio (palabras añadidas/eliminadas, % modificado) y **navegación** entre diferencias.
 - Exporta un **informe** (HTML/PDF) con las diferencias marcadas.
 
-**Cómo.** `jsdiff`. Para documentos grandes: **alinear primero por párrafos** y luego comparar por palabras dentro de cada par, para evitar costes cuadráticos. Procesar en Worker.
+**Cómo.** Diff propio (Myers, ADR-017; antes se preveía `jsdiff`). Para documentos grandes: **alinear primero por párrafos** y luego comparar por palabras dentro de cada par, para evitar costes cuadráticos. Procesar en Worker.
 
 **Límites.** No es un detector de plagio (compara **dos textos que tú das**). Un documento con formato (negritas, tablas) se compara solo como texto.
 

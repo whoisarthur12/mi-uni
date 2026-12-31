@@ -1,7 +1,7 @@
 # Comparador de versiones (Fase 4, bloque 20)
 
 INSTRUCTIONS 4.2 y CONTEXT §9.9: ver exactamente qué cambió entre dos borradores. Diff propio, sin jsdiff
-([ADR-017](decisions/ADR-017-comparador-diff-propio.md), **pendiente de aprobar**). No hay dependencias nuevas: pdf.js
+([ADR-017](decisions/ADR-017-comparador-diff-propio.md), aceptada). No hay dependencias nuevas: pdf.js
 para leer PDF y pdf-lib para el informe, que ya estaban.
 
 ## Qué hace
