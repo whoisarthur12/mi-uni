@@ -117,5 +117,6 @@ Tu biblioteca de fuentes en el teléfono, con bibliografía y citas en APA 7 (es
 
 ## Privacidad, créditos y estado del MVP
 - Dentro de la app: **Privacidad** (`#/privacidad`), **Créditos y licencias** (`#/creditos`, generados desde [`js/vendor/VERSIONS.md`](js/vendor/VERSIONS.md) con `node tools/gen-creditos.mjs`) y enlace al código fuente (AGPL-3.0).
-- Las búsquedas DOI/ISBN se pueden apagar en Ajustes › Red.
+- Ajustes es un panel de secciones (`#/ajustes/perfil`, `formato`, `apariencia`, `copias`, `almacenamiento`, `red`, `app`; Cursos y Diagnóstico tienen su pantalla).
+- Las búsquedas DOI/ISBN se pueden apagar en Ajustes › Red y privacidad.
 - Estado del hito MVP: [`docs/hito-mvp.md`](docs/hito-mvp.md).

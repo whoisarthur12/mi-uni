@@ -111,7 +111,7 @@ async function caso(n) {
         await P.guardarRecurso(a.id, bytes(120_000, 3), { nombre: 'índice.pdf' });
         await P.guardarRecurso(b.id, bytes(50_000, 5), { nombre: 'guion.pdf' });
         const rs = await P.listarTodosRecursos(); return { crc: rs.map((x) => `${x.nombre}:${x.size}:${x.crc32}`).sort(), proyectos: (await P.listarProyectos()).length }; });
-      await ir('#/ajustes', 'text=Exportar todo');
+      await ir('#/ajustes/copias', 'text=Exportar todo');
       await p.click('text=Exportar todo'); await p.waitForSelector('dialog[open] input[type=password]');
       const [dl] = await Promise.all([p.waitForEvent('download'), p.click('dialog[open] button[value=ok]')]);
       const f = path.join(dir, 'copia.zip'); await dl.saveAs(f);
@@ -122,7 +122,7 @@ async function caso(n) {
       const c2 = await pw[n].launchPersistentContext(dir2, { viewport: { width: 390, height: 844 } }); await c2.addInitScript(SIN_SELECTOR);
       const q = c2.pages()[0]; q.on('pageerror', (e) => errs.push('2: ' + e.message));
       try {
-        await q.goto(BASE + '#/ajustes'); await q.waitForSelector('text=Restaurar una copia');
+        await q.goto(BASE + '#/ajustes/copias'); await q.waitForSelector('text=Restaurar una copia');
         const elegir = async (archivo) => { const [fc] = await Promise.all([q.waitForEvent('filechooser'), q.click('text=Restaurar una copia')]); await fc.setFiles(archivo); };
         await elegir(f); await q.waitForSelector('dialog[open]');
         const texto = await q.textContent('dialog[open] .suave');
@@ -131,7 +131,7 @@ async function caso(n) {
         const fin = await q.textContent('.estado-fijo [role=status]');
         const tras = await q.evaluate(async () => { const P = await import('./js/core/proyectos.js'); const A = await import('./js/core/ajustes.js'); const a = await A.cargarAjustes();
           const rs = await P.listarTodosRecursos(); return { crc: rs.map((x) => `${x.nombre}:${x.size}:${x.crc32}`).sort(), proyectos: (await P.listarProyectos()).map((x) => `${x.nombre}/${x.plantilla}`).sort(), perfil: a.perfil.nombre, cursos: a.cursos.length,
-            nombreEnPantalla: document.querySelector('[data-clave=nombre]').value }; });
+            nombreEnPantalla: (await import('./js/core/ajustes.js')).ajustes().perfil.nombre, sigueEnCopias: !!document.querySelector('[data-clave=avisoRespaldoDias]') }; });
         // Otra vez, solo proyectos: entran como copia.
         await elegir(f); await q.waitForSelector('dialog[open]'); await q.click('dialog[open] button[value=ok]');
         await q.waitForFunction(() => /como copia/.test(document.querySelector('.estado-fijo [role=status]')?.textContent || ''), null, { timeout: 60000 });
@@ -144,7 +144,7 @@ async function caso(n) {
       } finally { await c2.close(); fs.rmSync(dir2, { recursive: true, force: true }); }
     });
     await paso('5b copia cifrada: contraseña errónea y correcta', async () => {
-      await ir('#/ajustes', 'text=Exportar todo');
+      await ir('#/ajustes/copias', 'text=Exportar todo');
       await p.click('text=Exportar todo'); await p.waitForSelector('dialog[open] input[type=password]');
       await p.fill('#dlg-c0', 'corta'); await p.fill('#dlg-c1', 'corta'); await p.click('dialog[open] button[value=ok]');
       const corta = await p.textContent('dialog[open] .dialogo-error');
@@ -211,12 +211,14 @@ async function caso(n) {
       return p.evaluate(() => window.__compartido);
     });
     await paso('9 ajustes: almacenamiento y red; inicio por categorías', async () => {
-      await ir('#/ajustes', '#uso-proyectos');
+      await ir('#/ajustes/almacenamiento', '#uso-proyectos');
       await p.waitForFunction(() => !/Calculando/.test(document.querySelector('#uso-proyectos')?.closest('.grupo')?.textContent || 'Calculando'));
       const almacen = await p.$eval('#uso-proyectos', (e) => e.closest('.grupo').innerText.replace(/\n+/g, ' | '));
+      await foto('ajustes-almacen');
+      await ir('#/ajustes/red', '#peticiones');
       const red = await p.$eval('#peticiones', (e) => e.closest('.grupo').innerText.replace(/\n+/g, ' | '));
       const bloq = await p.evaluate(async () => { const N = await import('./js/core/net-guard.js'); try { await N.fetchLocal('https://ejemplo.invalid/x'); } catch {} return N.registroRed(); });
-      await p.locator('#peticiones').scrollIntoViewIfNeeded(); await foto('ajustes-almacen-red');
+      await foto('ajustes-red');
       await ir('#/', '.titulo-cat');
       const cats = await p.$$eval('.titulo-cat', (e) => e.map((x) => `${x.textContent}:${x.nextElementSibling.children.length}`));
       await foto('inicio-categorias');

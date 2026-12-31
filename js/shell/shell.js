@@ -21,6 +21,7 @@ const RUTAS = [
   { pattern: '/proyectos/papelera', name: 'papelera' }, // antes de :id
   { pattern: '/proyectos/:id', name: 'proyecto' }, { pattern: '/ajustes/diagnostico', name: 'diagnostico' },
   { pattern: '/ajustes/cursos', name: 'cursos' }, { pattern: '/privacidad', name: 'privacidad' }, { pattern: '/creditos', name: 'creditos' },
+  { pattern: '/ajustes/:seccion', name: 'ajustes' }, // después de cursos y diagnóstico
 ];
 
 export function iniciarShell({ version, extras = {} } = {}) {
@@ -53,7 +54,7 @@ export function iniciarShell({ version, extras = {} } = {}) {
     $$('.pestanas a').forEach((a) => (a.dataset.pest === pest ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     if (r.name === 'inicio') await vistaInicio(zona, ctx);
     else if (r.name === 'proyectos') await vistaProyectos(zona, ctx);
-    else if (r.name === 'ajustes') await vistaAjustes(zona, ctx);
+    else if (r.name === 'ajustes') await vistaAjustes(zona, ctx, r.params.seccion);
     else if (r.name === 'proyecto') await vistaProyecto(zona, ctx, r.params.id, { resaltar: r.query.archivo });
     else if (r.name === 'diagnostico') await vistaDiagnostico(zona, ctx);
     else if (r.name === 'papelera') await vistaPapelera(zona, ctx);

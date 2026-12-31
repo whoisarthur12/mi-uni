@@ -17,6 +17,7 @@ import { crearClienteCitas } from '../../engines/citas/motor.js';
 import { trozos, aTexto, aMarkdown } from '../../engines/citas/cite.js';
 import { importar, aBibtex, aRis, aCslJson } from '../../engines/citas/formatos.js';
 import { docxDeBibliografia } from '../../engines/citas/docx.js';
+import { crearBibliografiaPdf } from '../../engines/pdf/bibliografia.js';
 import { buscarDOI, buscarISBN } from './lookup.js';
 
 const CLAVE = 'citas';
@@ -259,25 +260,35 @@ export default {
     const resultado = h('div', { id: 'resultado-citas', hidden: true });
     let ultimaBib = [];
     const elegidas = () => visibles().filter((f) => !st.fuera.has(f.id));
-    function exportar(tipo) {
+    async function exportar(tipo) {
       const est = estiloDe(st.estilo); const fs = elegidas();
       if (!fs.length) { avisar('No hay fuentes marcadas para la bibliografía.'); return; }
       const base = `${est.titulo} (${est.nombre.replace(/[()]/g, '').replace(/\s+/g, ' ')})`;
       const f = ajustes()?.formato || {};
+      const formato = { fuente: f.fuente, tamanoPt: f.tamanoPt, papel: f.papel, margenCm: f.margenCm };
+      let avisoPdf = '';
       const salidas = {
-        docx: () => [docxDeBibliografia({ titulo: est.titulo, entradas: ultimaBib.map((b) => b.html), estilo: est, formato: { fuente: f.fuente, tamanoPt: f.tamanoPt, papel: f.papel, margenCm: f.margenCm } }), DOCX, 'docx', 'Bibliografía lista (Word)'],
+        pdf: async () => {
+          const r = await crearBibliografiaPdf({ titulo: est.titulo, entradas: ultimaBib.map((b) => b.html), estilo: est, formato });
+          if (r.sustituidos) avisoPdf = ` ${r.sustituidos} ${r.sustituidos === 1 ? 'letra no se puede' : 'letras no se pueden'} mostrar en el PDF y salen como «?»; en Word sí salen.`;
+          return [new Blob([r.bytes], { type: 'application/pdf' }), 'application/pdf', 'pdf', `Bibliografía lista (PDF, ${r.paginas} ${r.paginas === 1 ? 'página' : 'páginas'})`];
+        },
+        docx: () => [docxDeBibliografia({ titulo: est.titulo, entradas: ultimaBib.map((b) => b.html), estilo: est, formato }), DOCX, 'docx', 'Bibliografía lista (Word)'],
         md: () => [new Blob([`## ${est.titulo}\n\n${ultimaBib.map((b) => aMarkdown(b.html)).join('\n\n')}\n`], { type: 'text/markdown' }), 'text/markdown', 'md', 'Bibliografía lista (Markdown)'],
         txt: () => [new Blob([`${est.titulo}\r\n\r\n${ultimaBib.map((b) => aTexto(b.html)).join('\r\n\r\n')}\r\n`], { type: 'text/plain' }), 'text/plain', 'txt', 'Bibliografía lista (texto)'],
         bib: () => [new Blob([aBibtex(fs.map((x) => x.csl))], { type: 'application/x-bibtex' }), 'application/x-bibtex', 'bib', 'Fuentes en BibTeX'],
         ris: () => [new Blob([aRis(fs.map((x) => x.csl))], { type: 'application/x-research-info-systems' }), 'application/x-research-info-systems', 'ris', 'Fuentes en RIS'],
         json: () => [new Blob([aCslJson(fs.map((x) => x.csl))], { type: 'application/json' }), 'application/json', 'json', 'Fuentes en CSL JSON'],
       };
-      const [blob, mime, ext, titulo] = salidas[tipo]();
+      let blob, mime, ext, titulo;
+      try { [blob, mime, ext, titulo] = await salidas[tipo](); } catch (e) {
+        diag('citas:exportar', { modulo: 'citas', exito: false, codigo: e.code || 'ERROR' }); avisar(`No se pudo crear el archivo: ${e.message}`); return;
+      }
       const esFuentes = ['bib', 'ris', 'json'].includes(ext);
       ventanaResultado(resultado, { id: 'citas', blob, nombre: nombreArchivo(esFuentes ? 'Fuentes' : base, ext), origen: 'citas', avisar, titulo, tipo: mime,
         cifra: `${fs.length} ${fs.length === 1 ? 'fuente' : 'fuentes'}`,
-        nota: esFuentes ? 'Se puede abrir en Zotero, Mendeley o en Mi Uni de otro teléfono.' : ext === 'docx' ? 'Con sangría francesa y las cursivas del estilo. Ábrelo en Word, Google Docs o Pages.' : '' });
-      diag('citas:exportar', { modulo: 'citas', exito: true, fuentes: fs.length, docx: ext === 'docx' });
+        nota: esFuentes ? 'Se puede abrir en Zotero, Mendeley o en Mi Uni de otro teléfono.' : ext === 'docx' ? 'Con sangría francesa y las cursivas del estilo. Ábrelo en Word, Google Docs o Pages.' : ext === 'pdf' ? `Con el papel, la letra y los márgenes de Ajustes. Guárdalo en el proyecto para unirlo con la portada y tu trabajo en «Unir y ordenar».${avisoPdf}` : '' });
+      diag('citas:exportar', { modulo: 'citas', exito: true, fuentes: fs.length, docx: ext === 'docx', pdf: ext === 'pdf' });
     }
     const bCopiar = h('button.pildora.pildora-prim', { type: 'button', id: 'b-copiar-bib', on: { click: async () => {
       if (!ultimaBib.length) { avisar('No hay fuentes marcadas para la bibliografía.'); return; }
@@ -287,6 +298,7 @@ export default {
     } } }, 'Copiar la bibliografía');
     const botonesBib = h('div.acciones-fila', {}, bCopiar,
       h('button.pildora.pildora-sec', { type: 'button', id: 'b-docx', on: { click: () => exportar('docx') } }, 'Word (.docx)'),
+      h('button.pildora.pildora-sec', { type: 'button', id: 'b-pdf', on: { click: () => exportar('pdf') } }, 'PDF'),
       h('button.pildora.pildora-sec', { type: 'button', on: { click: () => exportar('md') } }, 'Markdown'),
       h('button.pildora.pildora-sec', { type: 'button', on: { click: () => exportar('txt') } }, 'Texto'));
     const botonesFuentes = h('div.acciones-fila', {},
@@ -360,7 +372,7 @@ export default {
         h('label.campo', { for: 'doi-isbn' }, h('span', {}, 'DOI o ISBN'), entradaId),
         consultasActivas()
           ? h('p.suave.pequeno', { id: 'aviso-red' }, 'Al pulsar «Buscar» se envía solo ese número a CrossRef (DOI) u Open Library y Google Books (ISBN), y se usa internet. Nada más sale del teléfono. Revisa siempre lo que llega.')
-          : h('p.suave.pequeno', { id: 'aviso-red' }, 'Las búsquedas en internet están desactivadas en ', h('a.enlace', { href: '#/ajustes' }, 'Ajustes › Red'), '. Puedes escribir la fuente a mano o importar un archivo.'),
+          : h('p.suave.pequeno', { id: 'aviso-red' }, 'Las búsquedas en internet están desactivadas en ', h('a.enlace', { href: '#/ajustes/red' }, 'Ajustes › Red'), '. Puedes escribir la fuente a mano o importar un archivo.'),
         h('div.acciones-fila', {}, bBuscar, h('button.pildora.pildora-sec', { type: 'button', id: 'b-mano', on: { click: () => abrirFormulario({}) } }, 'Escribirla a mano'))),
       form,
       h('h2.titulo-seccion', {}, 'Tus fuentes'),

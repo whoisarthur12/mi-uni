@@ -29,24 +29,29 @@ module.exports = {
     { nombre: 'diagnostico-con-datos', hash: '#/ajustes/diagnostico', preparar: async (p) => {
       await p.waitForSelector('#diag-activo'); if (!(await p.isChecked('#diag-activo'))) { await p.check('#diag-activo'); await p.waitForTimeout(100); }
       await p.evaluate(async () => { const D = await import('./js/core/diag.js'); for (let i = 0; i < 12; i++) D.diag('compresor:fin', { modulo: 'compresor', exito: i !== 3, duracionMs: 3000 + i * 700 }); await D.diagAlDia(); });
-      await p.evaluate(() => { location.hash = '#/ajustes'; }); await p.waitForSelector('.segmentos'); await p.evaluate(() => { location.hash = '#/ajustes/diagnostico'; }); await p.waitForSelector('#contenido .lista .recurso'); } },
-    { nombre: 'ajustes', hash: '#/ajustes', preparar: (p) => p.waitForSelector('[data-clave=papel]') },
-    { nombre: 'ajustes-guardado', hash: '#/ajustes', preparar: async (p) => { await p.waitForSelector('[data-clave=papel]'); await p.selectOption('[data-clave=papel]', 'a4'); await p.waitForFunction(() => /Guardado/.test(document.querySelector('.estado-fijo p')?.textContent || '')); } },
+      await p.evaluate(() => { location.hash = '#/ajustes'; }); await p.waitForSelector('.panel-ajustes'); await p.evaluate(() => { location.hash = '#/ajustes/diagnostico'; }); await p.waitForSelector('#contenido .lista .recurso'); } },
+    { nombre: 'ajustes', hash: '#/ajustes', preparar: (p) => p.waitForSelector('.panel-ajustes') },
+    { nombre: 'ajustes-perfil', hash: '#/ajustes/perfil', preparar: (p) => p.waitForSelector('[data-clave=nombre]') },
+    { nombre: 'ajustes-apariencia', hash: '#/ajustes/apariencia', preparar: (p) => p.waitForSelector('.segmentos') },
+    { nombre: 'ajustes-app', hash: '#/ajustes/app', preparar: (p) => p.waitForSelector('text=Buscar actualización') },
+    { nombre: 'ajustes-guardado', hash: '#/ajustes/formato', preparar: async (p) => { await p.waitForSelector('[data-clave=papel]'); await p.selectOption('[data-clave=papel]', 'a4'); await p.waitForFunction(() => /Guardado/.test(document.querySelector('.estado-fijo p')?.textContent || '')); } },
     { nombre: 'cursos-vacio', hash: '#/ajustes/cursos', preparar: (p) => p.waitForSelector('text=Añadir curso') },
     { nombre: 'curso-formulario', hash: '#/ajustes/cursos', preparar: async (p) => { await p.click('text=Añadir curso'); await p.waitForSelector('dialog[open]'); await p.click('dialog[open] button[value=ok]'); await p.waitForSelector('dialog[open] .dialogo-error:not([hidden])'); } },
     { nombre: 'cursos-lista', hash: '#/ajustes/cursos', preparar: async (p) => {
       await p.evaluate(async () => { const A = await import('./js/core/ajustes.js'); const M = await import('./js/core/ajustes-modelo.js'); const a = await A.cargarAjustes();
         let c = M.ponerCurso(a.cursos, { id: 'qui201', nombre: 'Química Orgánica', codigo: 'QUI-201', profesor: 'Dra. Peña', seccion: '03', periodo: '2027-1' });
         c = M.ponerCurso(c, { id: 'his', nombre: 'Historia Dominicana', archivado: true }); await A.guardarAjustes({ cursos: c }); });
-      await p.evaluate(() => { location.hash = '#/ajustes'; }); await p.waitForSelector('[data-clave=papel]'); await p.evaluate(() => { location.hash = '#/ajustes/cursos'; }); await p.waitForSelector('.recurso-apilado'); } },
+      await p.evaluate(() => { location.hash = '#/ajustes'; }); await p.waitForSelector('.panel-ajustes'); await p.evaluate(() => { location.hash = '#/ajustes/cursos'; }); await p.waitForSelector('.recurso-apilado'); } },
     { nombre: 'nuevo-proyecto-plantilla', hash: '#/proyectos', preparar: async (p) => { await p.waitForSelector('.vacio, .tarjeta-proy'); await p.click('button:has-text("proyecto")'); await p.waitForSelector('dialog[open] select'); } },
     { nombre: 'papelera', hash: '#/proyectos', preparar: async (p) => {
       await p.evaluate(async () => { const P = await import('./js/core/proyectos.js'); const x = await P.crearProyecto('Borrador viejo', { plantilla: 'libre' });
         await P.guardarRecurso(x.id, new Blob([new Uint8Array(30000)], { type: 'application/pdf' }), { nombre: 'intento 1.pdf' }); await P.aPapeleraProyecto(x.id);
         const [y] = await P.listarProyectos(); const r = await P.guardarRecurso(y.id, new Blob([new Uint8Array(20000)], { type: 'application/pdf' }), { nombre: 'notas sueltas.pdf' }); await P.aPapeleraRecurso(r.id); });
       await p.evaluate(() => { location.hash = '#/proyectos/papelera'; }); await p.waitForSelector('text=Vaciar papelera'); } },
-    { nombre: 'ajustes-almacen-red', hash: '#/ajustes', preparar: async (p) => { await p.waitForSelector('#peticiones'); await p.waitForFunction(() => !document.querySelector('#uso-proyectos')?.closest('.grupo').textContent.includes('Calculando')); } },
-    { nombre: 'exportar-contrasena', hash: '#/ajustes', preparar: async (p) => { await p.click('text=Exportar todo'); await p.waitForSelector('dialog[open] input[type=password]'); await p.fill('#dlg-c0', 'abc'); await p.fill('#dlg-c1', 'abd'); await p.click('dialog[open] button[value=ok]'); await p.waitForSelector('dialog[open] .dialogo-error:not([hidden])'); } },
+    { nombre: 'ajustes-almacen', hash: '#/ajustes/almacenamiento', preparar: async (p) => { await p.waitForSelector('#uso-proyectos'); await p.waitForFunction(() => !document.querySelector('#uso-proyectos')?.closest('.grupo').textContent.includes('Calculando')); } },
+    { nombre: 'ajustes-red', hash: '#/ajustes/red', preparar: (p) => p.waitForSelector('#consultas-externas') },
+    { nombre: 'ajustes-copias', hash: '#/ajustes/copias', preparar: (p) => p.waitForSelector('text=Restaurar una copia') },
+    { nombre: 'exportar-contrasena', hash: '#/ajustes/copias', preparar: async (p) => { await p.click('text=Exportar todo'); await p.waitForSelector('dialog[open] input[type=password]'); await p.fill('#dlg-c0', 'abc'); await p.fill('#dlg-c1', 'abd'); await p.click('dialog[open] button[value=ok]'); await p.waitForSelector('dialog[open] .dialogo-error:not([hidden])'); } },
     { nombre: 'unir-vacio', hash: '#/m/unir', preparar: (p) => p.waitForSelector('button:has-text("Añadir PDF")') },
     ...(FX ? [{ nombre: 'unir-paginas', hash: '#/m/unir', preparar: async (p) => {
       await p.waitForSelector('button:has-text("Añadir PDF")');

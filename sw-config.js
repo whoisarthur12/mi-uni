@@ -5,7 +5,7 @@
 
   // Subir SHELL_VERSION en cada publicación que cambie un archivo del shell (si no, los teléfonos
   // con la app instalada seguirían con la versión vieja hasta que se borre la caché).
-  const SHELL_VERSION = 17;
+  const SHELL_VERSION = 18;
   const PRECACHE_MODE = 'reload'; // salta la caché HTTP de Pages (max-age=600)
 
   const SHELL_FILES = [
@@ -157,7 +157,7 @@
       },
     },
     portadas: {
-      version: 1,
+      version: 2,
       files: [
         'js/modules/portadas/index.js',
         'js/engines/portada/modelo.js', 'js/engines/portada/docx.js', 'js/engines/pdf/portada.js', 'js/engines/pdf/motores.js',
@@ -172,11 +172,11 @@
       },
     },
     citas: {
-      version: 2,
+      version: 3,
       files: [
         'js/modules/citas/index.js', 'js/modules/citas/lookup.js',
         'js/engines/citas/cite.js', 'js/engines/citas/cite-worker.js', 'js/engines/citas/motor.js', 'js/engines/citas/estilos.js',
-        'js/engines/citas/formatos.js', 'js/engines/citas/docx.js',
+        'js/engines/citas/formatos.js', 'js/engines/citas/docx.js', 'js/engines/pdf/bibliografia.js', 'js/engines/pdf/motores.js',
       ],
       assets: {
         manifest: 'js/modules/citas/assets.json',
@@ -185,6 +185,7 @@
           'js/vendor/csl/apa-es.csl', 'js/vendor/csl/apa.csl', 'js/vendor/csl/apa6-es.csl', 'js/vendor/csl/ieee.csl',
           'js/vendor/csl/modern-language-association.csl', 'js/vendor/csl/chicago-author-date.csl', 'js/vendor/csl/harvard-cite-them-right.csl',
           'js/vendor/csl/nlm-citation-sequence.csl', 'js/vendor/csl/locales-es-ES.xml', 'js/vendor/csl/locales-en-US.xml',
+          'js/vendor/cantoo-pdf-lib-2.11.1/pdf-lib.esm.min.js',
         ],
       },
     },
