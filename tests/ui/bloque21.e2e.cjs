@@ -50,7 +50,7 @@ async function caso(n, fx) {
       await foto('1-dudas');
       await p.click('.sugerencia >> nth=0'); await esperarCifras(/4 dudas|3 palabras distintas/);
       const tras = await p.inputValue('#texto-corrector');
-      await p.click('#b-duda-sig'); const p2 = await pos(); const w2 = await p.textContent('#duda-palabra'); const s2 = await p.$$eval('.sugerencia', (x) => x.map((e) => e.textContent));
+      await p.click('#b-duda-sig'); await p.waitForFunction(() => document.querySelector('#duda-palabra')?.textContent === 'tambien' && document.querySelector('#sugerencias .sugerencia')); const p2 = await pos(); const w2 = await p.textContent('#duda-palabra'); const s2 = await p.$$eval('.sugerencia', (x) => x.map((e) => e.textContent));
       return { aviso: aviso.slice(0, 50), c, m, s1, alineado, tras: tras.slice(0, 30), p2, w2, s2,
         bien: /no la gramática/.test(aviso) && m.join(',') === 'fotosintesis,proseso,tambien,Xiomarita,proseso' && s1[0] === 'fotosíntesis' && alineado && tras.startsWith('La fotosíntesis es') && w2 === 'tambien' && s2[0] === 'también' };
     });
