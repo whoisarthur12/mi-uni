@@ -24,6 +24,7 @@ const D = {
   escaner: 'M4 8V4h4 M16 4h4v4 M20 16v4h-4 M8 20H4v-4 M7.5 7.5h9v9h-9z',
   camara: 'M3.5 7.5h4l1.5-2.5h6l1.5 2.5h4v12h-17z M12 10a3.5 3.5 0 1 0 .01 0',
   portada: 'M6 2.5h12v19H6z M9 7.5h6 M9 11.5h6 M9 15.5h3',
+  office: 'M4 2.5h9l4 4v5 M13 2.5v4h4 M4 2.5v19h8 M7 8h4 M7 12h6 M7 16h4 M15 17.5h6.5 M19 15l2.5 2.5-2.5 2.5',
   inicio: 'M3.5 10.5L12 3.5l8.5 7V20.5h-5.5v-6h-6v6H3.5z',
   proyectos: 'M3 6h6.5l2 2H21v12H3z',
   ajustes: 'M4 7h10 M18 7h2 M4 17h4 M12 17h8',

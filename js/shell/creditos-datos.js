@@ -53,5 +53,23 @@ export const CREDITOS = [
   "version": "2.9 (LibreOffice/dictionaries 79195b0)",
   "licencia": "GPL-3.0-or-later (elegida de «GPL-3.0+ o LGPL-3.0+ o MPL-1.1+»)",
   "motivo": "Palabras del español dominicano para el corrector"
+ },
+ {
+  "paquete": "@myriaddreamin/typst.ts + @myriaddreamin/typst-ts-web-compiler (Typst compilado a WASM)",
+  "version": "0.7.0",
+  "licencia": "Apache-2.0",
+  "motivo": "Office → PDF: compone el PDF (ADR-023)"
+ },
+ {
+  "paquete": "Fuentes de Office: Liberation (Serif, Sans, Mono), Carlito, Caladea, EB Garamond",
+  "version": "Liberation 2.1.5, Carlito 20230309, Caladea 20200211, EB Garamond 0.016+git20210310 (paquetes de Ubuntu 24.04)",
+  "licencia": "OFL-1.1 (Caladea: Apache-2.0 u OFL-1.1)",
+  "motivo": "Sustitutas libres de Times, Arial, Courier, Calibri, Cambria y Garamond (las 5 primeras con las mismas medidas)"
+ },
+ {
+  "paquete": "Noto Color Emoji (fuente)",
+  "version": "2.047 (Ubuntu 24.04)",
+  "licencia": "OFL-1.1 (imágenes: Apache-2.0)",
+  "motivo": "Emojis en color en Office → PDF"
  }
 ];

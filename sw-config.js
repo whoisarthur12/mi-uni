@@ -5,7 +5,7 @@
 
   // Subir SHELL_VERSION en cada publicación que cambie un archivo del shell (si no, los teléfonos
   // con la app instalada seguirían con la versión vieja hasta que se borre la caché).
-  const SHELL_VERSION = 29;
+  const SHELL_VERSION = 30;
   const PRECACHE_MODE = 'reload'; // salta la caché HTTP de Pages (max-age=600)
 
   const SHELL_FILES = [
@@ -198,6 +198,29 @@
       ],
       // pdf-lib para el PDF del horario (unos 0,6 MB). El PNG y el .ics no necesitan nada más.
       assets: { manifest: 'js/modules/horarios/assets.json', files: ['js/vendor/cantoo-pdf-lib-2.11.1/pdf-lib.esm.min.js'] },
+    },
+    office: {
+      version: 1,
+      files: [
+        'js/modules/office/index.js', 'js/modules/office/motor.js',
+        'js/engines/office/xml.js', 'js/engines/office/docx.js', 'js/engines/office/xlsx.js', 'js/engines/office/pptx.js', 'js/engines/office/typst.js',
+        'js/engines/office/fuentes.js', 'js/engines/office/office-worker.js', 'js/engines/pdf/motores.js',
+      ],
+      // Typst (ADR-023): 28,3 MB / 10,8 MB gzip, y las fuentes libres de Office (8,2 MB / 4,3 MB gzip). pdf.js para la
+      // vista previa. La fuente de emojis (10,8 MB) NO va aquí: se descarga solo si un documento tiene emojis.
+      assets: {
+        manifest: 'js/modules/office/assets.json',
+        files: [
+          'js/vendor/typst.ts-0.7.0/compiler.mjs', 'js/vendor/typst.ts-0.7.0/init.mjs', 'js/vendor/typst.ts-0.7.0/internal.types.mjs', 'js/vendor/typst.ts-0.7.0/options.init.mjs', 'js/vendor/typst.ts-0.7.0/wasm.mjs', 'js/vendor/typst.ts-0.7.0/LICENSE',
+          'js/vendor/typst-ts-web-compiler-0.7.0/typst_ts_web_compiler.mjs', 'js/vendor/typst-ts-web-compiler-0.7.0/typst_ts_web_compiler_bg.wasm', 'js/vendor/typst-ts-web-compiler-0.7.0/LICENSE',
+          ...['Serif', 'Sans', 'Mono'].flatMap((f) => ['Regular', 'Bold', 'Italic', 'BoldItalic'].map((s) => `js/vendor/fuentes-office-ubuntu24.04/Liberation${f}-${s}.ttf`)),
+          ...['Carlito', 'Caladea'].flatMap((f) => ['Regular', 'Bold', 'Italic', 'BoldItalic'].map((s) => `js/vendor/fuentes-office-ubuntu24.04/${f}-${s}.ttf`)),
+          ...['Regular', 'Bold', 'Italic'].map((s) => `js/vendor/fuentes-office-ubuntu24.04/EBGaramond12-${s}.otf`),
+          ...['liberation', 'crosextra-carlito', 'crosextra-caladea', 'ebgaramond', 'noto-color-emoji'].map((p) => `js/vendor/fuentes-office-ubuntu24.04/COPYRIGHT-${p}.txt`),
+          'js/vendor/pdfjs-6.5.438/pdf.min.mjs', 'js/vendor/pdfjs-6.5.438/pdf.worker.min.mjs',
+          'js/vendor/pdfjs-6.5.438/wasm/jbig2.wasm', 'js/vendor/pdfjs-6.5.438/wasm/openjpeg.wasm', 'js/vendor/pdfjs-6.5.438/wasm/qcms_bg.wasm',
+        ],
+      },
     },
     presentaciones: {
       version: 1,

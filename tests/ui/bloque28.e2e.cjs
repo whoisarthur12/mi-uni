@@ -46,7 +46,7 @@ async function caso(n) {
       await ir('#/', '.rejilla .tarjeta'); await ir('#/m/compresor', 'h1'); await p.waitForTimeout(500); const enComp = await p.$$eval('.archivo-nombre', (x) => x.filter((e) => e.offsetParent).length);
       return { enUnir, enComp, bien: enUnir === 0 && enComp === 0 };
     });
-    await paso('4 ayuda corta: las 22 herramientas muestran «¿Cómo se usa?» plegado bajo el título', async () => {
+    await paso('4 ayuda corta: las 23 herramientas (con Office a PDF) muestran «¿Cómo se usa?» plegado bajo el título', async () => {
       const ids = await p.evaluate(async () => (await import('./js/shell/registry.js')).HERRAMIENTAS.filter((t) => t.estado === 'disponible').map((t) => t.id));
       const sin = [];
       for (const id of ids) {
@@ -55,7 +55,7 @@ async function caso(n) {
         if (!ok) sin.push(id);
       }
       await p.click('details.ayuda-modulo > summary'); const abierta = await p.$eval('details.ayuda-modulo', (d) => d.open && d.querySelector('li').offsetHeight > 0);
-      return { total: ids.length, sin, abierta, bien: ids.length === 22 && !sin.length && abierta };
+      return { total: ids.length, sin, abierta, bien: ids.length === 23 && !sin.length && abierta };
     });
     r.errores = errs; r.peticionesAjenas = ajenas;
   } finally { await ctx.close(); fs.rmSync(dir, { recursive: true, force: true }); }
@@ -63,7 +63,7 @@ async function caso(n) {
 }
 
 (async () => {
-  await ctl('shellVersion=29&down=false');
+  await ctl('shellVersion=30&down=false');
   let mal = 0;
   for (const n of (process.argv[2] || 'chromium,firefox,webkit').split(',')) {
     const r = await caso(n);
