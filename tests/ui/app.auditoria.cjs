@@ -135,6 +135,8 @@ module.exports = {
     { nombre: 'citas-formulario', hash: '#/m/citas', preparar: async (p) => {
       await p.waitForSelector('#doi-isbn'); await p.click('#b-mano'); await p.selectOption('#f-tipo', 'chapter');
       await p.check('#f-author input[type="checkbox"]'); await p.click('summary:has-text("Proyecto, etiquetas y notas")'); await p.waitForTimeout(600); } },
+    { nombre: 'privacidad', hash: '#/privacidad', preparar: (p) => p.waitForSelector('h1') },
+    { nombre: 'creditos', hash: '#/creditos', preparar: (p) => p.waitForSelector('#creditos .credito') },
     { nombre: 'no-encontrado', hash: '#/nada' },
   ],
 };
