@@ -51,7 +51,8 @@ async function caso(n) {
     await paso('3 mapa mental y línea de tiempo (ejemplos), tema oscuro y letra grande', async () => {
       await p.click('[data-modo="mapa"]'); await previaLista(); const mapa = await p.textContent('#cifras-diagrama');
       await p.click('[data-op="tema"][data-valor="oscuro"]'); await p.click('[data-op="tam"][data-valor="grande"]'); await previaLista();
-      const oscuro = await p.evaluate(async () => { const r = await fetch(document.querySelector('#previa-diagrama').src); return /fill="#1f1f1d"/.test(await r.text()); });
+      // Color del fondo de la vista previa (esquina): el tema oscuro es #1f1f1d.
+      const oscuro = await p.evaluate(async () => { const i = document.querySelector('#previa-diagrama'); await i.decode(); const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0, 40, 40); const d = x.getImageData(1, 1, 1, 1).data; return d[0] < 50 && d[1] < 50 && d[2] < 50; });
       await foto('3-mapa');
       await p.click('[data-modo="linea"]'); await previaLista(); const linea = await p.textContent('#cifras-diagrama');
       await p.click('#ejemplos-diagrama button:has-text("Mi semestre")'); await previaLista(); const semestre = await p.textContent('#cifras-diagrama');
@@ -61,13 +62,13 @@ async function caso(n) {
       await p.click('[data-modo="flujo"]'); await escribirTexto('A[Mi proceso] --> B[Fin]');
       await p.click('#b-guardar-diagrama'); await p.waitForSelector('dialog[open]'); await p.fill('dialog[open] input', 'Proceso de inscripción'); await p.click('dialog[open] button[value=ok]');
       await esperarEstado(/Guardado «Proceso de inscripción»/);
-      await p.click('[data-modo="mapa"]'); await previaLista();
+      await p.click('[data-modo="mapa"]'); await previaLista(); await p.waitForTimeout(150);
       await p.reload(); await p.waitForSelector('#texto-diagrama'); await previaLista();
       const modoTras = await p.getAttribute('[data-modo="mapa"]', 'aria-checked'); const temaTras = await p.getAttribute('[data-op="tema"][data-valor="oscuro"]', 'aria-checked');
       await p.click('#lista-diagramas button[data-diagrama]'); await previaLista();
       const abierto = { modo: await p.getAttribute('[data-modo="flujo"]', 'aria-checked'), texto: await p.inputValue('#texto-diagrama') };
       await p.click('#lista-diagramas button[aria-label^="Borrar"]'); await p.waitForSelector('dialog[open]'); await p.click('dialog[open] button[value=ok]');
-      const vacia = await p.textContent('#lista-diagramas');
+      await p.waitForFunction(() => /Todavía no guardaste/.test(document.querySelector('#lista-diagramas').textContent)); const vacia = await p.textContent('#lista-diagramas');
       return { modoTras, temaTras, abierto, vacia, bien: modoTras === 'true' && temaTras === 'true' && abierto.modo === 'true' && abierto.texto === 'A[Mi proceso] --> B[Fin]' && /Todavía no guardaste/.test(vacia) };
     });
     await paso('5 guardar el PDF en un proyecto (tipo diagrama)', async () => {

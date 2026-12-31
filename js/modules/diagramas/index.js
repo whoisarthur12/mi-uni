@@ -23,6 +23,8 @@ export default {
     // Guardado: 300 ms tras el último cambio, nunca más de 1 s tarde, y al salir.
     let tGuardar = 0, pendiente = 0;
     const guardarYa = () => { clearTimeout(tGuardar); if (!pendiente) return; pendiente = 0; escribir('ajustes', CLAVE, st).catch((e) => avisar(`No se pudo guardar: ${e.message}`)); };
+    // Las elecciones (modo, tema, ejemplo…) se guardan en el acto; solo lo que se escribe espera.
+    const guardarAhora = () => { pendiente ||= Date.now(); guardarYa(); };
     const recordar = () => { clearTimeout(tGuardar); pendiente ||= Date.now(); tGuardar = setTimeout(guardarYa, Math.max(0, Math.min(300, pendiente + 1000 - Date.now()))); };
     addEventListener('pagehide', guardarYa);
 
@@ -31,11 +33,11 @@ export default {
     const ayuda = h('p.suave.pequeno', { id: 'ayuda-diagrama' });
     const ejemplos = h('div.acciones-fila', { id: 'ejemplos-diagrama' });
     function pintarModo() {
-      segModo.replaceChildren(...MODOS.map((m) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(m.id === st.modo), 'data-modo': m.id, on: { click: () => { st.modo = m.id; st.abierto = null; area.value = st.textos[m.id]; recordar(); pintarModo(); dibujar(); } } }, m.nombre)));
+      segModo.replaceChildren(...MODOS.map((m) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(m.id === st.modo), 'data-modo': m.id, on: { click: () => { st.modo = m.id; st.abierto = null; area.value = st.textos[m.id]; guardarAhora(); pintarModo(); dibujar(); } } }, m.nombre)));
       const m = MODOS.find((x) => x.id === st.modo); ayuda.textContent = m.ayuda;
       ejemplos.replaceChildren(h('span.suave.pequeno', {}, 'Ejemplos:'), ...EJEMPLOS[st.modo].map((e) => h('button.pildora.pildora-sec', { type: 'button', on: { click: async () => {
         if (area.value.trim() && area.value !== e.texto && !EJEMPLOS[st.modo].some((x) => x.texto === area.value) && !(await confirmar('¿Cambiar por el ejemplo?', 'Se reemplaza el texto que escribiste (si lo quieres conservar, guárdalo antes en «Mis diagramas»).', { aceptar: 'Reemplazar' }))) return;
-        area.value = st.textos[st.modo] = e.texto; st.abierto = null; recordar(); dibujar();
+        area.value = st.textos[st.modo] = e.texto; st.abierto = null; guardarAhora(); dibujar();
       } } }, e.nombre)));
     }
 
@@ -65,7 +67,7 @@ export default {
 
     // ---------- Estilo ----------
     const seg = (clave, etiqueta, valores, alCambiar) => h('div.campo', {}, h('span', { id: `et-${clave}` }, etiqueta),
-      h('div.segmentos.auto', { role: 'radiogroup', 'aria-labelledby': `et-${clave}` }, ...valores.map(([v, t]) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(st[clave] === v), 'data-op': clave, 'data-valor': v, on: { click: () => { st[clave] = v; recordar(); for (const b of zona.querySelectorAll(`[data-op="${clave}"]`)) b.setAttribute('aria-checked', String(b.dataset.valor === v)); alCambiar?.(); } } }, t))));
+      h('div.segmentos.auto', { role: 'radiogroup', 'aria-labelledby': `et-${clave}` }, ...valores.map(([v, t]) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(st[clave] === v), 'data-op': clave, 'data-valor': v, on: { click: () => { st[clave] = v; guardarAhora(); for (const b of zona.querySelectorAll(`[data-op="${clave}"]`)) b.setAttribute('aria-checked', String(b.dataset.valor === v)); alCambiar?.(); } } }, t))));
     const estilo = h('div.grupo', {},
       seg('tema', 'Tema', Object.entries(TEMAS).map(([k, v]) => [k, v.nombre]), dibujar),
       seg('tam', 'Letra', Object.entries(TAMANOS).map(([k, [t]]) => [k, t]), dibujar));
@@ -107,11 +109,11 @@ export default {
     function pintarLista() {
       if (!st.guardados.length) { lista.replaceChildren(h('li.suave', {}, 'Todavía no guardaste ninguno.')); return; }
       lista.replaceChildren(...st.guardados.map((d) => h('li', {},
-        h('button.enlace.enlace-boton', { type: 'button', 'data-diagrama': d.id, on: { click: () => { st.modo = d.modo; st.textos[d.modo] = d.texto; st.abierto = d.id; area.value = d.texto; recordar(); pintarModo(); dibujar(); avisar(`Abierto «${d.nombre}».`); area.focus(); } } }, d.nombre),
+        h('button.enlace.enlace-boton', { type: 'button', 'data-diagrama': d.id, on: { click: () => { st.modo = d.modo; st.textos[d.modo] = d.texto; st.abierto = d.id; area.value = d.texto; guardarAhora(); pintarModo(); dibujar(); avisar(`Abierto «${d.nombre}».`); area.focus(); } } }, d.nombre),
         h('span.suave.pequeno', {}, ` · ${nombreModo(d.modo)} · ${new Date(d.fecha).toLocaleDateString('es-DO')}`),
         h('button.pildora.pildora-peligro.icono-solo', { type: 'button', 'aria-label': `Borrar «${d.nombre}»`, on: { click: async () => {
           if (!(await confirmar(`¿Borrar «${d.nombre}»?`, 'Se quita de «Mis diagramas» en este navegador.', { aceptar: 'Borrar', peligro: true }))) return;
-          st.guardados = st.guardados.filter((x) => x.id !== d.id); if (st.abierto === d.id) st.abierto = null; recordar(); pintarLista();
+          st.guardados = st.guardados.filter((x) => x.id !== d.id); if (st.abierto === d.id) st.abierto = null; guardarAhora(); pintarLista();
         } } }, '✕'))));
     }
     const bGuardar = h('button.pildora.pildora-sec', { type: 'button', id: 'b-guardar-diagrama', on: { click: async () => {
@@ -120,7 +122,7 @@ export default {
       const nombre = await pedirTexto(actual ? 'Guardar los cambios' : 'Guardar en «Mis diagramas»', { etiqueta: 'Nombre', valor: actual?.nombre || nombreBase(), max: 80 }, { aceptar: 'Guardar' });
       if (!nombre) return;
       const d = { id: actual && actual.nombre === nombre.trim() ? actual.id : nuevoId(), nombre: nombre.trim(), modo: st.modo, texto: area.value, fecha: Date.now() };
-      st.guardados = [d, ...st.guardados.filter((x) => x.id !== d.id)].slice(0, MAX_GUARDADOS); st.abierto = d.id; recordar(); guardarYa(); pintarLista();
+      st.guardados = [d, ...st.guardados.filter((x) => x.id !== d.id)].slice(0, MAX_GUARDADOS); st.abierto = d.id; guardarAhora(); pintarLista();
       avisar(`Guardado «${d.nombre}» en «Mis diagramas».`);
     } } }, 'Guardar en «Mis diagramas»');
 
