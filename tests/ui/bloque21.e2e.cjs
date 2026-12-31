@@ -103,8 +103,12 @@ async function caso(n, fx) {
       try {
         await p.goto(BASE + '#/'); await p.waitForSelector('.rejilla .tarjeta', { timeout: 30000 });
         await ir('#/m/corrector', '#texto-corrector');
+        await p.evaluate(() => { window.__b21 = document.querySelector('#texto-corrector'); });
         await p.fill('#texto-corrector', 'Un proseso sin red.');
-        try { await esperarCifras(/1 duda/); } catch (e) { throw new Error(`sin red: estado «${await p.textContent('.estado-fijo p')}», cifras «${await cifras()}»`); }
+        try { await esperarCifras(/1 duda/); } catch (e) {
+          const d = await p.evaluate(() => ({ recargada: !('__b21' in window), mismaCaja: window.__b21 === document.querySelector('#texto-corrector'), valor: document.querySelector('#texto-corrector')?.value, hash: location.hash }));
+          throw new Error(`sin red: estado «${await p.textContent('.estado-fijo p')}», cifras «${await cifras()}», ${JSON.stringify(d)}`);
+        }
         return { bien: true };
       } finally { await sinRed(n, ctx, false); }
     });
