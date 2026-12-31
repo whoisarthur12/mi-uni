@@ -13,3 +13,7 @@ __pycache__/
 spikes/s2-escaner/fotos/
 spikes/s2-escaner/ocv/
 spikes/s4-corrector/dic/
+
+# Spike S3: binarios de pandoc/Typst (se bajan con npm, ver README)
+spikes/s3-office/node_modules/
+spikes/s3-office/package-lock.json
