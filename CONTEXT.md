@@ -554,6 +554,14 @@ Se descarta la telemetría remota. En su lugar, un **registro local** pensado pa
 
 **Aceptación.** Con un banco de 15 documentos reales (informes con tablas e imágenes, presentaciones, hojas con gráficos) se documentan **resultados por motor** (fiel / aceptable / falla) y la UI recomienda el motor adecuado. Nunca se entrega un PDF vacío o corrupto sin avisar.
 
+**Hecho (bloque 29), con cambios (ADR-023, revisión aceptada por el dueño).**
+- **Motor liviano:** un **lector propio** de .docx, .xlsx y .pptx más **Typst** (WASM). No usa pandoc, que perdía el
+  formato directo de los trabajos reales.
+- **PowerPoint:** cada diapositiva sale a su tamaño real, con las formas en su sitio.
+- **Fuentes:** Liberation, Carlito y Caladea (mismas medidas), EB Garamond y emojis bajo demanda.
+- **LibreOffice WASM:** sigue aplazado. La UI no ofrece «elegir motor» mientras haya uno solo.
+- **Detalle:** la tabla de fidelidad está en `docs/modules/office-pdf.md`.
+
 ---
 
 ### 9.5 Generador de portadas
@@ -762,7 +770,7 @@ Se descarta la telemetría remota. En su lugar, un **registro local** pensado pa
 
 - **Pantalla de inicio** con las herramientas agrupadas por categoría (**PDF**, **Documentos**, **Planificación**, **Visual**), un **buscador protagonista** (encuentra por nombre, descripción, palabras clave, sinónimos y categoría; también proyectos y documentos recientes), la sección **Mis proyectos** y accesos recientes. Regla: el usuario puede usar cualquier herramienta **sin crear un proyecto**; el proyecto se ofrece al terminar ("Guardar en un proyecto").
 - **Flujos conectados** (atajos entre módulos): "Escanear → Comprimir", "Convertir Office → Comprimir", "Portada → Unir con mi PDF", "Bibliografía → copiar a mi documento". Se implementan **pasando archivos por el núcleo** (no acoplando módulos).
-  - **Hecho (bloque 28).** `js/core/traspaso.js` es un buzón de una plaza, en memoria y con caducidad de 5 min. Toda ventana de «PDF listo» ofrece «Seguir con este PDF»: Comprimir y Unir, menos la herramienta de origen. Eso cubre Escanear → Comprimir, Portada → Unir y Unir ↔ Comprimir. «Bibliografía → copiar» ya existía en Citas. Office → Comprimir llega con la Fase 7 (ADR-023, aceptada).
+  - **Hecho (bloque 28).** `js/core/traspaso.js` es un buzón de una plaza, en memoria y con caducidad de 5 min. Toda ventana de «PDF listo» ofrece «Seguir con este PDF»: Comprimir y Unir, menos la herramienta de origen. Eso cubre Escanear → Comprimir, Portada → Unir y Unir ↔ Comprimir. «Bibliografía → copiar» ya existía en Citas. Office → Comprimir llegó con la Fase 7 (Bloque 29).
 - **Arrastrar y soltar** en escritorio; en móvil, selector de archivos y cámara. **Compartir** (`navigator.share`) cuando exista.
 - **Estados claros:** cargando, procesando (con barra de progreso y botón *Cancelar*), error (con causa y qué hacer), éxito (con resumen: tamaño, páginas, parámetros).
 - **Accesibilidad** (WCAG 2.1 AA como meta), teclado completo, contraste suficiente, objetivos táctiles ≥ 44 px, `lang="es"`.
