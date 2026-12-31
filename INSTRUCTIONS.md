@@ -231,7 +231,7 @@ Se alcanza al terminar las Fases 1–3. **No se avanza a la Fase 4 hasta cumplir
 ---
 
 ### FASE 4 — Ampliación: Escáner, Comparador y Corrector  ·  esfuerzo L–XL
-Se construye **después del hito MVP**. El Escáner va primero: es el complemento natural del Compresor, pero depende de OpenCV.js y del manejo de memoria en móvil (resultado del spike S2). Todos guardan en proyecto y publican eventos como el resto de módulos.
+Se construye **después del hito MVP**. El Escáner va primero: es el complemento natural del Compresor, pero depende del manejo de memoria en móvil (spike S2; sin OpenCV.js por ADR-016). Todos guardan en proyecto y publican eventos como el resto de módulos.
 
 **4.1 Escáner de bolsillo** (spec §9.2)
 - Captura (cámara + alternativa por `<input capture>`) e importación de galería.

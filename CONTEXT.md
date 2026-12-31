@@ -156,7 +156,7 @@ El dueño tiene un catálogo ampliado de otra conversación (se conoce aquí sol
 | Motor de PDF (manipulación) | `pdf-lib` | Escritura/edición de PDFs en el navegador (MIT) |
 | Motor de PDF (render) | `pdf.js` | Miniaturas, vistas previas y rasterizado (Apache-2.0) |
 | Compresión de PDF | **Ghostscript compilado a WASM** (principal) + modo "escaneo" con pdf.js/pdf-lib | Conserva texto y vectores con control de DPI/calidad |
-| Escáner | **OpenCV.js** (o una librería construida sobre él) para detección de bordes y corrección de perspectiva | Visión por computador local |
+| Escáner | **Detección y perspectiva propias en JS** (ADR-016: OpenCV.js exige `'unsafe-eval'` y no arranca con nuestra CSP) | Visión por computador local, sin dependencias |
 | Word/PPT/Excel → PDF | Dos niveles: motor **liviano** en WASM por defecto + **LibreOffice WASM** opcional de "alta fidelidad" | Equilibrio entre peso y fidelidad |
 | Ortografía | Hunspell/`nspell` con diccionario español | Corrector local |
 | Citas | **CSL** (Citation Style Language) con un procesador JS (`citeproc-js` o `citation-js`) | Estilos oficiales; escribir APA a mano es propenso a errores |
@@ -489,7 +489,7 @@ Se descarta la telemetría remota. En su lugar, un **registro local** pensado pa
 - **Varias páginas:** lista con miniaturas, reordenar, borrar, repetir una toma.
 - **Salida:** PDF ensamblado con `pdf-lib`, **ajustable a un tamaño objetivo** (≤ 5 MB) reutilizando la lógica de `target-search`.
 
-**Cómo.** OpenCV.js (o librería sobre él) para contornos y `warpPerspective`. Como el escáner **controla la codificación**, la búsqueda de tamaño es rápida: se prueban calidades/DPI codificando con canvas y se mide el resultado, sin ejecutar Ghostscript.
+**Cómo.** Detección propia en JS (ADR-016, spike S2): umbral de Otsu, fondo desde el borde, cuadrilátero máximo y homografía con muestreo bilineal; OpenCV.js se descartó porque exige `'unsafe-eval'`. Como el escáner **controla la codificación**, la búsqueda de tamaño es rápida: se prueban calidades/DPI codificando con canvas y se mide el resultado, sin ejecutar Ghostscript.
 
 **Límites/riesgos.** Las fotos de 12+ MP deben **reducirse al cargarlas** (p. ej., lado largo ≤ ~3500 px, y respetando el tope de área de canvas de iOS) y procesarse **una a una** liberando memoria. La detección de bordes falla con fondos de color similar a la hoja o poca luz: por eso la edición manual de esquinas es obligatoria, no opcional. Las imágenes HEIC pueden requerir conversión.
 
