@@ -72,6 +72,9 @@ module.exports = {
     { nombre: 'horarios-opciones', hash: '#/m/horarios', preparar: async (p) => {
       await p.waitForSelector('#b-generar'); await p.click('#b-generar'); await p.waitForSelector('#semana-opcion');
       await p.click('#semana-opcion summary'); await p.click('#b-fijar'); await p.waitForSelector('#semana-fijada'); await p.click('#b-pdf'); await p.waitForSelector('#t-res-horario-pdf'); } },
+    { nombre: 'plantillas-rayada', hash: '#/m/plantillas', preparar: async (p) => { await p.waitForSelector('#previa-plantilla'); await p.click('summary:has-text("Márgenes, color y grosor")'); } },
+    { nombre: 'plantillas-horario', hash: '#/m/plantillas', preparar: async (p) => {
+      await p.waitForSelector('#previa-plantilla'); await p.click('[data-plantilla="horario"]'); await p.click('#b-crear-plantilla'); await p.waitForSelector('#t-res-plantilla'); } },
     { nombre: 'corrector-dudas', hash: '#/m/corrector', preparar: async (p) => {
       await p.waitForSelector('#texto-corrector');
       await p.fill('#texto-corrector', 'La fotosintesis es un proseso que tambien estudian en la UASD. Cogí la guagua y comí mangú.');

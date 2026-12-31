@@ -50,5 +50,8 @@ export const HERRAMIENTAS = [
   { id: 'horarios', nombre: 'Horarios', desc: 'Combina tus secciones sin choques y llévalo al calendario.', icono: 'horarios', categoria: 'Organización',
     claves: ['horario', 'secciones', 'materias', 'semestre', 'choques', 'calendario', 'ics', 'inscripción', 'inscripcion', 'selección', 'seleccion', 'clases'], estado: 'disponible', offline: true,
     cargar: () => import('../modules/horarios/index.js') },
+  { id: 'plantillas', nombre: 'Plantillas', desc: 'Hojas rayadas, Cornell, cuadriculadas y planificadores para imprimir.', icono: 'plantillas', categoria: 'Organización',
+    claves: ['hoja', 'imprimir', 'Cornell', 'rayada', 'cuadriculada', 'cuadrícula', 'puntos', 'milimetrada', 'planificador', 'agenda', 'calendario', 'checklist', 'tareas', 'repaso', 'tarjetas', 'flashcards', 'cuaderno'], estado: 'disponible', offline: true,
+    cargar: () => import('../modules/plantillas/index.js') },
 ];
 export const herramienta = (id) => HERRAMIENTAS.find((t) => t.id === id);
