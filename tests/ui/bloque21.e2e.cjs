@@ -98,12 +98,13 @@ async function caso(n, fx) {
     await paso('5 sin conexión tras descargar: carga el diccionario y revisa', async () => {
       await ir('#/m/corrector', '#texto-corrector');
       await p.waitForSelector('.descarga button:not([hidden])'); await p.click('.descarga button:not([hidden]):has-text("Descargar")');
-      await p.waitForFunction(() => /Descargado/.test(document.querySelector('.descarga')?.textContent || ''), null, { timeout: 120000 });
+      await p.waitForFunction(() => /Descargado/.test(document.querySelector('.descarga')?.textContent || ''), null, { timeout: 120000 }).catch(async () => { throw new Error(`descarga: «${await p.textContent('.descarga')}»`); });
       await sinRed(n, ctx, true);
       try {
         await p.goto(BASE + '#/'); await p.waitForSelector('.rejilla .tarjeta', { timeout: 30000 });
         await ir('#/m/corrector', '#texto-corrector');
-        await p.fill('#texto-corrector', 'Un proseso sin red.'); await esperarCifras(/1 duda/);
+        await p.fill('#texto-corrector', 'Un proseso sin red.');
+        try { await esperarCifras(/1 duda/); } catch (e) { throw new Error(`sin red: estado «${await p.textContent('.estado-fijo p')}», cifras «${await cifras()}»`); }
         return { bien: true };
       } finally { await sinRed(n, ctx, false); }
     });
