@@ -1,0 +1,46 @@
+{
+ "module": "corrector",
+ "version": 1,
+ "files": [
+  {
+   "path": "../../vendor/nspell-2.1.5/nspell.mjs",
+   "size": 29448,
+   "sha256": "ee60b549e54ce1d5fce3ea770926c92cac6fd669d86d2785ee049f0f1472f16e"
+  },
+  {
+   "path": "../../vendor/rla-es-2.9-es_DO/es_DO.aff",
+   "size": 162395,
+   "sha256": "dc8213bb8fb08e51dd5869b348d873de23f89e3315656396ca3031fe1d7ffcea"
+  },
+  {
+   "path": "../../vendor/rla-es-2.9-es_DO/es_DO.dic",
+   "size": 699651,
+   "sha256": "194293e1785b2a0ce9b8166cdc4164afebc1ef57db92305786b32350fcb13832"
+  },
+  {
+   "path": "../../vendor/pdfjs-6.5.438/pdf.min.mjs",
+   "size": 474284,
+   "sha256": "3a88402882cfa3e7e72c2c9b5149f52f0f88baf1c5b62aa11a41abdbc2072440"
+  },
+  {
+   "path": "../../vendor/pdfjs-6.5.438/pdf.worker.min.mjs",
+   "size": 1271915,
+   "sha256": "1e64c8240e54735ec5913b37acd5134747799cb8c6bb3777c70adbc01232d2aa"
+  },
+  {
+   "path": "../../vendor/pdfjs-6.5.438/wasm/jbig2.wasm",
+   "size": 103671,
+   "sha256": "466f45c2a61a698152fb5400c27e56ff2ceb73dcb71fde3fc366a502308eaab0"
+  },
+  {
+   "path": "../../vendor/pdfjs-6.5.438/wasm/openjpeg.wasm",
+   "size": 220817,
+   "sha256": "7ea4b2b04613370ad4e9c1162da750cc88b4b176eac0d0c164b3caff23fc0a46"
+  },
+  {
+   "path": "../../vendor/pdfjs-6.5.438/wasm/qcms_bg.wasm",
+   "size": 96589,
+   "sha256": "663d86126d5f5fcb1c61490f94353e2a8375660b8c5498ab3ebab5a34b08800e"
+  }
+ ]
+}

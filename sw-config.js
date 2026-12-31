@@ -5,7 +5,7 @@
 
   // Subir SHELL_VERSION en cada publicación que cambie un archivo del shell (si no, los teléfonos
   // con la app instalada seguirían con la versión vieja hasta que se borre la caché).
-  const SHELL_VERSION = 20;
+  const SHELL_VERSION = 21;
   const PRECACHE_MODE = 'reload'; // salta la caché HTTP de Pages (max-age=600)
 
   const SHELL_FILES = [
@@ -186,6 +186,23 @@
           'js/vendor/csl/modern-language-association.csl', 'js/vendor/csl/chicago-author-date.csl', 'js/vendor/csl/harvard-cite-them-right.csl',
           'js/vendor/csl/nlm-citation-sequence.csl', 'js/vendor/csl/locales-es-ES.xml', 'js/vendor/csl/locales-en-US.xml',
           'js/vendor/cantoo-pdf-lib-2.11.1/pdf-lib.esm.min.js',
+        ],
+      },
+    },
+    corrector: {
+      version: 1,
+      files: [
+        'js/modules/corrector/index.js',
+        'js/engines/text/texto.js', 'js/engines/text/extraer.js', 'js/engines/text/ortografia.js', 'js/engines/text/ortografia-worker.js',
+        'js/engines/pdf/texto.js', 'js/engines/pdf/motores.js',
+      ],
+      // nspell y el diccionario es_DO (ADR-018, unos 0,9 MB) y pdf.js para leer PDF (unos 2,2 MB).
+      assets: {
+        manifest: 'js/modules/corrector/assets.json',
+        files: [
+          'js/vendor/nspell-2.1.5/nspell.mjs', 'js/vendor/rla-es-2.9-es_DO/es_DO.aff', 'js/vendor/rla-es-2.9-es_DO/es_DO.dic',
+          'js/vendor/pdfjs-6.5.438/pdf.min.mjs', 'js/vendor/pdfjs-6.5.438/pdf.worker.min.mjs',
+          'js/vendor/pdfjs-6.5.438/wasm/jbig2.wasm', 'js/vendor/pdfjs-6.5.438/wasm/openjpeg.wasm', 'js/vendor/pdfjs-6.5.438/wasm/qcms_bg.wasm',
         ],
       },
     },
