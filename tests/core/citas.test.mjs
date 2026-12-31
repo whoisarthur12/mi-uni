@@ -8,7 +8,8 @@ import { deBibtex, aBibtex, deRis, aRis, deCslJson, aCslJson, importar, deLatex,
 import { crearMotor, aTexto, aMarkdown, trozos } from '../../js/engines/citas/cite.js';
 import { ESTILOS, estilo, ARCHIVOS_CSL } from '../../js/engines/citas/estilos.js';
 import { docxDeBibliografia } from '../../js/engines/citas/docx.js';
-import { normalizarDOI, normalizarISBN, urlMetadatos, consultarMetadatos, HOSTS_METADATOS, registroRed } from '../../js/core/net-guard.js';
+import { normalizarDOI, normalizarISBN, urlMetadatos, consultarMetadatos, HOSTS_METADATOS, registroRed, permitirConsultas, consultasActivas } from '../../js/core/net-guard.js';
+import { normalizar as normalizarAjustes } from '../../js/core/ajustes-modelo.js';
 import { buscarDOI, buscarISBN } from '../../js/modules/citas/lookup.js';
 import { readZip } from '../../js/core/zip.js';
 
@@ -178,6 +179,12 @@ test('consulta: exige un gesto del usuario, sin cookies ni Referer; 404 → null
   let visto = null;
   const ok = async (url, init) => { visto = { url, init }; return { ok: true, status: 200, json: async () => ({ ok: 1 }) }; };
   await assert.rejects(consultarMetadatos('crossref', '10.1000/x', { fetchImpl: ok }), (e) => e.code === 'NO_PEDIDA');
+  // Apagadas en Ajustes › Red (CONTEXT §8.4): ni siquiera se intenta.
+  let llamadas = 0; permitirConsultas(false);
+  await assert.rejects(consultarMetadatos('crossref', '10.1000/x', { porElUsuario: true, fetchImpl: async () => { llamadas++; return { ok: true }; } }), (e) => e.code === 'DESACTIVADA' && /Ajustes › Red/.test(e.message));
+  assert.equal(llamadas, 0); assert.equal(consultasActivas(), false); permitirConsultas(true);
+  assert.equal(normalizarAjustes({}).datos.consultasExternas, true, 'activadas por defecto');
+  assert.equal(normalizarAjustes({ datos: { consultasExternas: false } }).datos.consultasExternas, false);
   assert.deepEqual(await consultarMetadatos('crossref', '10.1000/x', { porElUsuario: true, fetchImpl: ok }), { ok: 1 });
   assert.equal(visto.init.credentials, 'omit'); assert.equal(visto.init.referrerPolicy, 'no-referrer'); assert.equal(visto.init.method, 'GET');
   assert.ok(registroRed().ultimas.some((r) => r.externa && r.host === new URL(HOSTS_METADATOS.crossref).host));

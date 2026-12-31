@@ -1,6 +1,6 @@
 {
  "module": "citas",
- "version": 1,
+ "version": 2,
  "files": [
   {
    "path": "../../vendor/citeproc-2.4.63/citeproc.mjs",

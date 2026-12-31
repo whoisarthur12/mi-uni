@@ -11,7 +11,7 @@ import { leer, escribir } from '../../core/db.js';
 import { listarProyectos } from '../../core/proyectos.js';
 import { listarFuentes, guardarFuente, borrarFuente, importarFuentes, MAX_FUENTES } from '../../core/fuentes.js';
 import { TIPOS, etiquetaCampo, CAMPOS_NOMBRE, CAMPOS_FECHA, clavesDuplicado, textoBusqueda, resumenCorto, normalizarCSL } from '../../core/fuentes-modelo.js';
-import { normalizarDOI, normalizarISBN } from '../../core/net-guard.js';
+import { normalizarDOI, normalizarISBN, consultasActivas } from '../../core/net-guard.js';
 import { ESTILOS, estilo as estiloDe } from '../../engines/citas/estilos.js';
 import { crearClienteCitas } from '../../engines/citas/motor.js';
 import { trozos, aTexto, aMarkdown } from '../../engines/citas/cite.js';
@@ -358,7 +358,9 @@ export default {
       h('h2.titulo-seccion', {}, 'Añadir una fuente'),
       h('div.pila', {},
         h('label.campo', { for: 'doi-isbn' }, h('span', {}, 'DOI o ISBN'), entradaId),
-        h('p.suave.pequeno', { id: 'aviso-red' }, 'Al pulsar «Buscar» se envía solo ese número a CrossRef (DOI) u Open Library y Google Books (ISBN), y se usa internet. Nada más sale del teléfono. Revisa siempre lo que llega.'),
+        consultasActivas()
+          ? h('p.suave.pequeno', { id: 'aviso-red' }, 'Al pulsar «Buscar» se envía solo ese número a CrossRef (DOI) u Open Library y Google Books (ISBN), y se usa internet. Nada más sale del teléfono. Revisa siempre lo que llega.')
+          : h('p.suave.pequeno', { id: 'aviso-red' }, 'Las búsquedas en internet están desactivadas en ', h('a.enlace', { href: '#/ajustes' }, 'Ajustes › Red'), '. Puedes escribir la fuente a mano o importar un archivo.'),
         h('div.acciones-fila', {}, bBuscar, h('button.pildora.pildora-sec', { type: 'button', id: 'b-mano', on: { click: () => abrirFormulario({}) } }, 'Escribirla a mano'))),
       form,
       h('h2.titulo-seccion', {}, 'Tus fuentes'),
