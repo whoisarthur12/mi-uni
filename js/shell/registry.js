@@ -31,6 +31,9 @@ export const HERRAMIENTAS = [
   { id: 'metadatos', nombre: 'Datos del PDF', desc: 'Mira y cambia el título y el autor; quita los datos ocultos.', icono: 'metadatos', categoria: 'PDF',
     claves: ['metadatos', 'propiedades', 'título', 'autor', 'asunto', 'palabras clave', 'privacidad', 'datos ocultos', 'limpiar', 'xmp'], estado: 'disponible', offline: true,
     cargar: () => import('../modules/metadatos/index.js') },
+  { id: 'contador', nombre: 'Contador de palabras', desc: 'Palabras, páginas, tiempo de lectura y legibilidad.', icono: 'contador', categoria: 'Escritura',
+    claves: ['contar', 'palabras', 'caracteres', 'páginas', 'límite', 'legibilidad', 'tiempo de lectura', 'exposición', 'oraciones', 'muletillas', 'word count'], estado: 'disponible', offline: true,
+    cargar: () => import('../modules/contador/index.js') },
   { id: 'citas', nombre: 'Citas y bibliografía', desc: 'APA 7 a partir de un DOI o un ISBN.', icono: 'citas', categoria: 'Escritura', claves: ['referencias', 'APA', 'fuentes', 'DOI', 'ISBN', 'libro', 'artículo'], estado: 'pronto' },
   { id: 'portadas', nombre: 'Portadas', desc: 'Con los datos de tu perfil y tu curso.', icono: 'portada', categoria: 'Escritura', claves: ['carátula', 'trabajo', 'perfil', 'curso'], estado: 'pronto' },
 ];
