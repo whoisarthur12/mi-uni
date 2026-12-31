@@ -5,7 +5,7 @@
 
   // Subir SHELL_VERSION en cada publicación que cambie un archivo del shell (si no, los teléfonos
   // con la app instalada seguirían con la versión vieja hasta que se borre la caché).
-  const SHELL_VERSION = 26;
+  const SHELL_VERSION = 27;
   const PRECACHE_MODE = 'reload'; // salta la caché HTTP de Pages (max-age=600)
 
   const SHELL_FILES = [
@@ -199,6 +199,16 @@
       // pdf-lib para el PDF del horario (unos 0,6 MB). El PNG y el .ics no necesitan nada más.
       assets: { manifest: 'js/modules/horarios/assets.json', files: ['js/vendor/cantoo-pdf-lib-2.11.1/pdf-lib.esm.min.js'] },
     },
+    presentaciones: {
+      version: 1,
+      files: [
+        'js/modules/presentaciones/index.js', 'js/engines/presentaciones/markdown.js', 'js/engines/presentaciones/maquetar.js', 'js/engines/presentaciones/resaltado.js',
+        'js/engines/presentaciones/html.js', 'js/engines/pdf/presentacion.js', 'js/engines/pdf/motores.js', 'js/engines/comun/helvetica.js', 'js/engines/diagramas/dibujo.js',
+        'js/engines/ecuaciones/cliente.js', 'js/engines/ecuaciones/ecuaciones-worker.js', 'js/engines/ecuaciones/render.js',
+      ],
+      // pdf-lib para el PDF y MathJax para las fórmulas (ADR-021/022).
+      assets: { manifest: 'js/modules/presentaciones/assets.json', files: ['js/vendor/cantoo-pdf-lib-2.11.1/pdf-lib.esm.min.js', ...['startup.js', 'core.js', 'liteDOM.js', 'tex-full.js', 'svg.js', 'svg-fuente-tex.js', 'LICENSE'].map((f) => `js/vendor/mathjax-3.2.2/${f}`)] },
+    },
     ecuaciones: {
       version: 1,
       files: ['js/modules/ecuaciones/index.js', 'js/engines/ecuaciones/cliente.js', 'js/engines/ecuaciones/ecuaciones-worker.js', 'js/engines/ecuaciones/render.js', 'js/engines/ecuaciones/plantillas.js'],
@@ -206,7 +216,7 @@
       assets: { manifest: 'js/modules/ecuaciones/assets.json', files: ['startup.js', 'core.js', 'liteDOM.js', 'tex-full.js', 'svg.js', 'svg-fuente-tex.js', 'LICENSE'].map((f) => `js/vendor/mathjax-3.2.2/${f}`) },
     },
     diagramas: {
-      version: 1,
+      version: 2,
       files: [
         'js/modules/diagramas/index.js', 'js/engines/diagramas/index.js', 'js/engines/diagramas/dibujo.js', 'js/engines/diagramas/flujo.js',
         'js/engines/diagramas/mapa.js', 'js/engines/diagramas/linea.js', 'js/engines/comun/helvetica.js', 'js/engines/pdf/diagrama.js', 'js/engines/pdf/motores.js',

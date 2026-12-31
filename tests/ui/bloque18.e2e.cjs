@@ -78,7 +78,7 @@ async function caso(n, veinte, L) {
   const raiz = path.join(__dirname, '../..');
   const veinte = JSON.parse(fs.readFileSync(path.join(raiz, 'tests/fixtures/fuentes-20.json'), 'utf8'));
   const L = await import(path.join(raiz, 'js/vendor/cantoo-pdf-lib-2.11.1/pdf-lib.esm.min.js'));
-  await ctl('shellVersion=26&down=false');
+  await ctl('shellVersion=27&down=false');
   let mal = 0;
   for (const n of (process.argv[2] || 'chromium,firefox,webkit').split(',')) {
     const r = await caso(n, veinte, L);
