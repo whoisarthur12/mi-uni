@@ -1,7 +1,7 @@
 // IndexedDB de la app con esquema versionado (CONTEXT §8, ADR-006). Un solo punto de apertura.
 // Cada versión añade almacenes; nunca se borra uno con datos sin una migración explícita.
 const NOMBRE = 'mi-uni';
-export const VERSION_DB = 3;
+export const VERSION_DB = 4;
 const MIGRACIONES = {
   1: (db) => { db.createObjectStore('ajustes'); }, // clave → valor (perfil, formato, región, datos)
   2: (db) => { // proyectos (ADR-006): metadatos, recursos y archivos en trozos de 8 MB
@@ -10,6 +10,7 @@ const MIGRACIONES = {
     db.createObjectStore('trozos', { keyPath: ['rid', 'i'] });
   },
   3: (db) => { db.createObjectStore('diagnostico', { autoIncrement: true }); }, // diagnóstico local (ADR-014)
+  4: (db) => { db.createObjectStore('fuentes', { keyPath: 'id' }); }, // biblioteca de fuentes (bloque 16)
 };
 
 let abierta = null;
