@@ -11,6 +11,8 @@ import { vistaModulo } from './vistas/modulo.js';
 import { vistaProyecto } from './vistas/proyecto.js';
 import { vistaDiagnostico } from './vistas/diagnostico.js';
 import { vistaPapelera } from './vistas/papelera.js';
+import { vistaPrivacidad } from './vistas/privacidad.js';
+import { vistaCreditos } from './vistas/creditos.js';
 import { vistaCursos } from './vistas/cursos.js';
 
 const RUTAS = [
@@ -18,7 +20,7 @@ const RUTAS = [
   { pattern: '/ajustes', name: 'ajustes' }, { pattern: '/m/:id', name: 'modulo' },
   { pattern: '/proyectos/papelera', name: 'papelera' }, // antes de :id
   { pattern: '/proyectos/:id', name: 'proyecto' }, { pattern: '/ajustes/diagnostico', name: 'diagnostico' },
-  { pattern: '/ajustes/cursos', name: 'cursos' },
+  { pattern: '/ajustes/cursos', name: 'cursos' }, { pattern: '/privacidad', name: 'privacidad' }, { pattern: '/creditos', name: 'creditos' },
 ];
 
 export function iniciarShell({ version, extras = {} } = {}) {
@@ -47,7 +49,7 @@ export function iniciarShell({ version, extras = {} } = {}) {
     main.replaceChildren(zona);
     const enModulo = r.name === 'modulo';
     $('.volver').hidden = !enModulo; $('.marca').hidden = enModulo;
-    const pest = enModulo ? 'inicio' : r.name === 'proyecto' || r.name === 'papelera' ? 'proyectos' : r.name === 'diagnostico' || r.name === 'cursos' ? 'ajustes' : r.name;
+    const pest = enModulo ? 'inicio' : r.name === 'proyecto' || r.name === 'papelera' ? 'proyectos' : ['diagnostico', 'cursos', 'privacidad', 'creditos'].includes(r.name) ? 'ajustes' : r.name;
     $$('.pestanas a').forEach((a) => (a.dataset.pest === pest ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     if (r.name === 'inicio') await vistaInicio(zona, ctx);
     else if (r.name === 'proyectos') await vistaProyectos(zona, ctx);
@@ -56,6 +58,8 @@ export function iniciarShell({ version, extras = {} } = {}) {
     else if (r.name === 'diagnostico') await vistaDiagnostico(zona, ctx);
     else if (r.name === 'papelera') await vistaPapelera(zona, ctx);
     else if (r.name === 'cursos') await vistaCursos(zona, ctx);
+    else if (r.name === 'privacidad') vistaPrivacidad(zona, ctx);
+    else if (r.name === 'creditos') vistaCreditos(zona, ctx);
     else if (enModulo) {
       const m = await vistaModulo(zona, ctx, r.params.id);
       if (mio !== turno) { m?.desmontar?.(); return; } // el usuario ya navegó a otra parte

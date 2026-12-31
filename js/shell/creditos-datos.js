@@ -1,0 +1,39 @@
+// GENERADO por tools/gen-creditos.mjs desde js/vendor/VERSIONS.md. No editar a mano.
+export const CREDITOS = [
+ {
+  "paquete": "@okathira/ghostpdl-wasm (Ghostscript 10.06.0)",
+  "version": "1.1.0",
+  "licencia": "AGPL-3.0-or-later",
+  "motivo": "Compresor de PDF (pdfwrite)"
+ },
+ {
+  "paquete": "citeproc (citeproc-js)",
+  "version": "2.4.63",
+  "licencia": "AGPL-3.0-or-later (elegida de \"CPAL-1.0 o AGPL-3.0-or-later\"; npm declara \"AGPL-1.0\" por error)",
+  "motivo": "Motor CSL del gestor de fuentes"
+ },
+ {
+  "paquete": "Estilos y locales CSL (APA 7, APA 6, IEEE, MLA, Chicago autor-fecha, Harvard, NLM; es-ES, es-MX, es-CL, en-US)",
+  "version": "estilos 7fa488bd2f, locales 21a175a1d8",
+  "licencia": "CC BY-SA 3.0",
+  "motivo": "Formatos de cita"
+ },
+ {
+  "paquete": "@cantoo/pdf-lib (fork de pdf-lib)",
+  "version": "2.11.1",
+  "licencia": "MIT",
+  "motivo": "Edición PDF: unir, dividir, formularios, descifrar con permiso"
+ },
+ {
+  "paquete": "pdfjs-dist (pdf.js)",
+  "version": "6.5.438",
+  "licencia": "Apache-2.0 (wasm: BSD-2, BSD-3, MIT)",
+  "motivo": "Visualizar: miniaturas, vista previa"
+ },
+ {
+  "paquete": "Inter (fuente; subconjunto latino de @fontsource-variable/inter)",
+  "version": "4.001 (paquete 5.3.0)",
+  "licencia": "OFL-1.1",
+  "motivo": "Tipografía de la interfaz (ADR-013)"
+ }
+];

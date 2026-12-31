@@ -6,6 +6,7 @@ import { listarProyectos, listarTodosRecursos } from '../../core/proyectos.js';
 import { estadoRespaldo, masUrgente } from '../../core/respaldo.js';
 import { marcaEstado } from './proyectos.js';
 import { HERRAMIENTAS } from '../registry.js';
+import { CODIGO_FUENTE } from '../../core/version.js';
 
 function tarjeta(t) {
   const cuerpo = [icono(t.icono), h('span.tarjeta-titulo', {}, t.nombre), h('span.tarjeta-desc', {}, t.desc)];
@@ -79,6 +80,13 @@ export async function vistaInicio(main) {
     h('label.buscar', {}, h('span.sr', {}, 'Buscar herramientas, proyectos y archivos'), icono('buscar', { tam: 20 }), entrada),
     contador,
     zona,
+    // Aviso de privacidad breve y permanente (CONTEXT §10) y el código fuente a mano (AGPL).
+    h('footer.pie.pie-inicio', {},
+      h('p.suave.pequeno', { id: 'aviso-privacidad' }, 'Tus archivos no salen de tu teléfono: todo se procesa aquí, sin cuentas ni servidores.'),
+      h('div.acciones-fila', {},
+        h('a.enlace', { href: '#/privacidad' }, 'Privacidad'),
+        h('a.enlace', { href: '#/creditos' }, 'Créditos y licencias'),
+        h('a.enlace', { href: CODIGO_FUENTE, target: '_blank', rel: 'noopener noreferrer' }, 'Código fuente'))),
   );
   pintar();
 }
