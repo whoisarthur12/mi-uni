@@ -1,0 +1,17 @@
+<!doctype html><meta charset=utf-8>
+<script type="importmap">{"imports":{"@myriaddreamin/typst-ts-web-compiler":"./node_modules/@myriaddreamin/typst-ts-web-compiler/pkg/typst_ts_web_compiler.mjs"}}</script>
+<script type="module">
+import { createTypstCompiler } from './node_modules/@myriaddreamin/typst.ts/dist/esm/compiler.mjs';
+import { loadFonts, disableDefaultFontAssets } from './node_modules/@myriaddreamin/typst.ts/dist/esm/options.init.mjs';
+const b = async (u) => new Uint8Array(await (await fetch(u)).arrayBuffer());
+try {
+const t0 = performance.now(); const cc = createTypstCompiler();
+const fonts = await Promise.all(['Regular', 'Bold', 'Italic'].map((s) => b(`./fixtures-gen/LiberationSerif-${s}.ttf`)));
+await cc.init({ getModule: () => fetch('./node_modules/@myriaddreamin/typst-ts-web-compiler/pkg/typst_ts_web_compiler_bg.wasm'), beforeBuild: [disableDefaultFontAssets(), loadFonts(fonts)] });
+const t1 = performance.now();
+cc.addSource('/main.typ', (await (await fetch('./fixtures-gen/informe.docx.typ')).text()).replace('font: none,', 'font: ("Liberation Serif",),'));
+cc.mapShadow('/media/media/image1.png', await b('./fixtures-gen/img.png'));
+const r = await cc.compile({ mainFilePath: '/main.typ', format: 1, diagnostics: 'full' });
+window.res = { init: Math.round(t1 - t0), compilar: Math.round(performance.now() - t1), bytes: r.result?.length, diag: (r.diagnostics || []).length };
+} catch (e) { window.res = 'ERR ' + e.message; }
+</script>

@@ -1,0 +1,12 @@
+{
+  "name": "spike-s3-office",
+  "private": true,
+  "type": "module",
+  "description": "Spike S3: Office → PDF con pandoc.wasm + Typst (typst.ts). Solo para medir; nada de esto va a la app sin el visto bueno del dueño.",
+  "dependencies": {
+    "@bjorn3/browser_wasi_shim": "0.4.2",
+    "@myriaddreamin/typst-ts-web-compiler": "0.7.0",
+    "@myriaddreamin/typst.ts": "0.7.0",
+    "pandoc-wasm": "1.2.0"
+  }
+}

@@ -20,7 +20,7 @@ Mediciones en Chromium 158, Firefox 155 y WebKit 26.6 (Linux, contenedor de 4 vC
 | S7 Diagramas | Fase 6 | `foreignObject` al exportar Mermaid | No se hizo: motor propio con texto como `<text>` (ADR-020) |
 | S8 Ecuaciones | Fase 6 | Pegado de MathML en Word | MathLive descartado por la CSP; MathJax SVG en worker (ADR-021). **Falta: pegar el MathML en Word (dueño)** |
 | S6 Presentaciones | Fase 6 | PDF por impresión en Safari iOS | No se imprime: PDF vectorial con pdf-lib del tamaño exacto (ADR-022). **Falta: abrir el PDF en el iPhone (dueño)** |
-| S3 Office→PDF | Fase 7 | Fidelidad y tamaño de LibreOffice WASM (>100 MB en Pages) | Sin empezar |
+| S3 Office→PDF | Fase 7 | Fidelidad y tamaño de LibreOffice WASM (>100 MB en Pages) | **Motor liviano medido**: pandoc.wasm + Typst, ~28 MB en gzip, funciona en los 3 navegadores sin SAB. LibreOffice WASM necesita COOP/COEP: se aplaza (ADR-023, propuesta). **Faltan: los 15 documentos reales y el visto bueno del dueño** |
 
 ## Pendientes de dispositivo y del dueño
 1. ~~Modelo del iPhone~~ → **iPhone 14 Pro Max, iOS 26** (30-dic-2026). Falta medir en él el tope real de una pestaña para recalibrar ADR-003 y ADR-010.

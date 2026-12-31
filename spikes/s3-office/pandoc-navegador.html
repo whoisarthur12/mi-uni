@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8>
+<script type="importmap">{"imports":{"@bjorn3/browser_wasi_shim":"./node_modules/@bjorn3/browser_wasi_shim/dist/index.js"}}</script>
+<script type="module">
+import { createPandocInstance } from './node_modules/pandoc-wasm/src/core.js';
+const t0 = performance.now();
+const pd = await createPandocInstance(await (await fetch('./node_modules/pandoc-wasm/src/pandoc.wasm')).arrayBuffer());
+const t1 = performance.now();
+const docx = await (await fetch('./fixtures-gen/informe.docx')).blob();
+const r = await pd.convert({ from: 'docx', to: 'typst', standalone: true, 'input-files': ['informe.docx'], 'extract-media': 'media' }, null, { 'informe.docx': docx });
+const t2 = performance.now();
+const r2 = await pd.convert({ from: 'docx', to: 'typst', standalone: true, 'input-files': ['informe.docx'], 'extract-media': 'media' }, null, { 'informe.docx': docx });
+window.res = { init: Math.round(t1 - t0), conv1: Math.round(t2 - t1), conv2: Math.round(performance.now() - t2), chars: r.stdout.length, mem: performance.memory?.usedJSHeapSize };
+</script>
