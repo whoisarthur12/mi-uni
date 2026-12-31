@@ -56,5 +56,8 @@ export const HERRAMIENTAS = [
   { id: 'graficos', nombre: 'Gráficos', desc: 'Pega una tabla de Excel y sale un gráfico listo para tu trabajo.', icono: 'graficos', categoria: 'Visual',
     claves: ['gráfica', 'grafica', 'chart', 'barras', 'líneas', 'pastel', 'circular', 'torta', 'dispersión', 'histograma', 'Excel', 'Sheets', 'CSV', 'tabla', 'datos', 'estadística'], estado: 'disponible', offline: true,
     cargar: () => import('../modules/graficos/index.js') },
+  { id: 'diagramas', nombre: 'Diagramas', desc: 'Diagramas de flujo, mapas mentales y líneas de tiempo a partir de texto.', icono: 'diagramas', categoria: 'Visual',
+    claves: ['diagrama de flujo', 'flujograma', 'mapa mental', 'mapa conceptual', 'esquema', 'línea de tiempo', 'cronología', 'Mermaid', 'Markdown', 'algoritmo', 'proceso'], estado: 'disponible', offline: true,
+    cargar: () => import('../modules/diagramas/index.js') },
 ];
 export const herramienta = (id) => HERRAMIENTAS.find((t) => t.id === id);

@@ -80,6 +80,9 @@ module.exports = {
       await p.waitForSelector('#nota-decimal'); await p.click('summary:has-text("Estilo y tamaño")'); } },
     { nombre: 'graficos-exportar', hash: '#/m/graficos', preparar: async (p) => {
       await p.waitForSelector('#datos-grafico'); await p.click('#b-ejemplo'); await p.click('#tabla-grafico summary'); await p.click('#b-png-grafico'); await p.waitForSelector('#t-res-grafico-png'); } },
+    { nombre: 'diagramas-flujo', hash: '#/m/diagramas', preparar: async (p) => { await p.waitForSelector('#previa-diagrama[src^="blob:"]'); await p.fill('#texto-diagrama', 'A[Hola] -->'); await p.waitForSelector('#errores-diagrama li'); await p.fill('#texto-diagrama', 'A[Inicio] --> B{¿Listo?}\nB -->|Sí| C[Fin]'); await p.waitForTimeout(300); } },
+    { nombre: 'diagramas-mapa', hash: '#/m/diagramas', preparar: async (p) => {
+      await p.waitForSelector('#texto-diagrama'); await p.click('[data-modo="mapa"]'); await p.click('[data-op="tema"][data-valor="oscuro"]'); await p.click('#b-pdf-diagrama'); await p.waitForSelector('#t-res-diagrama-pdf'); } },
     { nombre: 'corrector-dudas', hash: '#/m/corrector', preparar: async (p) => {
       await p.waitForSelector('#texto-corrector');
       await p.fill('#texto-corrector', 'La fotosintesis es un proseso que tambien estudian en la UASD. Cogí la guagua y comí mangú.');

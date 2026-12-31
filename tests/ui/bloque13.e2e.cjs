@@ -104,7 +104,7 @@ async function caso(n, pdf) {
 }
 
 (async () => {
-  const pdf = await generar(); await ctl('shellVersion=24&down=false');
+  const pdf = await generar(); await ctl('shellVersion=25&down=false');
   let mal = 0;
   for (const n of (process.argv[2] || 'chromium,firefox,webkit').split(',')) {
     const r = await caso(n, pdf);
