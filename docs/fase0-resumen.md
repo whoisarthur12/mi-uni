@@ -17,8 +17,8 @@ Mediciones en Chromium 158, Firefox 155 y WebKit 26.6 (Linux, contenedor de 4 vC
 | S4 Ortografía | Fase 4, Corrector | Peso y rendimiento de `nspell` con un diccionario grande (56.581 entradas en es_DO) | Licencia y origen aprobados (ADR-012: RLA-ES v2.9, GPL-3.0+, es_DO por defecto, SHA-256 verificado). Sin medir |
 | S2 Escáner | Fase 4, Escáner | Peso de OpenCV.js y memoria en iPhone | Sin empezar |
 | S9 Gráficos | Fase 6 | Exportación PNG/SVG y peso (Chart.js frente a ECharts) | No se hizo: motor SVG propio (ADR-019) |
-| S7 Diagramas | Fase 6 | `foreignObject` al exportar Mermaid | Sin empezar |
-| S8 Ecuaciones | Fase 6 | Pegado de MathML en Word | Sin empezar |
+| S7 Diagramas | Fase 6 | `foreignObject` al exportar Mermaid | No se hizo: motor propio con texto como `<text>` (ADR-020) |
+| S8 Ecuaciones | Fase 6 | Pegado de MathML en Word | MathLive descartado por la CSP; MathJax SVG en worker (ADR-021). **Falta: pegar el MathML en Word (dueño)** |
 | S6 Presentaciones | Fase 6 | PDF por impresión en Safari iOS | Sin empezar |
 | S3 Office→PDF | Fase 7 | Fidelidad y tamaño de LibreOffice WASM (>100 MB en Pages) | Sin empezar |
 

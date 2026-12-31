@@ -752,6 +752,8 @@ Se descarta la telemetría remota. En su lugar, un **registro local** pensado pa
 
 **Aceptación.** Una fórmula compleja (integral con límites y fracciones) se crea desde el celular, se copia como LaTeX/PNG y se ve correcta en un documento externo.
 
+**Hecho (bloque 26), con un cambio.** MathLive choca con la CSP (`style=` en su marcado) y KaTeX exigiría `foreignObject` para el PNG. Por eso se usa MathJax 3.2.2, que da SVG de trazos y MathML en un worker sin red, con un editor propio de LaTeX con plantillas, casillas «⬚» y teclado de símbolos (ADR-021, pendiente del visto bueno del dueño). Detalle en `docs/ecuaciones.md`.
+
 ---
 
 ## 10. Experiencia de uso (UX) transversal
