@@ -666,6 +666,8 @@ Se descarta la telemetría remota. En su lugar, un **registro local** pensado pa
 
 **Aceptación.** Con 6 materias y 3 secciones cada una devuelve opciones válidas sin choques en < 1 s; el `.ics` se importa correctamente en Google Calendar y Apple Calendar.
 
+**Hecho (bloque 22).** Backtracking con poda en un Worker, puntuación por preferencias, comparación de las 8 mejores, fijar, PNG/PDF/.ics y guardar en proyecto; las horas se pueden escribir como las publica la universidad («Lu Mi 8:00-9:30 A-204»). Los datos entran en las copias de seguridad. Detalle y cifras en `docs/horarios.md`. Falta la prueba manual del .ics en Google Calendar y en el iPhone.
+
 ---
 
 ### 9.11 Plantillas imprimibles
