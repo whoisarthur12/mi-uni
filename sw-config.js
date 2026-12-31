@@ -225,7 +225,7 @@
       assets: { manifest: 'js/modules/diagramas/assets.json', files: ['js/vendor/cantoo-pdf-lib-2.11.1/pdf-lib.esm.min.js'] },
     },
     graficos: {
-      version: 2,
+      version: 3,
       files: ['js/modules/graficos/index.js', 'js/engines/graficos/datos.js', 'js/engines/graficos/svg.js'],
       // Sin dependencias: el SVG se escribe a mano y el PNG sale de dibujarlo en un canvas.
       assets: { manifest: 'js/modules/graficos/assets.json', files: [] },
