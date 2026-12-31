@@ -5,7 +5,7 @@
 
   // Subir SHELL_VERSION en cada publicación que cambie un archivo del shell (si no, los teléfonos
   // con la app instalada seguirían con la versión vieja hasta que se borre la caché).
-  const SHELL_VERSION = 14;
+  const SHELL_VERSION = 15;
   const PRECACHE_MODE = 'reload'; // salta la caché HTTP de Pages (max-age=600)
 
   const SHELL_FILES = [
@@ -149,6 +149,21 @@
       ],
       assets: {
         manifest: 'js/modules/metadatos/assets.json',
+        files: [
+          'js/vendor/pdfjs-6.5.438/pdf.min.mjs', 'js/vendor/pdfjs-6.5.438/pdf.worker.min.mjs',
+          'js/vendor/pdfjs-6.5.438/wasm/jbig2.wasm', 'js/vendor/pdfjs-6.5.438/wasm/openjpeg.wasm', 'js/vendor/pdfjs-6.5.438/wasm/qcms_bg.wasm',
+          'js/vendor/cantoo-pdf-lib-2.11.1/pdf-lib.esm.min.js',
+        ],
+      },
+    },
+    portadas: {
+      version: 1,
+      files: [
+        'js/modules/portadas/index.js',
+        'js/engines/portada/modelo.js', 'js/engines/portada/docx.js', 'js/engines/pdf/portada.js', 'js/engines/pdf/motores.js',
+      ],
+      assets: {
+        manifest: 'js/modules/portadas/assets.json',
         files: [
           'js/vendor/pdfjs-6.5.438/pdf.min.mjs', 'js/vendor/pdfjs-6.5.438/pdf.worker.min.mjs',
           'js/vendor/pdfjs-6.5.438/wasm/jbig2.wasm', 'js/vendor/pdfjs-6.5.438/wasm/openjpeg.wasm', 'js/vendor/pdfjs-6.5.438/wasm/qcms_bg.wasm',
