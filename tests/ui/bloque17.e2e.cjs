@@ -74,7 +74,7 @@ async function caso(n) {
 }
 
 (async () => {
-  await ctl('shellVersion=31&down=false');
+  await ctl('shellVersion=32&down=false');
   let mal = 0;
   for (const n of (process.argv[2] || 'chromium,firefox,webkit').split(',')) {
     const r = await caso(n);

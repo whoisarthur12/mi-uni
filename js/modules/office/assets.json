@@ -1,6 +1,6 @@
 {
  "module": "office",
- "version": 1,
+ "version": 2,
  "files": [
   {
    "path": "../../vendor/typst.ts-0.7.0/compiler.mjs",

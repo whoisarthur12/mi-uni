@@ -5,15 +5,8 @@ import { temaActual, fijarTema, siguienteTema, NOMBRE_TEMA, alCambiarTema } from
 import { registrarSW, aplicarActualizacion } from '../core/sw-client.js';
 import { diag, codigoDeError } from '../core/diag.js';
 import { vistaInicio } from './vistas/inicio.js';
-import { vistaProyectos } from './vistas/proyectos.js';
-import { vistaAjustes } from './vistas/ajustes.js';
 import { vistaModulo } from './vistas/modulo.js';
-import { vistaProyecto } from './vistas/proyecto.js';
-import { vistaDiagnostico } from './vistas/diagnostico.js';
-import { vistaPapelera } from './vistas/papelera.js';
-import { vistaPrivacidad } from './vistas/privacidad.js';
-import { vistaCreditos } from './vistas/creditos.js';
-import { vistaCursos } from './vistas/cursos.js';
+// Las demás vistas se cargan al abrirlas (INSTRUCTIONS §2: el arranque solo trae Inicio y el marco de módulo).
 
 const RUTAS = [
   { pattern: '/', name: 'inicio' }, { pattern: '/proyectos', name: 'proyectos' },
@@ -53,14 +46,14 @@ export function iniciarShell({ version, extras = {} } = {}) {
     const pest = enModulo ? 'inicio' : r.name === 'proyecto' || r.name === 'papelera' ? 'proyectos' : ['diagnostico', 'cursos', 'privacidad', 'creditos'].includes(r.name) ? 'ajustes' : r.name;
     $$('.pestanas a').forEach((a) => (a.dataset.pest === pest ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     if (r.name === 'inicio') await vistaInicio(zona, ctx);
-    else if (r.name === 'proyectos') await vistaProyectos(zona, ctx);
-    else if (r.name === 'ajustes') await vistaAjustes(zona, ctx, r.params.seccion);
-    else if (r.name === 'proyecto') await vistaProyecto(zona, ctx, r.params.id, { resaltar: r.query.archivo });
-    else if (r.name === 'diagnostico') await vistaDiagnostico(zona, ctx);
-    else if (r.name === 'papelera') await vistaPapelera(zona, ctx);
-    else if (r.name === 'cursos') await vistaCursos(zona, ctx);
-    else if (r.name === 'privacidad') vistaPrivacidad(zona, ctx);
-    else if (r.name === 'creditos') vistaCreditos(zona, ctx);
+    else if (r.name === 'proyectos') await (await import('./vistas/proyectos.js')).vistaProyectos(zona, ctx);
+    else if (r.name === 'ajustes') await (await import('./vistas/ajustes.js')).vistaAjustes(zona, ctx, r.params.seccion);
+    else if (r.name === 'proyecto') await (await import('./vistas/proyecto.js')).vistaProyecto(zona, ctx, r.params.id, { resaltar: r.query.archivo });
+    else if (r.name === 'diagnostico') await (await import('./vistas/diagnostico.js')).vistaDiagnostico(zona, ctx);
+    else if (r.name === 'papelera') await (await import('./vistas/papelera.js')).vistaPapelera(zona, ctx);
+    else if (r.name === 'cursos') await (await import('./vistas/cursos.js')).vistaCursos(zona, ctx);
+    else if (r.name === 'privacidad') (await import('./vistas/privacidad.js')).vistaPrivacidad(zona, ctx);
+    else if (r.name === 'creditos') (await import('./vistas/creditos.js')).vistaCreditos(zona, ctx);
     else if (enModulo) {
       const m = await vistaModulo(zona, ctx, r.params.id);
       if (mio !== turno) { m?.desmontar?.(); return; } // el usuario ya navegó a otra parte
