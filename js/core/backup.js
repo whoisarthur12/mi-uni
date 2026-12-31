@@ -7,7 +7,7 @@
 // Los ajustes de la copia reemplazan a los actuales solo si el usuario lo pide.
 import { crc32Blob, buildZip, readZip } from './zip.js';
 import { leerHorarioFijado, publicarHorarioFijado } from './horario-fijado.js';
-import { listarProyectos, exportarProyecto, importarProyecto } from './proyectos.js';
+import { listarProyectos, exportarProyecto, importarProyecto, marcarRespaldo } from './proyectos.js';
 import { listarFuentes, importarFuentes } from './fuentes.js';
 import { ajustes, cargarAjustes, reemplazarAjustes } from './ajustes.js';
 import { normalizar } from './ajustes-modelo.js';
@@ -25,7 +25,7 @@ export async function exportarTodo({ alAvanzar, contrasena, alCifrar } = {}) {
   const ps = await listarProyectos();
   const entradas = []; const indice = [];
   for (let i = 0; i < ps.length; i++) {
-    const r = await exportarProyecto(ps[i].id);
+    const r = await exportarProyecto(ps[i].id, { marcar: false }); // se marca solo si la copia se guarda (marcarCopia)
     const name = `proyectos/${String(i + 1).padStart(3, '0')}.zip`;
     entradas.push({ name, blob: r.zip, crc32: await crc32Blob(r.zip) });
     indice.push({ archivo: name, id: ps[i].id, bytes: r.bytes });
@@ -35,8 +35,11 @@ export async function exportarTodo({ alAvanzar, contrasena, alCifrar } = {}) {
   const man = new Blob([JSON.stringify({ formato: FORMATO_RESPALDO, exportado: fecha.toISOString(), ajustes: ajustes(), proyectos: indice, fuentes: await listarFuentes(), horarios: (await leer('ajustes', 'horarios').catch(() => null)) || undefined, horarioFijado: (await leerHorarioFijado()) || undefined }, null, 1)], { type: 'application/json' });
   let zip = buildZip([{ name: 'respaldo.json', blob: man, crc32: await crc32Blob(man) }, ...entradas]);
   if (contrasena) zip = await cifrar(zip, contrasena, { alAvanzar: alCifrar });
-  return { zip, nombre: nombreRespaldo(fecha, !!contrasena), bytes: zip.size, proyectos: ps.length, cifrada: !!contrasena };
+  return { zip, nombre: nombreRespaldo(fecha, !!contrasena), bytes: zip.size, proyectos: ps.length, cifrada: !!contrasena, ids: ps.map((p) => p.id), fecha: fecha.toISOString() };
 }
+
+/** Tras guardar de verdad la copia completa (no si se canceló): sus proyectos quedan respaldados en su fecha. */
+export const marcarCopia = (r) => marcarRespaldo(r.ids || [], r.fecha);
 
 /**
  * Lee la copia sin escribir nada: { exportado, proyectos, bytes, ajustes, cifrada } para confirmar antes de restaurar.
