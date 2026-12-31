@@ -1,0 +1,61 @@
+{
+ "module": "citas",
+ "version": 1,
+ "files": [
+  {
+   "path": "../../vendor/citeproc-2.4.63/citeproc.mjs",
+   "size": 967492,
+   "sha256": "ec98e1e6f5e183e3cb3fb516ca106b8a2b5331c82b91481fd5c9d85b4e7d7674"
+  },
+  {
+   "path": "../../vendor/csl/apa-es.csl",
+   "size": 85958,
+   "sha256": "5a481a5165773b9810c3b56e04f317ad7f544e6c922bdc079061455d777318c9"
+  },
+  {
+   "path": "../../vendor/csl/apa.csl",
+   "size": 85817,
+   "sha256": "3917def5fc951b104d64216c3373096042368b9704ba269ca83c14ebaba889fc"
+  },
+  {
+   "path": "../../vendor/csl/apa6-es.csl",
+   "size": 59260,
+   "sha256": "687341ce8035b0c5e5bbd6c0b5f26568e769dded5510daa866980e26f99c66f2"
+  },
+  {
+   "path": "../../vendor/csl/ieee.csl",
+   "size": 17587,
+   "sha256": "b4c7619fc16c45a31e4cc3271eab94ffe83192d3b4c7fc729470a3b459448de3"
+  },
+  {
+   "path": "../../vendor/csl/modern-language-association.csl",
+   "size": 44381,
+   "sha256": "e1432698ef28938d044b06bd45ddcc57d6b974cec25f71007075646a11f99484"
+  },
+  {
+   "path": "../../vendor/csl/chicago-author-date.csl",
+   "size": 167761,
+   "sha256": "002fade78d7e4fe9d42936a16b43a8066b097013f6255df40b1bfba6631eff9b"
+  },
+  {
+   "path": "../../vendor/csl/harvard-cite-them-right.csl",
+   "size": 10569,
+   "sha256": "0ca3d2c7c881cd98cdd81098b5349f5921edf430498aa9a5a41918621cf7cc45"
+  },
+  {
+   "path": "../../vendor/csl/nlm-citation-sequence.csl",
+   "size": 18126,
+   "sha256": "492f7935df42054b33d515f7275122f419780df990ea35925dcbbff0fecf1137"
+  },
+  {
+   "path": "../../vendor/csl/locales-es-ES.xml",
+   "size": 24794,
+   "sha256": "ae4a12f612be754e54843ba88ae6641eb708647cea164b5b922bb6bf9b21c91f"
+  },
+  {
+   "path": "../../vendor/csl/locales-en-US.xml",
+   "size": 32649,
+   "sha256": "ac864c7c21166b4390d82c31792cdc509400727fa0060b43d8aa17e07f9cb079"
+  }
+ ]
+}
