@@ -20,8 +20,9 @@ export const ALLOW_HOSTS = [
   'spikes/s5-citas/runner/',           // medición
   'js/core/net-guard.js', 'index.html', // futuros (producción)
   'tests/policy/',                     // esta prueba
+  'tests/ui/bloque16.e2e.cjs',         // simula esos hosts con ctx.route: no sale nada a la red
 ];
-export const ALLOW_IMPORT = ['spikes/s5-citas/js/net-guard.js', 'spikes/s5-citas/js/lookup.js', 'spikes/s5-citas/test/', 'js/core/net-guard.js', 'js/modules/fuentes/', 'tests/policy/'];
+export const ALLOW_IMPORT = ['spikes/s5-citas/js/net-guard.js', 'spikes/s5-citas/js/lookup.js', 'spikes/s5-citas/test/', 'js/core/net-guard.js', 'js/modules/citas/lookup.js', 'tests/policy/', 'tests/core/citas.test.mjs', 'tests/ui/bloque16.e2e.cjs'];
 const PROD = ['js/core/', 'js/engines/', 'js/modules/', 'js/shell/'];
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'real', 'fixtures-gen']);
 const EXT = /\.(m?js|cjs|html|py|json|webmanifest|css)$/; // los .md (documentación) pueden nombrar los hosts
@@ -42,7 +43,7 @@ export function violations(file, src) {
   if (file.startsWith('js/vendor/')) return v; // código de terceros: revisado aparte (ADR-008)
   for (const h of HOSTS) if (src.includes(h) && !allowed(file, ALLOW_HOSTS)) v.push(`menciona ${h}`);
   // Importar net-guard para fetchLocal (propio sitio) está permitido; la EXCEPCIÓN externa (guardedFetch/lookupURL) no.
-  if (/\bguardedFetch\b|\blookupURL\b|s5-citas\/js\/net-guard/.test(src) && !allowed(file, ALLOW_IMPORT)) v.push('usa el net-guard');
+  if (/\bguardedFetch\b|\blookupURL\b|\bconsultarMetadatos\b|\burlMetadatos\b|s5-citas\/js\/net-guard/.test(src) && !allowed(file, ALLOW_IMPORT)) v.push('usa el net-guard');
   if (PROD.some((d) => file.startsWith(d)) && file !== 'js/core/net-guard.js') {
     if (/\b(fetch|importScripts|sendBeacon)\s*\(\s*['"`]https?:/.test(src) || /new\s+(WebSocket|EventSource|XMLHttpRequest)\b/.test(src)) v.push('red directa en código de producción');
     if (/\bfetch\s*\(/.test(src)) v.push('fetch fuera del net-guard (usar core/net-guard o rutas propias vía core)');
@@ -54,6 +55,9 @@ test('el detector reconoce violaciones (casos sintéticos)', () => {
   assert.deepEqual(violations('spikes/s9-graficos/js/x.js', 'fetch("https://api.crossref.org/works/1")'), ['menciona api.crossref.org']);
   assert.deepEqual(violations('spikes/s4/js/a.js', "import { guardedFetch } from '../../s5-citas/js/net-guard.js'"), ['usa el net-guard']);
   assert.deepEqual(violations('js/core/offline.js', "import { fetchLocal } from './net-guard.js'; fetchLocal(u)"), []);
+  assert.deepEqual(violations('js/modules/unir/index.js', "import { consultarMetadatos } from '../../core/net-guard.js'"), ['usa el net-guard']);
+  assert.deepEqual(violations('js/modules/citas/lookup.js', "import { consultarMetadatos } from '../../core/net-guard.js'"), []);
+  assert.deepEqual(violations('js/modules/citas/index.js', "fetch('https://api.crossref.org/works')"), ['menciona api.crossref.org', 'red directa en código de producción', 'fetch fuera del net-guard (usar core/net-guard o rutas propias vía core)']);
   assert.ok(violations('js/modules/compresor/index.js', "fetch('https://evil.example/x')").includes('red directa en código de producción'));
   assert.deepEqual(violations('spikes/s5-citas/js/net-guard.js', "const A = 'https://api.crossref.org'"), []);
   assert.deepEqual(violations('spikes/s5-citas/js/lookup.js', "import { guardedFetch } from './net-guard.js'"), []);

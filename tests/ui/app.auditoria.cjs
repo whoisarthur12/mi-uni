@@ -125,6 +125,16 @@ module.exports = {
       await p.waitForFunction(() => document.querySelector('#vista').dataset.listo, null, { timeout: 30000 }); await p.click('summary:has-text("Letra, márgenes y papel")'); } },
     { nombre: 'portadas-logo', hash: '#/m/portadas', preparar: async (p) => {
       await p.waitForSelector('#f-titulo'); await p.selectOption('#plantilla', 'logo'); await p.waitForSelector('#caja-logo:not([hidden])'); } },
+    { nombre: 'citas-vacio', hash: '#/m/citas', preparar: async (p) => { await p.waitForSelector('#doi-isbn'); await p.waitForFunction(() => document.querySelector('#bibliografia .suave, #bibliografia .referencia'), null, { timeout: 30000 }); } },
+    { nombre: 'citas-con-fuentes', hash: '#/m/citas', preparar: async (p) => {
+      await p.waitForSelector('#doi-isbn');
+      await p.evaluate(async () => { const F = await import('./js/core/fuentes.js'); const r = await fetch('./tests/fixtures/fuentes-20.json').catch(() => null); const items = r && r.ok ? await r.json() : [{ type: 'book', title: 'Cien años de soledad', author: [{ family: 'García Márquez', given: 'Gabriel' }], issued: { 'date-parts': [[1967]] } }]; await F.importarFuentes(items.map((csl) => ({ csl, etiquetas: ['tesis'] }))); });
+      await p.evaluate(() => { location.hash = '#/'; }); await p.waitForSelector('.rejilla'); await p.evaluate(() => { location.hash = '#/m/citas'; });
+      await p.waitForSelector('#bibliografia .referencia', { timeout: 30000 });
+      await p.locator('#lista-fuentes .fuente').first().locator('button:has-text("Citar")').click(); await p.waitForSelector('#cita-salida .referencia'); } },
+    { nombre: 'citas-formulario', hash: '#/m/citas', preparar: async (p) => {
+      await p.waitForSelector('#doi-isbn'); await p.click('#b-mano'); await p.selectOption('#f-tipo', 'chapter');
+      await p.check('#f-author input[type="checkbox"]'); await p.click('summary:has-text("Proyecto, etiquetas y notas")'); await p.waitForTimeout(600); } },
     { nombre: 'no-encontrado', hash: '#/nada' },
   ],
 };

@@ -374,3 +374,21 @@ input[type=range] { width: 100%; min-height: 44px; accent-color: var(--tinta); }
 .vista-portada canvas { width: min(100%, 360px); height: auto; background: #fff; border: 1px solid var(--borde-campo); border-radius: 4px; box-shadow: 0 1px 6px rgb(0 0 0 / .08); }
 #f-titulo { resize: vertical; min-height: 4.5rem; font: inherit; line-height: 1.4; padding: 10px 12px; border-radius: var(--radio); border: 1px solid var(--borde-campo); background: var(--lienzo); color: var(--tinta); }
 .enlace-perfil { display: flex; width: fit-content; margin-top: 8px; text-decoration: none; }
+
+/* Citas y bibliografía */
+.lista-fuentes .fuente { display: flex; gap: 10px; align-items: flex-start; padding: 12px 0; }
+.fuente-marca { justify-content: center; min-width: 44px; min-height: 48px; margin-left: -10px; }
+.fuente-marca input { accent-color: var(--naranja); }
+.fuente-texto { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.referencia { margin: 0; overflow-wrap: anywhere; line-height: 1.5; }
+.bibliografia { display: grid; gap: 10px; padding: var(--relleno); border-radius: var(--radio); background: var(--lienzo); border: 1px solid var(--regla); font-family: "Times New Roman", Times, serif; font-size: 1.0625rem; }
+.bibliografia.con-sangria .referencia { padding-left: 1.27em; text-indent: -1.27em; }
+.bibliografia.doble .referencia { line-height: 2; }
+.nombres { gap: 10px; }
+.nombre { display: grid; gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--regla); }
+.fila-nombre { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.nombre input[type="text"] { min-height: 48px; padding: 0 14px; border-radius: 9999px; border: 1px solid var(--borde-campo); background: var(--lienzo); color: var(--tinta); font: inherit; min-width: 0; }
+.nombre input::placeholder { color: var(--secundario); opacity: 1; }
+.cita-caja { display: grid; gap: 8px; padding: 12px var(--relleno); margin: 0 calc(-1 * var(--relleno)); background: var(--inset); }
+.cita-fila { display: grid; gap: 4px; }
+#f-title, #f-notas { resize: vertical; font: inherit; line-height: 1.4; padding: 10px 12px; border-radius: var(--radio); border: 1px solid var(--borde-campo); background: var(--lienzo); color: var(--tinta); }

@@ -7,6 +7,7 @@
 // Los ajustes de la copia reemplazan a los actuales solo si el usuario lo pide.
 import { crc32Blob, buildZip, readZip } from './zip.js';
 import { listarProyectos, exportarProyecto, importarProyecto } from './proyectos.js';
+import { listarFuentes, importarFuentes } from './fuentes.js';
 import { ajustes, cargarAjustes, reemplazarAjustes } from './ajustes.js';
 import { normalizar } from './ajustes-modelo.js';
 import { cifrar, descifrar, estaCifrado } from './cifrado.js';
@@ -29,7 +30,7 @@ export async function exportarTodo({ alAvanzar, contrasena, alCifrar } = {}) {
     alAvanzar?.(i + 1, ps.length);
   }
   const fecha = new Date();
-  const man = new Blob([JSON.stringify({ formato: FORMATO_RESPALDO, exportado: fecha.toISOString(), ajustes: ajustes(), proyectos: indice }, null, 1)], { type: 'application/json' });
+  const man = new Blob([JSON.stringify({ formato: FORMATO_RESPALDO, exportado: fecha.toISOString(), ajustes: ajustes(), proyectos: indice, fuentes: await listarFuentes() }, null, 1)], { type: 'application/json' });
   let zip = buildZip([{ name: 'respaldo.json', blob: man, crc32: await crc32Blob(man) }, ...entradas]);
   if (contrasena) zip = await cifrar(zip, contrasena, { alAvanzar: alCifrar });
   return { zip, nombre: nombreRespaldo(fecha, !!contrasena), bytes: zip.size, proyectos: ps.length, cifrada: !!contrasena };
@@ -53,7 +54,7 @@ export async function leerRespaldo(file, { contrasena } = {}) {
   if (man.formato !== FORMATO_RESPALDO) throw error(`Formato de copia no reconocido: ${man.formato}`, 'NO_RESPALDO');
   const porNombre = new Map(ents.map((e) => [e.name, e]));
   for (const p of man.proyectos || []) if (!porNombre.has(p.archivo)) throw error(`Falta ${p.archivo} en la copia.`, 'ZIP_INVALIDO');
-  return { cifrada, exportado: man.exportado, proyectos: (man.proyectos || []).length, bytes: (man.proyectos || []).reduce((a, p) => a + (p.bytes || 0), 0), ajustes: normalizar(man.ajustes), _ents: porNombre, _man: man };
+  return { cifrada, exportado: man.exportado, proyectos: (man.proyectos || []).length, fuentes: Array.isArray(man.fuentes) ? man.fuentes.length : 0, bytes: (man.proyectos || []).reduce((a, p) => a + (p.bytes || 0), 0), ajustes: normalizar(man.ajustes), _ents: porNombre, _man: man };
 }
 
 /**
@@ -74,6 +75,8 @@ export async function importarTodo(fileOInfo, { conAjustes = false, alAvanzar, c
       throw error(`Se restauraron ${hechos} de ${r.proyectos} proyectos. Falló ${p.archivo}: ${x.message}`, x.code || 'ZIP_INVALIDO');
     }
   }
+  // Fuentes (bloque 16): se suman a la biblioteca; las que ya están (mismo id, DOI, ISBN o título y año) no se duplican.
+  const fu = Array.isArray(r._man.fuentes) ? await importarFuentes(r._man.fuentes, { conservarIds: true }) : { nuevas: 0 };
   if (conAjustes) await reemplazarAjustes(r.ajustes); // publica perfil:actualizado
-  return { proyectos: hechos, copias, bytes, ajustes: conAjustes };
+  return { proyectos: hechos, copias, bytes, ajustes: conAjustes, fuentes: fu.nuevas };
 }

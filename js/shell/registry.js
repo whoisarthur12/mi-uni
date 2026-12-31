@@ -34,7 +34,8 @@ export const HERRAMIENTAS = [
   { id: 'contador', nombre: 'Contador de palabras', desc: 'Palabras, páginas, tiempo de lectura y legibilidad.', icono: 'contador', categoria: 'Escritura',
     claves: ['contar', 'palabras', 'caracteres', 'páginas', 'límite', 'legibilidad', 'tiempo de lectura', 'exposición', 'oraciones', 'muletillas', 'word count'], estado: 'disponible', offline: true,
     cargar: () => import('../modules/contador/index.js') },
-  { id: 'citas', nombre: 'Citas y bibliografía', desc: 'APA 7 a partir de un DOI o un ISBN.', icono: 'citas', categoria: 'Escritura', claves: ['referencias', 'APA', 'fuentes', 'DOI', 'ISBN', 'libro', 'artículo'], estado: 'pronto' },
+  { id: 'citas', nombre: 'Citas y bibliografía', desc: 'Tus fuentes en APA 7, IEEE, MLA y más.', icono: 'citas', categoria: 'Escritura', claves: ['referencias', 'APA', 'IEEE', 'MLA', 'Vancouver', 'Chicago', 'Harvard', 'fuentes', 'DOI', 'ISBN', 'libro', 'artículo', 'BibTeX', 'RIS', 'Zotero', 'Mendeley'], estado: 'disponible', offline: true,
+    cargar: () => import('../modules/citas/index.js') },
   { id: 'portadas', nombre: 'Portadas', desc: 'Con los datos de tu perfil y tu curso.', icono: 'portada', categoria: 'Escritura', claves: ['carátula', 'caratula', 'portada', 'trabajo', 'perfil', 'curso', 'APA', 'Word', 'docx', 'logo'], estado: 'disponible', offline: true,
     cargar: () => import('../modules/portadas/index.js') },
 ];

@@ -41,7 +41,7 @@ SHA-256:
 - `LICENSE`: `b96ca8e1716f93449b480083c7510c18d129fa9afa4644d62c6347c06177ce30`
 
 ### Estilos y locales CSL — `js/vendor/csl/`
-Sin modificar, salvo `apa-es.csl` (derivado generado por `spikes/s5-citas/tools/make_apa_es.py`). Fuentes: https://github.com/citation-style-language/styles/tree/7fa488bd2f765eb161e93c7963838ee2c9c17fe5 y https://github.com/citation-style-language/locales/tree/21a175a1d84cc1792dd73f5a627de004fba5b207.
+Sin modificar, salvo `apa-es.csl` (derivado generado por `spikes/s5-citas/tools/make_apa_es.py`) y `apa6-es.csl` (derivado de `apa-6th-edition.csl`, generado por `tools/make_apa6_es.py`). Fuentes: https://github.com/citation-style-language/styles/tree/7fa488bd2f765eb161e93c7963838ee2c9c17fe5 y https://github.com/citation-style-language/locales/tree/21a175a1d84cc1792dd73f5a627de004fba5b207.
 
 | Archivo | SHA-256 |
 |---|---|

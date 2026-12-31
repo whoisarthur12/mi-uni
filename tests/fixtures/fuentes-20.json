@@ -1,0 +1,548 @@
+[
+ {
+  "id": "libro1",
+  "type": "book",
+  "title": "Cien años de soledad",
+  "author": [
+   {
+    "family": "García Márquez",
+    "given": "Gabriel"
+   }
+  ],
+  "issued": {
+   "date-parts": [
+    [
+     1967
+    ]
+   ]
+  },
+  "publisher": "Editorial Sudamericana",
+  "publisher-place": "Buenos Aires"
+ },
+ {
+  "id": "libro2",
+  "type": "book",
+  "title": "Metodología de la investigación",
+  "author": [
+   {
+    "family": "Hernández Sampieri",
+    "given": "Roberto"
+   },
+   {
+    "family": "Fernández Collado",
+    "given": "Carlos"
+   },
+   {
+    "family": "Baptista Lucio",
+    "given": "Pilar"
+   }
+  ],
+  "issued": {
+   "date-parts": [
+    [
+     2014
+    ]
+   ]
+  },
+  "edition": "6",
+  "publisher": "McGraw-Hill"
+ },
+ {
+  "id": "art1",
+  "type": "article-journal",
+  "title": "Nanometre-scale thermometry in a living cell",
+  "container-title": "Nature",
+  "volume": "500",
+  "issue": "7460",
+  "page": "54-58",
+  "DOI": "10.1038/nature12373",
+  "author": [
+   {
+    "family": "Kucsko",
+    "given": "G."
+   },
+   {
+    "family": "Maurer",
+    "given": "P. C."
+   }
+  ],
+  "issued": {
+   "date-parts": [
+    [
+     2013,
+     8
+    ]
+   ]
+  }
+ },
+ {
+  "id": "cap1",
+  "type": "chapter",
+  "title": "La educación en el Caribe",
+  "container-title": "Historia social del Caribe",
+  "editor": [
+   {
+    "family": "Moya Pons",
+    "given": "Frank"
+   }
+  ],
+  "author": [
+   {
+    "family": "Pérez",
+    "given": "Ana"
+   }
+  ],
+  "page": "45-78",
+  "publisher": "Ediciones Unicaribe",
+  "issued": {
+   "date-parts": [
+    [
+     2010
+    ]
+   ]
+  }
+ },
+ {
+  "id": "web1",
+  "type": "webpage",
+  "title": "Calendario académico",
+  "container-title": "Universidad Autónoma de Santo Domingo",
+  "URL": "https://uasd.edu.do/calendario",
+  "author": [
+   {
+    "literal": "Universidad Autónoma de Santo Domingo"
+   }
+  ]
+ },
+ {
+  "id": "tesis1",
+  "type": "thesis",
+  "genre": "Tesis de maestría",
+  "title": "Uso de energía solar en escuelas rurales",
+  "author": [
+   {
+    "family": "Suárez",
+    "given": "María"
+   }
+  ],
+  "publisher": "Pontificia Universidad Católica Madre y Maestra",
+  "issued": {
+   "date-parts": [
+    [
+     2021
+    ]
+   ]
+  }
+ },
+ {
+  "id": "inf1",
+  "type": "report",
+  "title": "Informe de desarrollo humano",
+  "author": [
+   {
+    "literal": "Programa de las Naciones Unidas para el Desarrollo"
+   }
+  ],
+  "publisher": "PNUD",
+  "issued": {
+   "date-parts": [
+    [
+     2022
+    ]
+   ]
+  },
+  "URL": "https://hdr.undp.org"
+ },
+ {
+  "id": "art2",
+  "type": "article-newspaper",
+  "title": "Aumenta la matrícula universitaria",
+  "container-title": "Diario Libre",
+  "author": [
+   {
+    "family": "Rodríguez",
+    "given": "Luis"
+   }
+  ],
+  "issued": {
+   "date-parts": [
+    [
+     2024,
+     3,
+     15
+    ]
+   ]
+  },
+  "URL": "https://www.diariolibre.com/ejemplo"
+ },
+ {
+  "id": "trad1",
+  "type": "book",
+  "title": "El mundo de Sofía",
+  "author": [
+   {
+    "family": "Gaarder",
+    "given": "Jostein"
+   }
+  ],
+  "translator": [
+   {
+    "family": "Baggethun",
+    "given": "Kirsti"
+   }
+  ],
+  "issued": {
+   "date-parts": [
+    [
+     1994
+    ]
+   ]
+  },
+  "publisher": "Siruela"
+ },
+ {
+  "id": "art3",
+  "type": "article-journal",
+  "title": "Aprendizaje en línea",
+  "container-title": "Revista de Educación",
+  "volume": "12",
+  "issue": "2",
+  "page": "1-20",
+  "author": [
+   {
+    "family": "López",
+    "given": "A."
+   },
+   {
+    "family": "Gómez",
+    "given": "B."
+   },
+   {
+    "family": "Díaz",
+    "given": "C."
+   },
+   {
+    "family": "Ruiz",
+    "given": "D."
+   }
+  ],
+  "issued": {
+   "date-parts": [
+    [
+     2020
+    ]
+   ]
+  },
+  "DOI": "10.1234/re.2020.12"
+ },
+ {
+  "id": "mag1",
+  "type": "article-magazine",
+  "author": [
+   {
+    "family": "Castillo",
+    "given": "Rosa"
+   }
+  ],
+  "title": "El auge de la agricultura urbana",
+  "container-title": "Revista Global",
+  "volume": "18",
+  "issue": "3",
+  "page": "22-27",
+  "issued": {
+   "date-parts": [
+    [
+     2023,
+     5
+    ]
+   ]
+  }
+ },
+ {
+  "id": "conf1",
+  "type": "paper-conference",
+  "author": [
+   {
+    "family": "Jiménez",
+    "given": "Pedro"
+   },
+   {
+    "family": "Ortiz",
+    "given": "Laura"
+   }
+  ],
+  "title": "Redes neuronales para la detección de plagas",
+  "container-title": "Actas del Congreso Dominicano de Ingeniería",
+  "event-title": "Congreso Dominicano de Ingeniería",
+  "page": "101-110",
+  "publisher": "INTEC",
+  "issued": {
+   "date-parts": [
+    [
+     2022
+    ]
+   ]
+  },
+  "DOI": "10.5555/cdi.2022.101"
+ },
+ {
+  "id": "enc1",
+  "type": "entry-encyclopedia",
+  "author": [
+   {
+    "literal": "Real Academia Española"
+   }
+  ],
+  "title": "Sostenible",
+  "container-title": "Diccionario de la lengua española",
+  "edition": "23",
+  "issued": {
+   "date-parts": [
+    [
+     2014
+    ]
+   ]
+  },
+  "URL": "https://dle.rae.es/sostenible",
+  "accessed": {
+   "date-parts": [
+    [
+     2026,
+     11,
+     20
+    ]
+   ]
+  }
+ },
+ {
+  "id": "vid1",
+  "type": "motion_picture",
+  "author": [
+   {
+    "literal": "Khan Academy Español"
+   }
+  ],
+  "title": "Introducción a la estadística",
+  "medium": "Video",
+  "issued": {
+   "date-parts": [
+    [
+     2019,
+     8,
+     12
+    ]
+   ]
+  },
+  "URL": "https://www.youtube.com/watch?v=ejemplo",
+  "publisher": "YouTube"
+ },
+ {
+  "id": "web2",
+  "type": "webpage",
+  "author": [
+   {
+    "literal": "Organización Mundial de la Salud"
+   }
+  ],
+  "title": "Obesidad y sobrepeso",
+  "container-title": "OMS",
+  "issued": {
+   "date-parts": [
+    [
+     2024,
+     3,
+     1
+    ]
+   ]
+  },
+  "URL": "https://www.who.int/es/news-room/fact-sheets/detail/obesity-and-overweight"
+ },
+ {
+  "id": "tesis2",
+  "type": "thesis",
+  "author": [
+   {
+    "family": "Batista",
+    "given": "Carlos"
+   }
+  ],
+  "title": "Impacto del turismo en Samaná",
+  "genre": "Tesis doctoral",
+  "publisher": "Universidad Autónoma de Santo Domingo",
+  "issued": {
+   "date-parts": [
+    [
+     2019
+    ]
+   ]
+  }
+ },
+ {
+  "id": "cap2",
+  "type": "chapter",
+  "author": [
+   {
+    "family": "Moya Pons",
+    "given": "Frank"
+   }
+  ],
+  "title": "La economía colonial",
+  "editor": [
+   {
+    "family": "Cassá",
+    "given": "Roberto"
+   }
+  ],
+  "container-title": "Historia general del pueblo dominicano",
+  "volume": "2",
+  "page": "115-160",
+  "publisher": "Academia Dominicana de la Historia",
+  "issued": {
+   "date-parts": [
+    [
+     2018
+    ]
+   ]
+  }
+ },
+ {
+  "id": "art4",
+  "type": "article-journal",
+  "author": [
+   {
+    "family": "Smith",
+    "given": "John"
+   },
+   {
+    "family": "Lee",
+    "given": "Anna"
+   },
+   {
+    "family": "Brown",
+    "given": "Tom"
+   },
+   {
+    "family": "García",
+    "given": "Luis"
+   },
+   {
+    "family": "Chen",
+    "given": "Wei"
+   },
+   {
+    "family": "Patel",
+    "given": "Ravi"
+   },
+   {
+    "family": "Rossi",
+    "given": "Marco"
+   },
+   {
+    "family": "Novak",
+    "given": "Eva"
+   },
+   {
+    "family": "Kim",
+    "given": "Ji"
+   },
+   {
+    "family": "Silva",
+    "given": "Ana"
+   },
+   {
+    "family": "Müller",
+    "given": "Hans"
+   },
+   {
+    "family": "Dubois",
+    "given": "Claire"
+   },
+   {
+    "family": "Tanaka",
+    "given": "Yuki"
+   },
+   {
+    "family": "Ivanov",
+    "given": "Igor"
+   },
+   {
+    "family": "Okafor",
+    "given": "Chidi"
+   },
+   {
+    "family": "Haddad",
+    "given": "Omar"
+   },
+   {
+    "family": "Nilsen",
+    "given": "Siri"
+   },
+   {
+    "family": "Costa",
+    "given": "Rui"
+   },
+   {
+    "family": "Pérez",
+    "given": "Elena"
+   },
+   {
+    "family": "Zhang",
+    "given": "Lei"
+   },
+   {
+    "family": "Ward",
+    "given": "Kate"
+   }
+  ],
+  "title": "Global trends in climate adaptation",
+  "container-title": "Nature Climate Change",
+  "volume": "13",
+  "page": "500-512",
+  "issued": {
+   "date-parts": [
+    [
+     2023
+    ]
+   ]
+  },
+  "DOI": "10.1038/s41558-023-00001-x"
+ },
+ {
+  "id": "libro3",
+  "type": "book",
+  "author": [
+   {
+    "family": "García Márquez",
+    "given": "Gabriel"
+   }
+  ],
+  "title": "El amor en los tiempos del cólera",
+  "publisher": "Oveja Negra",
+  "issued": {
+   "date-parts": [
+    [
+     1985
+    ]
+   ]
+  }
+ },
+ {
+  "id": "otro1",
+  "type": "article",
+  "author": [
+   {
+    "family": "Núñez",
+    "given": "Teresa"
+   }
+  ],
+  "title": "Guía de estudio de química orgánica",
+  "publisher": "PUCMM",
+  "issued": {
+   "date-parts": [
+    [
+     2021
+    ]
+   ]
+  }
+ }
+]
