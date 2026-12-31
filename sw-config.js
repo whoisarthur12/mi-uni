@@ -5,7 +5,7 @@
 
   // Subir SHELL_VERSION en cada publicación que cambie un archivo del shell (si no, los teléfonos
   // con la app instalada seguirían con la versión vieja hasta que se borre la caché).
-  const SHELL_VERSION = 18;
+  const SHELL_VERSION = 19;
   const PRECACHE_MODE = 'reload'; // salta la caché HTTP de Pages (max-age=600)
 
   const SHELL_FILES = [
@@ -202,6 +202,18 @@
           'js/vendor/pdfjs-6.5.438/pdf.min.mjs', 'js/vendor/pdfjs-6.5.438/pdf.worker.min.mjs',
           'js/vendor/pdfjs-6.5.438/wasm/jbig2.wasm', 'js/vendor/pdfjs-6.5.438/wasm/openjpeg.wasm', 'js/vendor/pdfjs-6.5.438/wasm/qcms_bg.wasm',
         ],
+      },
+    },
+    escaner: {
+      version: 1,
+      files: [
+        'js/modules/escaner/index.js',
+        'js/engines/escaner/vision.js', 'js/engines/escaner/escaner-worker.js', 'js/engines/pdf/motores.js', 'js/engines/pdf/output-guard.js',
+      ],
+      // Solo pdf-lib (unos 0,6 MB): la detección y el enderezado son JS propio (ADR-016), sin OpenCV.
+      assets: {
+        manifest: 'js/modules/escaner/assets.json',
+        files: ['js/vendor/cantoo-pdf-lib-2.11.1/pdf-lib.esm.min.js'],
       },
     },
     'imagenes-pdf': {

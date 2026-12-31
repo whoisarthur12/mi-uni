@@ -13,6 +13,8 @@ const D = {
   metadatos: 'M3.5 12.5V3.5h9l8 8-9 9z M8 8h.01',
   contador: 'M5 4.5h14v15H5z M8 8.5h8 M8 12h8 M8 15.5h4 M15 15.5h1',
   citas: 'M5 4.5h10.5A3.5 3.5 0 0119 8v12H8.5A3.5 3.5 0 015 16.5z M9 9h6 M9 13h6',
+  escaner: 'M4 8V4h4 M16 4h4v4 M20 16v4h-4 M8 20H4v-4 M7.5 7.5h9v9h-9z',
+  camara: 'M3.5 7.5h4l1.5-2.5h6l1.5 2.5h4v12h-17z M12 10a3.5 3.5 0 1 0 .01 0',
   portada: 'M6 2.5h12v19H6z M9 7.5h6 M9 11.5h6 M9 15.5h3',
   inicio: 'M3.5 10.5L12 3.5l8.5 7V20.5h-5.5v-6h-6v6H3.5z',
   proyectos: 'M3 6h6.5l2 2H21v12H3z',
