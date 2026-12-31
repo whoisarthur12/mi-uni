@@ -1,6 +1,6 @@
 # ADR-018: Corrector con nspell y el diccionario es_DO de RLA-ES
 
-- **Estado:** **propuesta, pendiente del dueño** (dependencias nuevas: INSTRUCTIONS §11 pide avisar antes de añadirlas).
+- **Estado:** **aceptada por el dueño** (31-dic-2026), opción A. Vendorizado en el bloque 21; VERSIONS.md y LICENSES.md al día.
 - **Contexto:** CONTEXT §9.7 prevé `nspell` en un worker con un diccionario Hunspell en español. El spike S4
   ([`spikes/s4-corrector/`](../../spikes/s4-corrector/README.md)) lo midió con la CSP de la app.
 

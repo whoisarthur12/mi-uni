@@ -1,6 +1,6 @@
 // Empaqueta nspell (CommonJS, MIT) en un solo módulo ES sin build: cada archivo queda envuelto en una función con un
 // `require` mínimo. Reproducible: mismo paquete de npm → mismo archivo. Uso:
-//   node empaquetar-nspell.mjs <carpeta de node_modules> <salida.mjs>
+//   node tools/empaquetar-nspell.mjs <carpeta de node_modules> <salida.mjs>
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, dirname, posix } from 'node:path';
 const [nm, salida] = process.argv.slice(2);
@@ -9,7 +9,7 @@ const recorrer = (dir) => { for (const f of readdirSync(dir)) { const p = join(d
 recorrer(join(nm, 'nspell/lib'));
 mods['is-buffer/index.js'] = readFileSync(join(nm, 'is-buffer/index.js'), 'utf8');
 const version = JSON.parse(readFileSync(join(nm, 'nspell/package.json'), 'utf8')).version;
-let out = `// nspell ${version} (MIT, © Titus Wormer) + is-buffer (MIT, © Feross Aboukhadijeh), empaquetados como módulo ES por\n// spikes/s4-corrector/tools/empaquetar-nspell.mjs. No editar a mano.\nconst M = {};\n`;
+let out = `// nspell ${version} (MIT, © Titus Wormer) + is-buffer (MIT, © Feross Aboukhadijeh), empaquetados como módulo ES por\n// tools/empaquetar-nspell.mjs. No editar a mano.\nconst M = {};\n`;
 for (const [k, src] of Object.entries(mods)) out += `M[${JSON.stringify(k)}] = function (module, exports, require) {\n${src}\n};\n`;
 out += `const cache = {};
 function resolver(desde, pedido) {

@@ -35,5 +35,17 @@ export const CREDITOS = [
   "version": "4.001 (paquete 5.3.0)",
   "licencia": "OFL-1.1",
   "motivo": "Tipografía de la interfaz (ADR-013)"
+ },
+ {
+  "paquete": "nspell (+ is-buffer 2.0.5)",
+  "version": "2.1.5",
+  "licencia": "MIT",
+  "motivo": "Corrector ortográfico (Hunspell en JS)"
+ },
+ {
+  "paquete": "Diccionario Hunspell es_DO (RLA-ES)",
+  "version": "2.9 (LibreOffice/dictionaries 79195b0)",
+  "licencia": "GPL-3.0-or-later (elegida de «GPL-3.0+ o LGPL-3.0+ o MPL-1.1+»)",
+  "motivo": "Palabras del español dominicano para el corrector"
  }
 ];
