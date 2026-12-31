@@ -10,6 +10,8 @@ Proyecto: **AGPL-3.0-only** (obligado por Ghostscript; ver `CONTEXT.md` §6).
 | Estilos y locales CSL | CC BY-SA 3.0 | Sí (datos con licencia propia; atribución y misma licencia en derivados) | `apa-es.csl` derivado de `apa.csl`, también CC BY-SA 3.0; ver `js/vendor/csl/README.md` |
 | `@cantoo/pdf-lib` 2.11.1 | MIT | Sí | Ver «Código fuente correspondiente» abajo |
 | pdf.js (`pdfjs-dist` 6.5.438) | Apache-2.0; wasm OpenJPEG (BSD-2), JBIG2 de PDFium (BSD-3), qcms (MIT) | Sí (Apache-2.0 compatible con AGPL-3.0) | Ver «Código fuente correspondiente» abajo; licencias de los wasm en `js/vendor/pdfjs-6.5.438/wasm/` |
+| nspell 2.1.5 + is-buffer 2.0.5 | MIT | Sí | Ver «Código fuente correspondiente» abajo |
+| Diccionario es_DO de RLA-ES 2.9 | GPL-3.0+ **o** LGPL-3.0+ **o** MPL-1.1+ (a elección): **se usa GPL-3.0-or-later** | Sí (GPL-3.0 y AGPL-3.0 son combinables, §13 de ambas) | Ver «Código fuente correspondiente» abajo |
 | Inter 4.001 (fuente) | SIL Open Font License 1.1 | Sí (la OFL permite incluirla en software de cualquier licencia; no se vende sola) | Ver «Código fuente correspondiente» abajo |
 
 ## Código fuente correspondiente (AGPL §6 y §13)
@@ -92,6 +94,38 @@ Archivos de `pdfjs-dist` 6.5.438 **sin modificar** (`build/pdf.min.mjs`, `build/
 | wasm/LICENSE_PDFJS_OPENJPEG | `717fc62da03292dbb4dd0c8280bd4ce7bb8550dcf31d772bc93455fb50313425` |
 | wasm/LICENSE_PDFJS_QCMS | `508a77d2e7b51d98adeed32648ad124b7b30241a8e70b2e72c99f92d8e5874d1` |
 | wasm/LICENSE_QCMS | `36d847ae882f6574ebc72f56a4f354e4f104fde4a584373496482e97d52d31bc` |
+
+### nspell — `js/vendor/nspell-2.1.5/` (ADR-018)
+`nspell.mjs` = los 19 archivos de `lib/` de `nspell` 2.1.5 y el `index.js` de `is-buffer` 2.0.5, **sin modificar**, envueltos
+en funciones con un `require` mínimo por `tools/empaquetar-nspell.mjs` (reproducible). Licencias en `LICENSE-nspell` y
+`LICENSE-is-buffer`.
+
+| Pieza | Fuente exacta | Verificación |
+|---|---|---|
+| nspell **2.1.5** | https://github.com/wooorm/nspell/tree/2.1.5 — tag `2.1.5`, commit `9f57ccdedb53f4e0b498db55474443dbbfc4bd8a`; npm `sha512-PSStyugKMiD9mHmqI/CR5xXrSIGejUXPlo88FBRq5Og1kO5QwQ5Ilu8D8O5I/SHpoS+mibpw6uKA8rd3vXd2Sg==` | El tag apunta al `gitHead` del paquete npm (comprobado con `git ls-remote`) |
+| is-buffer **2.0.5** | https://registry.npmjs.org/is-buffer/-/is-buffer-2.0.5.tgz — `sha512-i2R6zNFDwgEHJyQUtJEk0XFi1i0dPFn/oqjK3/vPCcDeJvW5NQ83V8QbicfF1SupOaB0h8ntgBC2YiE7dfyctQ==` | `npm view is-buffer@2.0.5 dist.integrity` |
+
+| Archivo | SHA-256 |
+|---|---|
+| nspell.mjs | `ee60b549e54ce1d5fce3ea770926c92cac6fd669d86d2785ee049f0f1472f16e` |
+| LICENSE-nspell | `ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d` |
+| LICENSE-is-buffer | `c7cc929b57080f4b9d0c6cf57669f0463fc5b39906344dfc8d3bc43426b30eac` |
+
+### Diccionario es_DO — `js/vendor/rla-es-2.9-es_DO/` (ADR-018)
+`es_DO.aff`, `es_DO.dic` y `LICENSE.md` de LibreOffice/dictionaries, **sin modificar**. Es el diccionario de RLA-ES
+(proyecto «Recursos lingüísticos abiertos del español») versión 2.9, variante República Dominicana. Se usa bajo
+GPL-3.0-or-later; los diccionarios Hunspell son a la vez su forma fuente.
+
+| Pieza | Fuente exacta | Verificación |
+|---|---|---|
+| es_DO 2.9 | https://github.com/LibreOffice/dictionaries/tree/79195b017e6d70151337856c59e7d13d311d6630/es (`description.xml` declara 2.9) | Archivos descargados de ese commit (`raw.githubusercontent.com`) |
+| Proyecto de origen | https://github.com/sbosio/rla-es | — |
+
+| Archivo | SHA-256 |
+|---|---|
+| es_DO.aff | `dc8213bb8fb08e51dd5869b348d873de23f89e3315656396ca3031fe1d7ffcea` |
+| es_DO.dic | `194293e1785b2a0ce9b8166cdc4164afebc1ef57db92305786b32350fcb13832` |
+| LICENSE.md | `2b70fd5cb8d3b34cc6ae322c969557a2270b99017594addb2531ef5ffd9e1b17` |
 
 ### Inter — `js/vendor/inter-4.001/` (ADR-013)
 `inter-latin-wght-normal.woff2`: subconjunto latino (U+0000–00FF y signos comunes) de la fuente variable Inter, eje `wght` 100–900, versión **4.001** (`git-66647c0bb`), **sin modificar**, tal como lo publica Fontsource. `OFL.txt` es la licencia del paquete.

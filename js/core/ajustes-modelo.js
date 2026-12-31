@@ -26,8 +26,11 @@ export const POR_DEFECTO = Object.freeze({
   region: { zonaHoraria: 'America/Santo_Domingo', idioma: 'es' },
   datos: { avisoRespaldoDias: 7, diagnostico: false, consultasExternas: true }, // diagnóstico local: opt-in (CONTEXT §8.8); consultas DOI/ISBN: se pueden apagar (§8.4)
   cursos: [], // materias del periodo (CONTEXT §9.0.a): { id, nombre, codigo, profesor, seccion, periodo, archivado }
+  diccionario: [], // diccionario personal del Corrector (CONTEXT §9.7): palabras que no se marcan como dudosas
 });
 export const MAX_CURSOS = 60;
+export const MAX_DICCIONARIO = 5000;
+const PALABRA = /^\p{L}+(?:['’-]\p{L}+)*$/u;
 const CAMPOS_CURSO = ['nombre', 'codigo', 'profesor', 'seccion', 'periodo'];
 const ID_CURSO = /^[A-Za-z0-9_-]{1,64}$/;
 
@@ -70,6 +73,8 @@ export function normalizar(entrada = {}) {
     datos: { avisoRespaldoDias: numero(d.avisoRespaldoDias, 1, 60, P.datos.avisoRespaldoDias, 1), diagnostico: d.diagnostico === true, consultasExternas: d.consultasExternas !== false },
     cursos: (Array.isArray(e.cursos) ? e.cursos : []).map(normalizarCurso).filter(Boolean)
       .filter((c, i, a) => a.findIndex((x) => x.id === c.id) === i).slice(0, MAX_CURSOS),
+    diccionario: [...new Set((Array.isArray(e.diccionario) ? e.diccionario : []).filter((w) => typeof w === 'string').map((w) => w.trim())
+      .filter((w) => w.length <= 40 && PALABRA.test(w)))].slice(0, MAX_DICCIONARIO),
   };
 }
 
@@ -77,7 +82,7 @@ export function normalizar(entrada = {}) {
 export function aplicarCambio(actual, cambio) {
   const a = normalizar(actual);
   const c = cambio || {};
-  return normalizar({ ...a, ...Object.fromEntries(['perfil', 'formato', 'region', 'datos'].map((k) => [k, { ...a[k], ...(c[k] || {}) }])), cursos: c.cursos ?? a.cursos });
+  return normalizar({ ...a, ...Object.fromEntries(['perfil', 'formato', 'region', 'datos'].map((k) => [k, { ...a[k], ...(c[k] || {}) }])), cursos: c.cursos ?? a.cursos, diccionario: c.diccionario ?? a.diccionario });
 }
 
 /** «24 de noviembre de 2026» en la zona horaria del perfil. */

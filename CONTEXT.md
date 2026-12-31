@@ -608,6 +608,8 @@ Se descarta la telemetría remota. En su lugar, un **registro local** pensado pa
 
 **Aceptación.** Un texto de 5.000 palabras se revisa en pocos segundos en el celular de referencia; las palabras añadidas al diccionario personal persisten; no se hace ninguna petición de red.
 
+**Hecho (bloque 21, ADR-018).** nspell 2.1.5 + es_DO de RLA-ES 2.9 (GPL-3.0-or-later) con una lista corta de dominicanismos; capa superpuesta sobre un `<textarea>`; sugerencias reordenadas por tildes y por sonido (seseo, yeísmo); diccionario personal dentro de los Ajustes (viaja en las copias); «ignorar una vez» es «Ignorar en este texto». También abre .pdf. Detalle y cifras en `docs/corrector.md`.
+
 ---
 
 ### 9.8 Contador y analizador de texto

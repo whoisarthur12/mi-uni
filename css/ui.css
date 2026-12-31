@@ -444,3 +444,27 @@ input[type=range] { width: 100%; min-height: 44px; accent-color: var(--tinta); }
 .salto-iguales { justify-self: center; font: inherit; font-style: italic; min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: var(--secundario); text-decoration: underline; cursor: pointer; }
 .cifras#cifras-comparar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 640px) { .cifras#cifras-comparar { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Corrector: textarea transparente sobre una capa con el mismo texto que subraya las dudas */
+.editor-corrector { position: relative; border-radius: var(--radio); background: var(--lienzo); }
+.capa-corrector, .editor-corrector textarea { margin: 0; padding: 12px 14px; border: 1px solid transparent; font: inherit; font-size: 1rem; line-height: 1.5; letter-spacing: normal; white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; tab-size: 4; box-sizing: border-box; }
+.capa-corrector { position: absolute; inset: 0; overflow: hidden; color: transparent; pointer-events: none; }
+.campo-texto .editor-corrector textarea { position: relative; display: block; width: 100%; min-height: 12rem; overflow: hidden; resize: none; background: transparent; border-color: var(--borde-campo); }
+.capa-corrector mark { color: transparent; background: transparent; border-radius: 2px; text-decoration: underline wavy var(--alerta-texto); text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-skip-ink: none; }
+.capa-corrector mark.actual { background: var(--alerta-fondo); }
+.capa-corrector mark.aviso-confusion { text-decoration: underline dotted var(--naranja); text-decoration-thickness: 2px; }
+.aviso-corrector { padding: 10px 12px; border-radius: var(--radio); background: var(--alerta-fondo); color: var(--alerta-texto); }
+.panel-duda { position: sticky; bottom: 76px; z-index: 3; display: grid; gap: 8px; min-width: 0; max-height: 46vh; overflow: auto; padding: 12px; border-radius: var(--radio-ventana); background: var(--tarjeta); box-shadow: var(--sombra-ventana); }
+.panel-duda > * { min-width: 0; margin: 0; }
+.panel-duda-cabeza { display: flex; align-items: center; gap: 8px; }
+.panel-duda-cabeza #pos-duda { white-space: nowrap; }
+.navegar-dudas { display: flex; gap: 6px; margin-left: auto; }
+.duda-palabra { flex: 1; min-width: 0; font-size: 1.2rem; font-weight: 600; margin: 0; overflow-wrap: anywhere; }
+#duda-contexto { overflow-wrap: anywhere; }
+.mas-duda summary { min-height: 44px; }
+.sugerencias { flex-wrap: wrap; }
+.fila-otra { display: flex; gap: 8px; align-items: center; }
+.fila-otra input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--borde-campo); border-radius: var(--radio); background: var(--lienzo); color: var(--tinta); font: inherit; }
+.lista-dudas { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.lista-dudas li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+.lista-dudas .enlace { min-height: 44px; }

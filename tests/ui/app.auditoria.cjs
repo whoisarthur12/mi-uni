@@ -62,6 +62,14 @@ module.exports = {
       await p.waitForSelector('#b-comparar');
       await p.fill('#texto-a', 'El gato come pescado.\nSegundo párrafo igual.'); await p.fill('#texto-b', 'La gata come pescado fresco.\nSegundo párrafo igual.');
       await p.click('#b-comparar'); await p.waitForSelector('#vista-comparar ins'); await p.check('#vista-lado'); await p.check('#solo-cambios'); await p.waitForSelector('.salto-iguales'); } },
+    { nombre: 'corrector-dudas', hash: '#/m/corrector', preparar: async (p) => {
+      await p.waitForSelector('#texto-corrector');
+      await p.fill('#texto-corrector', 'La fotosintesis es un proseso que tambien estudian en la UASD. Cogí la guagua y comí mangú.');
+      await p.waitForSelector('#panel-duda:not([hidden]) .sugerencia', { timeout: 30000 }); await p.click('summary:has-text("Más opciones")'); } },
+    { nombre: 'corrector-avisos', hash: '#/m/corrector', preparar: async (p) => {
+      await p.waitForSelector('#texto-corrector');
+      await p.fill('#texto-corrector', 'Va a haber examen, a ver si lo he hecho bien porque no sé por qué.'); await p.check('#avisos-confusion');
+      await p.waitForSelector('#lista-avisos li', { timeout: 30000 }); await p.click('summary:has-text("Tu diccionario")'); await p.uncheck('#avisos-confusion').catch(() => {}); } },
     { nombre: 'escaner-vacio', hash: '#/m/escaner', preparar: (p) => p.waitForSelector('#b-tomar') },
     ...(FX_ESC ? [{ nombre: 'escaner-esquinas', hash: '#/m/escaner', preparar: async (p) => {
       await p.waitForSelector('#b-elegir-fotos');
