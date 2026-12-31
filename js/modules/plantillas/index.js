@@ -3,7 +3,7 @@
 // horario en blanco puede traer tu horario fijado (Horarios).
 import { h } from '../../core/dom.js';
 import { diag, codigoDeError } from '../../core/diag.js';
-import { leer } from '../../core/db.js';
+import { leerHorarioFijado } from '../../core/horario-fijado.js';
 import { ajustes } from '../../core/ajustes.js';
 import { ventanaResultado } from '../../core/resultado.js';
 import { PLANTILLAS, PAPELES, COLORES_LINEA, GROSORES, MESES, normalizarParams, pagina, plantilla, nombreArchivo } from '../../engines/plantillas/catalogo.js';
@@ -12,13 +12,11 @@ import { crearPlantillaPdf } from '../../engines/pdf/plantillas.js';
 const CLAVE = 'mi-uni:plantillas';
 const NOMBRE_GROSOR = { fino: 'Fino', medio: 'Medio', grueso: 'Grueso' };
 
-/** Bloques del horario fijado en Horarios (para el horario en blanco), con sus colores. */
+/** Bloques del horario fijado en Horarios (contrato de core/horario-fijado.js), con sus colores. */
 async function horarioFijado() {
-  const st = await leer('ajustes', 'horarios').catch(() => null);
-  if (!st?.fijada || !Array.isArray(st.materias)) return null;
-  const [{ bloquesDe }, { color, normalizar }] = await Promise.all([import('../../engines/horario/generar.js'), import('../../engines/horario/modelo.js')]);
-  const n = normalizar(st); const bs = bloquesDe(n.materias, n.fijada);
-  return bs.length ? bs.map((b) => ({ ...b, fondo: color(b.color).fondo, borde: color(b.color).borde })) : null;
+  const bs = await leerHorarioFijado(); if (!bs) return null;
+  const { color } = await import('../../engines/horario/modelo.js');
+  return bs.map((b) => ({ ...b, fondo: color(b.color).fondo, borde: color(b.color).borde }));
 }
 
 /** Dibuja una página en un canvas (vista previa): mismas figuras que el PDF. */

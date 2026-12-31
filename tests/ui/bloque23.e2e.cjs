@@ -60,7 +60,10 @@ async function caso(n) {
     await paso('4 horario en blanco con el horario fijado en Horarios; planificador mensual de febrero de 2027', async () => {
       await p.evaluate(async () => { const { escribir } = await import('./js/core/db.js');
         await escribir('ajustes', 'horarios', { materias: [{ id: 'm1', nombre: 'Química', color: 'azul', secciones: [{ id: 's1', nombre: '01', bloques: [{ dia: 1, ini: 480, fin: 600, aula: 'Q-1' }] }] }], fijada: { m1: 's1' } }); });
-      await p.reload(); await p.waitForSelector('#previa-plantilla'); await p.click('[data-plantilla="horario"]');
+      // Plantillas no lee el almacén de Horarios: Horarios publica el contrato «horario-fijado» al entrar.
+      await p.evaluate(() => { location.hash = '#/m/horarios'; }); await p.waitForSelector('#semana-fijada');
+      await p.waitForFunction(async () => (await (await import('./js/core/db.js')).leer('ajustes', 'horario-fijado'))?.bloques?.length === 1);
+      await p.evaluate(() => { location.hash = '#/m/plantillas'; }); await p.waitForSelector('#previa-plantilla'); await p.click('[data-plantilla="horario"]');
       await p.waitForSelector('#con-horario'); const marcado = await p.isChecked('#con-horario');
       const pdfCon = await crear(); await foto('4-horario');
       await p.click('[data-plantilla="mensual"]'); await p.selectOption('#mes', '2'); await p.fill('#anio', '2027'); await p.dispatchEvent('#anio', 'change');
@@ -89,7 +92,7 @@ async function caso(n) {
 }
 
 (async () => {
-  await ctl('shellVersion=30&down=false');
+  await ctl('shellVersion=31&down=false');
   let mal = 0;
   for (const n of (process.argv[2] || 'chromium,firefox,webkit').split(',')) {
     const r = await caso(n);

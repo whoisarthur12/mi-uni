@@ -86,8 +86,12 @@ async function caso(n) {
       await p.reload(); await p.waitForSelector('#semana-fijada');
       const tras = { materias: await p.$$eval('#lista-materias details.materia', (x) => x.length), inicio: await p.inputValue('#sem-inicio') };
       const eventos = (ics.match(/BEGIN:VEVENT/g) || []).length;
+      // Contrato compartido (core/horario-fijado.js): solo los campos para dibujar, nada del estado interno.
+      const contrato = await p.evaluate(async () => (await (await import('./js/core/db.js')).leer('ajustes', 'horario-fijado')));
+      const camposOk = contrato?.v === 1 && contrato.bloques.every((b) => Object.keys(b).every((k) => ['dia', 'ini', 'fin', 'materia', 'codigo', 'color', 'seccion', 'profesor', 'aula'].includes(k)));
+      tras.contrato = { bloques: contrato?.bloques?.length, camposOk };
       return { sinFechas, eventos, png: `${ancho}x${alto}`, pdfKB: Math.round(pdf.length / 1024), tras,
-        bien: sinFechas === 'sem-inicio' && eventos >= 10 && /TZID=America\/Santo_Domingo/.test(ics) && /UNTIL=20270501T035959Z/.test(ics) && /\r\n/.test(ics) && ancho === 2000 && alto === 1360 && pdf.subarray(0, 5).toString() === '%PDF-' && pdf.length < 40000 && tras.materias === 6 && tras.inicio === '2027-01-11' };
+        bien: !!camposOk && contrato.bloques.length > 0 && sinFechas === 'sem-inicio' && eventos >= 10 && /TZID=America\/Santo_Domingo/.test(ics) && /UNTIL=20270501T035959Z/.test(ics) && /\r\n/.test(ics) && ancho === 2000 && alto === 1360 && pdf.subarray(0, 5).toString() === '%PDF-' && pdf.length < 40000 && tras.materias === 6 && tras.inicio === '2027-01-11' };
     });
     await paso('4 sin solución: explica qué materias siempre chocan', async () => {
       await p.evaluate(async () => { const { escribir } = await import('./js/core/db.js'); const { leer } = await import('./js/core/db.js'); const v = await leer('ajustes', 'horarios'); await escribir('ajustes', 'horarios-copia', v);
@@ -129,7 +133,7 @@ async function caso(n) {
 }
 
 (async () => {
-  await ctl('shellVersion=30&down=false');
+  await ctl('shellVersion=31&down=false');
   let mal = 0;
   for (const n of (process.argv[2] || 'chromium,firefox,webkit').split(',')) {
     const r = await caso(n);

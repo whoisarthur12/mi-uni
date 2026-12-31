@@ -140,7 +140,7 @@ async function caso(n, dirFotos, L) {
 (async () => {
   const dirFotos = fotos();
   const L = await import(path.join(RAIZ, 'js/vendor/cantoo-pdf-lib-2.11.1/pdf-lib.esm.min.js'));
-  await ctl('shellVersion=30&down=false');
+  await ctl('shellVersion=31&down=false');
   let mal = 0;
   for (const n of (process.argv[2] || 'chromium,firefox,webkit').split(',')) {
     const r = await caso(n, dirFotos, L);
