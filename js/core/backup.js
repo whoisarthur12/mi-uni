@@ -6,6 +6,7 @@
 // Restaurar: cada proyecto se importa con importarProyecto() (verificación trozo a trozo; si ya existe, copia).
 // Los ajustes de la copia reemplazan a los actuales solo si el usuario lo pide.
 import { crc32Blob, buildZip, readZip } from './zip.js';
+import { leerHorarioFijado, publicarHorarioFijado } from './horario-fijado.js';
 import { listarProyectos, exportarProyecto, importarProyecto } from './proyectos.js';
 import { listarFuentes, importarFuentes } from './fuentes.js';
 import { ajustes, cargarAjustes, reemplazarAjustes } from './ajustes.js';
@@ -31,7 +32,7 @@ export async function exportarTodo({ alAvanzar, contrasena, alCifrar } = {}) {
     alAvanzar?.(i + 1, ps.length);
   }
   const fecha = new Date();
-  const man = new Blob([JSON.stringify({ formato: FORMATO_RESPALDO, exportado: fecha.toISOString(), ajustes: ajustes(), proyectos: indice, fuentes: await listarFuentes(), horarios: (await leer('ajustes', 'horarios').catch(() => null)) || undefined }, null, 1)], { type: 'application/json' });
+  const man = new Blob([JSON.stringify({ formato: FORMATO_RESPALDO, exportado: fecha.toISOString(), ajustes: ajustes(), proyectos: indice, fuentes: await listarFuentes(), horarios: (await leer('ajustes', 'horarios').catch(() => null)) || undefined, horarioFijado: (await leerHorarioFijado()) || undefined }, null, 1)], { type: 'application/json' });
   let zip = buildZip([{ name: 'respaldo.json', blob: man, crc32: await crc32Blob(man) }, ...entradas]);
   if (contrasena) zip = await cifrar(zip, contrasena, { alAvanzar: alCifrar });
   return { zip, nombre: nombreRespaldo(fecha, !!contrasena), bytes: zip.size, proyectos: ps.length, cifrada: !!contrasena };
@@ -79,7 +80,11 @@ export async function importarTodo(fileOInfo, { conAjustes = false, alAvanzar, c
   // Fuentes (bloque 16): se suman a la biblioteca; las que ya están (mismo id, DOI, ISBN o título y año) no se duplican.
   const fu = Array.isArray(r._man.fuentes) ? await importarFuentes(r._man.fuentes, { conservarIds: true }) : { nuevas: 0 };
   // Materias y secciones del armador de horarios: con los ajustes, o si aquí no hay ninguna todavía.
-  if (r._man.horarios && typeof r._man.horarios === 'object' && Array.isArray(r._man.horarios.materias) && (conAjustes || !(await leer('ajustes', 'horarios').catch(() => null))?.materias?.length)) await escribir('ajustes', 'horarios', r._man.horarios); // el armador lo normaliza al abrirlo
+  if (r._man.horarios && typeof r._man.horarios === 'object' && Array.isArray(r._man.horarios.materias) && (conAjustes || !(await leer('ajustes', 'horarios').catch(() => null))?.materias?.length)) {
+    await escribir('ajustes', 'horarios', r._man.horarios); // el armador lo normaliza al abrirlo
+    // El contrato del horario fijado (para Plantillas). Las copias anteriores no lo traen: Horarios lo publica al abrirse.
+    await publicarHorarioFijado(r._man.horarioFijado || null);
+  }
   if (conAjustes) await reemplazarAjustes(r.ajustes); // publica perfil:actualizado
   return { proyectos: hechos, copias, bytes, ajustes: conAjustes, fuentes: fu.nuevas };
 }

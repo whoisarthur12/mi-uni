@@ -5,6 +5,7 @@ import { h } from '../../core/dom.js';
 import { confirmar } from '../../core/dialogo.js';
 import { diag, codigoDeError } from '../../core/diag.js';
 import { leer, escribir } from '../../core/db.js';
+import { publicarHorarioFijado } from '../../core/horario-fijado.js';
 import { ajustes } from '../../core/ajustes.js';
 import { runOnce } from '../../core/workers.js';
 import { elegirArchivos } from '../../core/files.js';
@@ -73,10 +74,14 @@ export default {
 
   async montar(zona) {
     let st = normalizar(await leer('ajustes', CLAVE).catch(() => null));
+    // Horarios fijados antes del contrato (SHELL ≤ 30): se publican al entrar.
+    if (st.fijada) publicarHorarioFijado(bloquesDe(st.materias, st.fijada)).catch(() => {});
     const estado = h('p.suave', { role: 'status' });
     const avisar = (t) => { estado.textContent = t; };
     let temporizador = 0, res = null, idx = 0, abiertas = new Set(), tarea = null;
-    const guardarYa = () => escribir('ajustes', CLAVE, st).catch((e) => avisar(`No se pudo guardar: ${e.message}`));
+    // Además del estado propio, publica el horario fijado en el contrato compartido (core/horario-fijado.js).
+    const guardarYa = () => Promise.all([escribir('ajustes', CLAVE, st), publicarHorarioFijado(st.fijada ? bloquesDe(st.materias, st.fijada) : null)])
+      .catch((e) => avisar(`No se pudo guardar: ${e.message}`));
     const guardar = () => { clearTimeout(temporizador); temporizador = setTimeout(guardarYa, 300); };
     // Al cerrar la pestaña o recargar dentro de los 300 ms, también se guarda.
     const alSalir = () => { if (temporizador) { clearTimeout(temporizador); temporizador = 0; guardarYa(); } };
