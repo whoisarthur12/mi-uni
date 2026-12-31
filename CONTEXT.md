@@ -737,7 +737,7 @@ Se descarta la telemetría remota. En su lugar, un **registro local** pensado pa
 
 **Aceptación.** Un documento Markdown de 15 diapositivas con imágenes, código y una fórmula se exporta a un PDF con el tamaño correcto y sin cortes; el HTML exportado funciona sin conexión.
 
-**Hecho (bloque 27), con dos cambios.** El PDF no se hace imprimiendo (iOS ignora `@page size`): sale vectorial con pdf-lib, del tamaño exacto (960 × 540 o 960 × 720 pt). Las fórmulas usan MathJax (ADR-021) en lugar de KaTeX. Hay un motor propio de Markdown → SVG, con vista previa en vivo, modo presentador y HTML autónomo; PPTX queda para después (ADR-022, pendiente del visto bueno del dueño). Detalle en `docs/presentaciones.md`.
+**Hecho (bloque 27), con dos cambios.** El PDF no se hace imprimiendo (iOS ignora `@page size`): sale vectorial con pdf-lib, del tamaño exacto (960 × 540 o 960 × 720 pt). Las fórmulas usan MathJax (ADR-021) en lugar de KaTeX. Hay un motor propio de Markdown → SVG, con vista previa en vivo, modo presentador y HTML autónomo; PPTX queda para después (ADR-022, aceptada). Detalle en `docs/presentaciones.md`.
 
 ---
 
@@ -754,7 +754,7 @@ Se descarta la telemetría remota. En su lugar, un **registro local** pensado pa
 
 **Aceptación.** Una fórmula compleja (integral con límites y fracciones) se crea desde el celular, se copia como LaTeX/PNG y se ve correcta en un documento externo.
 
-**Hecho (bloque 26), con un cambio.** MathLive choca con la CSP (`style=` en su marcado) y KaTeX exigiría `foreignObject` para el PNG. Por eso se usa MathJax 3.2.2, que da SVG de trazos y MathML en un worker sin red, con un editor propio de LaTeX con plantillas, casillas «⬚» y teclado de símbolos (ADR-021, pendiente del visto bueno del dueño). Detalle en `docs/ecuaciones.md`.
+**Hecho (bloque 26), con un cambio.** MathLive choca con la CSP (`style=` en su marcado) y KaTeX exigiría `foreignObject` para el PNG. Por eso se usa MathJax 3.2.2, que da SVG de trazos y MathML en un worker sin red, con un editor propio de LaTeX con plantillas, casillas «⬚» y teclado de símbolos (ADR-021, aceptada). Detalle en `docs/ecuaciones.md`.
 
 ---
 
@@ -762,7 +762,7 @@ Se descarta la telemetría remota. En su lugar, un **registro local** pensado pa
 
 - **Pantalla de inicio** con las herramientas agrupadas por categoría (**PDF**, **Documentos**, **Planificación**, **Visual**), un **buscador protagonista** (encuentra por nombre, descripción, palabras clave, sinónimos y categoría; también proyectos y documentos recientes), la sección **Mis proyectos** y accesos recientes. Regla: el usuario puede usar cualquier herramienta **sin crear un proyecto**; el proyecto se ofrece al terminar ("Guardar en un proyecto").
 - **Flujos conectados** (atajos entre módulos): "Escanear → Comprimir", "Convertir Office → Comprimir", "Portada → Unir con mi PDF", "Bibliografía → copiar a mi documento". Se implementan **pasando archivos por el núcleo** (no acoplando módulos).
-  - **Hecho (bloque 28).** `js/core/traspaso.js` es un buzón de una plaza, en memoria y con caducidad de 5 min. Toda ventana de «PDF listo» ofrece «Seguir con este PDF»: Comprimir y Unir, menos la herramienta de origen. Eso cubre Escanear → Comprimir, Portada → Unir y Unir ↔ Comprimir. «Bibliografía → copiar» ya existía en Citas. Office → Comprimir espera a la Fase 7 (ADR-023).
+  - **Hecho (bloque 28).** `js/core/traspaso.js` es un buzón de una plaza, en memoria y con caducidad de 5 min. Toda ventana de «PDF listo» ofrece «Seguir con este PDF»: Comprimir y Unir, menos la herramienta de origen. Eso cubre Escanear → Comprimir, Portada → Unir y Unir ↔ Comprimir. «Bibliografía → copiar» ya existía en Citas. Office → Comprimir llega con la Fase 7 (ADR-023, aceptada).
 - **Arrastrar y soltar** en escritorio; en móvil, selector de archivos y cámara. **Compartir** (`navigator.share`) cuando exista.
 - **Estados claros:** cargando, procesando (con barra de progreso y botón *Cancelar*), error (con causa y qué hacer), éxito (con resumen: tamaño, páginas, parámetros).
 - **Accesibilidad** (WCAG 2.1 AA como meta), teclado completo, contraste suficiente, objetivos táctiles ≥ 44 px, `lang="es"`.

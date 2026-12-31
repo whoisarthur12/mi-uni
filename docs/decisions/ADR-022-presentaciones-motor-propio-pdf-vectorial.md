@@ -1,8 +1,6 @@
 # ADR-022: Presentaciones con motor propio y PDF vectorial con pdf-lib, sin imprimir
 
-- **Estado:** **decidida con la delegación del dueño** («elige la opción más lógica», 31-dic-2026).
-  - **Pendiente de su visto bueno.**
-  - **Dos cambios sobre CONTEXT §9.14 que señalo:** el PDF no se hace imprimiendo, y las fórmulas usan MathJax en lugar de KaTeX.
+- **Estado:** **aceptada por el dueño** (31-dic-2026): PDF vectorial sin imprimir, MathJax en lugar de KaTeX, PPTX para después.
 
 ## Contexto
 CONTEXT §9.14 e INSTRUCTIONS 6.3 piden:

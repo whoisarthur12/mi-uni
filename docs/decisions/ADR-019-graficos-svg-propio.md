@@ -1,8 +1,6 @@
 # ADR-019: Gráficos con un motor SVG propio, sin Chart.js ni ECharts
 
-- **Estado:** **decidida con la delegación del dueño** («elige la opción más lógica», 31-dic-2026).
-  - **Pendiente de su visto bueno.** Si prefiere una librería, el cambio queda dentro de `js/engines/graficos/svg.js`:
-    la pantalla, la lectura de datos y la exportación no cambian.
+- **Estado:** **aceptada por el dueño** (31-dic-2026).
 - **Contradicción que se señala:**
   - CONTEXT §9.12 dice «Decidir en la Fase 0 entre Chart.js (PNG) y ECharts (SVG)» y el spike S9 lo iba a medir.
   - **S9 nunca se hizo** (`docs/fase0-resumen.md`: «Sin empezar»).

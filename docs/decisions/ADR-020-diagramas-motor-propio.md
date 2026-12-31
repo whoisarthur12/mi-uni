@@ -1,8 +1,6 @@
 # ADR-020: Diagramas con un motor propio (sin Mermaid ni markmap)
 
-- **Estado:** **decidida con la delegación del dueño** («elige la opción más lógica», 31-dic-2026).
-  - **Pendiente de su visto bueno.** Si se prefiere Mermaid, el cambio queda dentro de `js/engines/diagramas/`: la
-    pantalla y la exportación no cambian.
+- **Estado:** **aceptada por el dueño** (31-dic-2026).
 - **Contexto (CONTEXT §9.13 e INSTRUCTIONS 6.2):**
   - El documento nombra Mermaid y markmap.
   - Advierte que Mermaid es pesado y que el PNG puede fallar por `foreignObject`: Mermaid escribe las etiquetas como
