@@ -21,6 +21,7 @@ export const AYUDA = {
   plantillas: ['Elige la hoja: rayada, Cornell, cuadriculada, de puntos, milimetrada, semanal o mensual.', 'Ajusta el papel (Carta de serie), el color y el grosor de la línea.', 'Descarga el PDF e imprímelo al 100 % (sin «ajustar a la página»).'],
   graficos: ['Pega los datos desde Excel o Sheets, o importa un CSV.', 'Elige el tipo de gráfico, el título, los ejes y los colores.', 'Copia la imagen para pegarla en Word, o descárgala en PNG o SVG.'],
   ecuaciones: ['Escribe la fórmula en LaTeX o con los botones de plantillas; Tab salta a la siguiente casilla «⬚».', 'Mira la vista previa: los errores se explican en español.', 'Copia la imagen, el LaTeX o el MathML, o descarga PNG o SVG.'],
+  office: ['Elige el .docx, .xlsx o .pptx (o suéltalo en la pantalla).', 'Pulsa «Convertir a PDF»: se lee y se compone en el teléfono, sin internet si lo descargaste.', 'Revisa la vista previa y la lista de lo que cambió; descarga el PDF o sigue con «Comprimir».'],
   presentaciones: ['Escribe en Markdown: «---» separa diapositivas, «# » es el título, «- » una viñeta. Suelta imágenes en el texto.', 'Elige el tema y el formato; la portada puede salir sola con tu perfil.', '«Presentar» o «Modo presentador» (con notas y cronómetro), o exporta a PDF o HTML.'],
   diagramas: ['Elige qué dibujar: flujo, mapa mental o línea de tiempo.', 'Escríbelo como texto (cada línea, un paso o una idea); el diagrama se dibuja al instante.', 'Copia la imagen o descárgala en PNG, SVG o PDF, y guárdala en «Mis diagramas».'],
 };

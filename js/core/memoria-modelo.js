@@ -5,6 +5,8 @@
 export const MODELOS = {
   compresor: { initMB: 70, baseJobMB: 40, perInputMB: 1.9, safety: 1.5, topeMB: 500 },
   cajaPdf: { initMB: 0, baseJobMB: 0, perInputMB: 8, safety: 1, topeMB: 500 },
+  // Office → PDF (Bloque 29): Typst compilado + fuentes (~110 MB) y el documento descomprimido (imágenes) ×6.
+  office: { initMB: 110, baseJobMB: 30, perInputMB: 6, safety: 1.5, topeMB: 200 },
 };
 export const FRACCION_RAM = 1 / 3;             // INSTRUCTIONS §2: no superar ~1/3 de la RAM
 export const RAM_SUPUESTA_GB = { movil: 3, escritorio: 4 }; // sin navigator.deviceMemory (Safari, Firefox)
