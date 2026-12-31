@@ -5,7 +5,7 @@
 
   // Subir SHELL_VERSION en cada publicación que cambie un archivo del shell (si no, los teléfonos
   // con la app instalada seguirían con la versión vieja hasta que se borre la caché).
-  const SHELL_VERSION = 25;
+  const SHELL_VERSION = 26;
   const PRECACHE_MODE = 'reload'; // salta la caché HTTP de Pages (max-age=600)
 
   const SHELL_FILES = [
@@ -198,6 +198,12 @@
       ],
       // pdf-lib para el PDF del horario (unos 0,6 MB). El PNG y el .ics no necesitan nada más.
       assets: { manifest: 'js/modules/horarios/assets.json', files: ['js/vendor/cantoo-pdf-lib-2.11.1/pdf-lib.esm.min.js'] },
+    },
+    ecuaciones: {
+      version: 1,
+      files: ['js/modules/ecuaciones/index.js', 'js/engines/ecuaciones/cliente.js', 'js/engines/ecuaciones/ecuaciones-worker.js', 'js/engines/ecuaciones/render.js', 'js/engines/ecuaciones/plantillas.js'],
+      // MathJax 3.2.2 (ADR-021): 1,89 MB, 622 KB gzip; solo si se usa la herramienta.
+      assets: { manifest: 'js/modules/ecuaciones/assets.json', files: ['startup.js', 'core.js', 'liteDOM.js', 'tex-full.js', 'svg.js', 'svg-fuente-tex.js', 'LICENSE'].map((f) => `js/vendor/mathjax-3.2.2/${f}`) },
     },
     diagramas: {
       version: 1,
