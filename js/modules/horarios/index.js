@@ -78,7 +78,10 @@ export default {
     let temporizador = 0, res = null, idx = 0, abiertas = new Set(), tarea = null;
     const guardarYa = () => escribir('ajustes', CLAVE, st).catch((e) => avisar(`No se pudo guardar: ${e.message}`));
     const guardar = () => { clearTimeout(temporizador); temporizador = setTimeout(guardarYa, 300); };
-    limpiar.push(() => { if (temporizador) { clearTimeout(temporizador); guardarYa(); } tarea?.abort(); });
+    // Al cerrar la pestaña o recargar dentro de los 300 ms, también se guarda.
+    const alSalir = () => { if (temporizador) { clearTimeout(temporizador); temporizador = 0; guardarYa(); } };
+    addEventListener('pagehide', alSalir);
+    limpiar.push(() => { alSalir(); removeEventListener('pagehide', alSalir); tarea?.abort(); });
     // Cualquier cambio en las materias deja viejas las opciones generadas.
     const cambio = () => { guardar(); if (res) { res = null; pintarOpciones(); avisoViejas.hidden = false; } };
 

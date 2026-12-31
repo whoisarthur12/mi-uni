@@ -130,7 +130,7 @@ async function caso(n, fx) {
 }
 
 (async () => {
-  const fx = await fixtures(); await ctl('shellVersion=23&down=false');
+  const fx = await fixtures(); await ctl('shellVersion=24&down=false');
   let mal = 0;
   for (const n of (process.argv[2] || 'chromium,firefox,webkit').split(',')) {
     const r = await caso(n, fx);

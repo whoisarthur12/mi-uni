@@ -526,3 +526,18 @@ input[type=range] { width: 100%; min-height: 44px; accent-color: var(--tinta); }
 .opciones-plantilla .segmentos { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
 .marco-plantilla { display: flex; justify-content: center; padding: 16px 8px; border-radius: var(--radio); background: var(--control); }
 .previa-plantilla { display: block; max-width: 100%; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.18); }
+
+/* Gráficos (bloque 24) */
+#datos-grafico { width: 100%; min-height: 9rem; padding: 12px; border: 1px solid var(--borde-campo); border-radius: 12px; background: var(--tarjeta); color: var(--tinta); font: 0.875rem/1.45 ui-monospace, Menlo, Consolas, monospace; resize: vertical; }
+#datos-grafico::placeholder { color: var(--secundario); opacity: 1; font-family: inherit; }
+.segmentos.dos, .segmentos.auto { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.segmentos.dos button, .segmentos.auto button { padding: 0 8px; font-size: 0.9375rem; }
+.tipos-grafico { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.chip-tipo { min-height: 44px; padding: 0 14px; border: 1px solid var(--regla); border-radius: 9999px; background: var(--tarjeta); color: var(--tinta); font: inherit; cursor: pointer; }
+.chip-tipo[aria-checked="true"] { border-color: var(--tinta); background: var(--tinta); color: var(--lienzo); }
+.series-grafico { margin: 0; padding: 4px 0 8px; border: 0; }
+.series-grafico legend { padding: 12px 0 4px; }
+.marco-grafico { padding: 8px; border-radius: var(--radio); background: var(--control); }
+.previa-grafico { display: block; width: 100%; height: auto; border-radius: 6px; background: #ffffff; }
+.exportar-grafico { margin-top: 12px; }
+.exportar-grafico .acciones-fila { padding-bottom: 12px; }

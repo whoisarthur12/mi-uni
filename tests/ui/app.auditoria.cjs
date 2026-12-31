@@ -75,6 +75,11 @@ module.exports = {
     { nombre: 'plantillas-rayada', hash: '#/m/plantillas', preparar: async (p) => { await p.waitForSelector('#previa-plantilla'); await p.click('summary:has-text("Márgenes, color y grosor")'); } },
     { nombre: 'plantillas-horario', hash: '#/m/plantillas', preparar: async (p) => {
       await p.waitForSelector('#previa-plantilla'); await p.click('[data-plantilla="horario"]'); await p.click('#b-crear-plantilla'); await p.waitForSelector('#t-res-plantilla'); } },
+    { nombre: 'graficos-datos', hash: '#/m/graficos', preparar: async (p) => {
+      await p.waitForSelector('#datos-grafico'); await p.fill('#datos-grafico', 'Mes\tVentas\nEnero\t1,500\nFebrero\t2,300\n');
+      await p.waitForSelector('#nota-decimal'); await p.click('summary:has-text("Estilo y tamaño")'); } },
+    { nombre: 'graficos-exportar', hash: '#/m/graficos', preparar: async (p) => {
+      await p.waitForSelector('#datos-grafico'); await p.click('#b-ejemplo'); await p.click('#tabla-grafico summary'); await p.click('#b-png-grafico'); await p.waitForSelector('#t-res-grafico-png'); } },
     { nombre: 'corrector-dudas', hash: '#/m/corrector', preparar: async (p) => {
       await p.waitForSelector('#texto-corrector');
       await p.fill('#texto-corrector', 'La fotosintesis es un proseso que tambien estudian en la UASD. Cogí la guagua y comí mangú.');
