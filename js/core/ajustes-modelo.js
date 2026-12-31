@@ -3,9 +3,11 @@
 // No se guardan documentos de identidad ni datos financieros. Nada sale del dispositivo.
 
 export const ESTILOS_CITA = [
-  { id: 'apa', nombre: 'APA 7 (en español, provisional)' },
+  { id: 'apa', nombre: 'APA 7.ª edición (español)' },
+  { id: 'apa-en', nombre: 'APA 7th edition (inglés)' },
+  { id: 'apa6', nombre: 'APA 6.ª edición (español)' },
   { id: 'ieee', nombre: 'IEEE' },
-  { id: 'mla', nombre: 'MLA' },
+  { id: 'mla', nombre: 'MLA 9.ª edición' },
   { id: 'chicago', nombre: 'Chicago (autor-fecha)' },
   { id: 'harvard', nombre: 'Harvard' },
   { id: 'nlm', nombre: 'Vancouver / NLM' },
