@@ -79,11 +79,14 @@ export default {
     const opciones = h('div', { id: 'opciones-grafico' });
     const tipos = h('div.tipos-grafico', { role: 'radiogroup', 'aria-label': 'Tipo de gráfico' });
     let abierto = false;
-    const cambiar = (c, repintar = false) => { op = { ...op, ...c }; recordar(); if (repintar) pintarOpciones(); else marcar(); dibujar(); };
+    // Las elecciones (tipo, escala, casillas) se guardan al instante: con la espera de recordar(), recargar justo después
+    // las perdía (bloque24, 1 de cada 3 corridas en Chromium). Solo lo que se escribe espera.
+    const guardarAhora = () => { pendienteDesde ||= Date.now(); guardarYa(); };
+    const cambiar = (c, repintar = false, { escribiendo = false } = {}) => { op = { ...op, ...c }; if (escribiendo) recordar(); else guardarAhora(); if (repintar) pintarOpciones(); else marcar(); dibujar(); };
     const marcar = () => { for (const b of zona.querySelectorAll('[data-op]')) b.setAttribute('aria-checked', String(String(op[b.dataset.op]) === b.dataset.valor)); };
     const seg = (clave, etiqueta, valores) => h('div.campo', {}, h('span', { id: `et-${clave}` }, etiqueta),
       h('div.segmentos.auto', { role: 'radiogroup', 'aria-labelledby': `et-${clave}` }, ...valores.map(([v, t]) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(String(op[clave]) === String(v)), 'data-op': clave, 'data-valor': String(v), on: { click: () => cambiar({ [clave]: v }) } }, t))));
-    const texto1 = (id, etiqueta, clave, ayuda) => { const i = h('input', { id, type: 'text', maxlength: 120, value: op[clave], on: { input: () => cambiar({ [clave]: i.value }) } }); return h('label.campo', { for: id }, h('span', {}, etiqueta, ayuda ? h('span.suave', {}, ` ${ayuda}`) : ''), i); };
+    const texto1 = (id, etiqueta, clave, ayuda) => { const i = h('input', { id, type: 'text', maxlength: 120, value: op[clave], on: { input: () => cambiar({ [clave]: i.value }, false, { escribiendo: true }) } }); return h('label.campo', { for: id }, h('span', {}, etiqueta, ayuda ? h('span.suave', {}, ` ${ayuda}`) : ''), i); };
     const check = (id, t, clave) => { const i = h('input', { id, type: 'checkbox', checked: !!op[clave], on: { change: () => cambiar({ [clave]: i.checked }) } }); return h('label.opcion-check', { for: id }, i, h('span', {}, t)); };
     tipos.replaceChildren(...TIPOS.map((t) => h('button.chip-tipo', { type: 'button', role: 'radio', 'aria-checked': String(op.tipo === t.id), 'data-op': 'tipo', 'data-valor': t.id, on: { click: () => cambiar({ tipo: t.id }, true) } }, t.nombre)));
     function pintarOpciones() {

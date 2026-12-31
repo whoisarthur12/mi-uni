@@ -737,6 +737,8 @@ Se descarta la telemetría remota. En su lugar, un **registro local** pensado pa
 
 **Aceptación.** Un documento Markdown de 15 diapositivas con imágenes, código y una fórmula se exporta a un PDF con el tamaño correcto y sin cortes; el HTML exportado funciona sin conexión.
 
+**Hecho (bloque 27), con dos cambios.** El PDF no se hace imprimiendo (iOS ignora `@page size`): sale vectorial con pdf-lib, del tamaño exacto (960 × 540 o 960 × 720 pt). Las fórmulas usan MathJax (ADR-021) en lugar de KaTeX. Hay un motor propio de Markdown → SVG, con vista previa en vivo, modo presentador y HTML autónomo; PPTX queda para después (ADR-022, pendiente del visto bueno del dueño). Detalle en `docs/presentaciones.md`.
+
 ---
 
 ### 9.15 Editor de ecuaciones

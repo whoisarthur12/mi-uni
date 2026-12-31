@@ -52,7 +52,7 @@ async function caso(n) {
         if (t === 'dispersion' ? !/eje X debe tener números/.test(out[t]) : /No hay|no tienen|debe/.test(out[t])) bien = false;
       }
       const abierto = await p.$eval('details.plegable:has(#con-etiquetas)', (e) => e.open);
-      await p.click('[data-op="tipo"][data-valor="barras"]'); await previaLista(); await foto('3-tipos');
+      await p.click('[data-op="tipo"][data-valor="barras"]'); await p.waitForSelector('#b-png-grafico', { state: 'visible' }); await previaLista(); await foto('3-tipos');
       return { ...out, abierto, bien: bien && abierto };
     });
     await paso('4 exportar PNG a 2× y 3× (nítido), SVG vectorial; se recuerda al recargar', async () => {
@@ -93,7 +93,7 @@ async function caso(n) {
 }
 
 (async () => {
-  await ctl('shellVersion=26&down=false');
+  await ctl('shellVersion=27&down=false');
   let mal = 0;
   for (const n of (process.argv[2] || 'chromium,firefox,webkit').split(',')) {
     const r = await caso(n);

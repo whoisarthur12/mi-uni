@@ -1,6 +1,6 @@
 {
  "module": "diagramas",
- "version": 1,
+ "version": 2,
  "files": [
   {
    "path": "../../vendor/cantoo-pdf-lib-2.11.1/pdf-lib.esm.min.js",
