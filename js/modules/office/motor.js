@@ -1,7 +1,7 @@
 // Motor de Office → PDF en la página (ADR-023): dos pasadas en workers nuevos (leer el documento; componer con
 // Typst). Entre medias la página trae SOLO las fuentes que el documento usa (y la de emojis si hace falta) y el
 // WASM ya compilado: el worker no tiene red.
-import { runOnce, compileWasm } from '../../core/workers.js';
+import { runOnce, compileWasm, olvidarWasm } from '../../core/workers.js';
 import { fetchLocal } from '../../core/net-guard.js';
 import { FAMILIAS, ARCHIVO_EMOJI } from '../../engines/office/fuentes.js';
 
@@ -57,3 +57,6 @@ export async function convertir(archivo, nombre, { signal, alAvanzar = () => {},
     { transfer: [...fuentes, ...Object.values(leido.archivos)], signal, name: 'office-typst' });
   return { pdf: new Uint8Array(r.pdf), tipo: leido.tipo, avisos, sustituciones: leido.sustituciones, cifras: leido.cifras, ms: Math.round(performance.now() - t0) };
 }
+
+/** Al salir de la herramienta: suelta Typst compilado (~150 MB en Chromium) para no cargarlo en las demás. */
+export function soltarMotor() { olvidarWasm(WASM); }

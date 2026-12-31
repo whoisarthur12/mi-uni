@@ -18,14 +18,17 @@ del dispositivo. Decisión: **ADR-023** (revisión aprobada: lector propio + Typ
 6. **Avisar.** La lista «Qué cambió respecto a Office» enseña las fuentes sustituidas y lo que no se dibuja.
 7. **Seguir.** «Seguir con este PDF» lleva a Comprimir o Unir.
 
-**Memoria (ADR-003).** El modelo `office` en `memoria-modelo.js` es una **estimación** (falta medirlo en el iPhone del
-dueño). Usa:
-- 110 MB de arranque, por Typst y las fuentes;
-- 30 MB por trabajo;
-- 6 veces el tamaño del archivo;
-- un margen de 1,5.
-
-En un iPhone con 3 GB supuestos, el aviso empieza en 34 MB y el bloqueo (con «Intentar de todos modos») en 90 MB. La pestaña que se cierra a mitad enseña el límite al dispositivo.
+**Memoria (ADR-003), medida en la Fase 8.**
+- **Pico en Chromium:** +202–230 MB sobre la pantalla abierta, con documentos de 9–39 KB. Casi todo es Typst compilado
+  (28 MB de WASM) y las fuentes.
+- **Modelo `office`:** 200 MB de arranque, 30 MB por trabajo, 6 × el tamaño del archivo (provisional, falta un Word
+  con muchas imágenes) y un margen de 1,5.
+- **Límites resultantes:**
+  - iPhone con 3 GB supuestos: aviso desde 18 MB y bloqueo (con «Intentar de todos modos») desde 75 MB;
+  - escritorio: 37 MB y 113 MB.
+- **Al salir de la herramienta** se suelta Typst compilado (unos 40 MB menos medidos). Volver a entrar lo recompila
+  desde la caché, en ~1 s.
+- **Si la pestaña se cierra a mitad**, el dispositivo aprende su límite.
 
 ## Descarga
 | Pieza | Bruto | gzip | Cuándo |
