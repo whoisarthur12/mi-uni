@@ -1,7 +1,7 @@
 # ADR-016: Escáner sin OpenCV.js (detección y perspectiva en JS propio)
 
-- **Estado:** **propuesta, pendiente del dueño** (31-dic-2026). Se aparta de CONTEXT §5 y §9.2, que nombran
-  «OpenCV.js (o una librería construida sobre él)».
+- **Estado:** **aceptada por el dueño** (31-dic-2026): opción A. CONTEXT §5 y §9.2 e INSTRUCTIONS Fase 4 ya lo dicen.
+  Se reabre con la opción B solo si las fotos reales dan una tasa de aciertos baja.
 - **Contexto:** el spike S2 ([`spikes/s2-escaner/`](../../spikes/s2-escaner/README.md)) midió las dos vías con 16 fotos
   sintéticas de 12 MP y la CSP de la app.
 
@@ -30,5 +30,5 @@ OpenCV.js (`@techstark/opencv-js` 5.0.0, 13,3 MB) **no arranca con nuestra CSP**
 
 ## Consecuencias
 - Ninguna dependencia nueva y nada que vendorizar. La descarga sin conexión del módulo pesa decenas de KB, no 13 MB.
-- CONTEXT §5 y §9.2 se actualizan para decir «detección propia en JS (ADR-016)» **cuando el dueño apruebe**.
+- CONTEXT §5 y §9.2 dicen ya «detección propia en JS (ADR-016)».
 - Pendiente de dispositivo: la memoria en el iPhone y 10 fotos reales.

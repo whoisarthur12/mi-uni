@@ -1,8 +1,7 @@
 # S2: Escáner (detección de la hoja y corrección de perspectiva)
 
-**Veredicto: ⚠️ viable sin OpenCV, con condiciones.** Hay una propuesta de cambio en
-[ADR-016](../../docs/decisions/ADR-016-escaner-sin-opencv.md), **pendiente del dueño**: CONTEXT §9.2 y §5 nombran
-OpenCV.js, y este spike propone no usarlo.
+**Veredicto: ⚠️ viable sin OpenCV, con condiciones.** [ADR-016](../../docs/decisions/ADR-016-escaner-sin-opencv.md)
+**aprobado** (31-dic-2026): detección propia en JS. Pendientes: 10 fotos reales y la memoria en el iPhone.
 
 ## Pregunta
 INSTRUCTIONS Fase 0 pide medir sobre 10 fotos para el Escáner:
@@ -80,6 +79,6 @@ INSTRUCTIONS Fase 0 pide medir sobre 10 fotos para el Escáner:
   en las pruebas. Se valorará con las fotos reales.
 
 ## Para el dueño
-1. **Decidir ADR-016:** detección propia sin OpenCV (recomendado) o compilar OpenCV a medida.
+1. ~~Decidir ADR-016~~: aprobada la detección propia.
 2. **10 fotos reales** de páginas de un libro o cuaderno sobre tu mesa, tomadas con el iPhone. Van a `tests/real/`,
    nunca al repo, y se usan por alias.
