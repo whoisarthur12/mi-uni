@@ -1,6 +1,6 @@
 {
  "module": "compresor",
- "version": 2,
+ "version": 3,
  "files": [
   {
    "path": "../../vendor/ghostpdl-wasm-1.1.0/gs.js",

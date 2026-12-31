@@ -80,6 +80,7 @@ module.exports = {
       await p.waitForSelector('#nota-decimal'); await p.click('summary:has-text("Estilo y tamaño")'); } },
     { nombre: 'graficos-exportar', hash: '#/m/graficos', preparar: async (p) => {
       await p.waitForSelector('#datos-grafico'); await p.click('#b-ejemplo'); await p.click('#tabla-grafico summary'); await p.click('#b-png-grafico'); await p.waitForSelector('#t-res-grafico-png'); } },
+    { nombre: 'ayuda-compresor', hash: '#/m/compresor', preparar: async (p) => { await p.click('details.ayuda-modulo > summary'); } },
     { nombre: 'presentaciones', hash: '#/m/presentaciones', preparar: async (p) => { await p.waitForSelector('#previa-pres[src^="blob:"]', { timeout: 30000 }); await p.click('.plegable > summary'); } },
     { nombre: 'presentaciones-presentador', hash: '#/m/presentaciones', preparar: async (p) => { await p.waitForSelector('#previa-pres[src^="blob:"]', { timeout: 30000 }); await p.click('#b-presentador'); await p.waitForSelector('#presentador[open]'); await p.keyboard.press('ArrowRight'); } },
     { nombre: 'ecuaciones', hash: '#/m/ecuaciones', preparar: async (p) => { await p.waitForSelector('#previa-ecuacion[src^="blob:"]', { timeout: 30000 }); await p.waitForSelector('#teclado-ecuacion img[src^="blob:"]'); } },

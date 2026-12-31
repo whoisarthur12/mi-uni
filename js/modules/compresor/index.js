@@ -5,6 +5,8 @@ import { confirmar, pedirTexto } from '../../core/dialogo.js';
 import { clasificarEntrada, marcarTrabajo, cierreAnterior } from '../../core/memoria.js';
 import { diag, codigoDeError } from '../../core/diag.js';
 import { zonaSoltar, guardarArchivo, puedeElegirDondeGuardar, puedeCompartir, compartirArchivos, comoArchivo } from '../../core/files.js';
+import { seguirCon } from '../../core/resultado.js';
+import { recoger } from '../../core/traspaso.js';
 import { elegirPdfDeProyecto, guardarEnProyectoUI } from '../../core/elegir-proyecto.js';
 import { diagnosticarPdf, pintarPagina, cifradoPorPropietario } from '../../engines/pdf/motores.js';
 import { analizar, comprimir } from './motor.js';
@@ -186,7 +188,7 @@ export default {
           h('p.cifra', {}, h('span.suave.tachado', {}, fmtMB(r.original)), icono('flecha', { tam: 20 }), h('span.sr', {}, 'ahora pesa'), ` ${fmtMB(total)}`),
           h('p.suave', {}, `${Math.round((1 - total / r.original) * 100)} % más liviano. ${varias ? `${r.archivos.length} archivos con` : 'Tiene'} las mismas ${r.paginas} páginas que el original.${modo.tipo === 'objetivo' ? (cumple ? ` Cumple la meta de ${fmtMB(modo.objetivo)}.` : '') : ''}`),
           r.efectos.length ? h('ul.efectos', {}, ...r.efectos.map((t) => h('li', {}, t))) : '',
-          acciones,
+          acciones, seguirCon(blobs.map((b, i) => comoArchivo(b, nombres[i])), 'compresor'),
           h('p.suave.pequeno', {}, `${r.pasadas} ${r.pasadas === 1 ? 'pasada' : 'pasadas'} en ${(r.ms / 1000).toLocaleString('es', { maximumFractionDigits: 1 })} s. Tu archivo original no se modificó.`),
         )), comparar);
       resultado.querySelector('.ventana').focus();
@@ -231,5 +233,8 @@ export default {
       elegir, contArchivo, avisos, progreso, resultado, opciones, entrada,
       h('div.estado-fijo', {}, estado),
     );
+    // Flujo conectado (Escanear → Comprimir, Portada → …): llega un PDF de otra herramienta.
+    const llegado = recoger('compresor');
+    if (llegado?.archivos[0]) { const f = llegado.archivos[0]; await cargar(f, f.name || 'documento.pdf'); }
   },
 };

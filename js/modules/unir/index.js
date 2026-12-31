@@ -10,6 +10,8 @@ import { clasificarEntrada, marcarTrabajo } from '../../core/memoria.js';
 import { MODELOS } from '../../core/memoria-modelo.js';
 import { diag, codigoDeError } from '../../core/diag.js';
 import { elegirArchivos, zonaSoltar, guardarArchivo, puedeElegirDondeGuardar, puedeCompartir, compartirArchivos, comoArchivo, aceptaArchivo } from '../../core/files.js';
+import { seguirCon } from '../../core/resultado.js';
+import { recoger } from '../../core/traspaso.js';
 import { elegirPdfDeProyecto, guardarEnProyectoUI } from '../../core/elegir-proyecto.js';
 import { abrirVista } from '../../engines/pdf/motores.js';
 import { crearEditor } from '../../engines/pdf/editor.js';
@@ -289,7 +291,8 @@ export default {
             puedeElegirDondeGuardar() ? h('button.pildora.pildora-sec', { type: 'button', on: { click: async () => { if ((await guardarArchivo(blob, nombre)) === 'guardado') avisar('Guardado donde elegiste.'); } } }, 'Guardar en…') : '',
             puedeCompartir([archivo]) ? h('button.pildora.pildora-sec', { type: 'button', on: { click: () => compartirArchivos([archivo], { titulo: nombre }) } }, 'Compartir') : '',
             h('button.pildora.pildora-sec', { type: 'button', on: { click: async () => { const m = await guardarEnProyectoUI([blob], [nombre], { origen: 'unir' }); if (m) avisar(m); } } }, 'Guardar en un proyecto'),
-            h('button.pildora.pildora-sec', { type: 'button', on: { click: () => { resultado.hidden = true; } } }, 'Seguir editando')))));
+            h('button.pildora.pildora-sec', { type: 'button', on: { click: () => { resultado.hidden = true; } } }, 'Seguir editando')),
+          seguirCon([archivo], 'unir'))));
       resultado.hidden = false; avisar('');
       resultado.firstChild.focus();
     }
@@ -325,5 +328,8 @@ export default {
       h('div.estado-fijo', {}, estado),
     );
     pintar();
+    // Flujo conectado: llega un PDF de otra herramienta (p. ej. la portada) y se añade como el primero.
+    const llegado = recoger('unir');
+    if (llegado) { await anadir(llegado.archivos); avisar(`${llegado.archivos.length === 1 ? 'Llegó' : 'Llegaron'} de otra herramienta: añade el PDF con el que quieras unirlo.`); }
   },
 };
