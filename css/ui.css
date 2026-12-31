@@ -425,3 +425,22 @@ input[type=range] { width: 100%; min-height: 44px; accent-color: var(--tinta); }
 .esquina:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
 .esquina:active { cursor: grabbing; }
 .pagina-escaneada .imagen-botones { flex-wrap: wrap; justify-content: flex-end; }
+
+/* Comparador */
+.vista-comparar { display: grid; gap: 10px; max-height: 70vh; overflow: auto; padding: 12px; border-radius: var(--radio); background: var(--tarjeta); scroll-padding: 40px 0; }
+.vista-comparar p { margin: 0; overflow-wrap: anywhere; line-height: 1.55; }
+.vista-comparar ins { background: var(--ok-fondo); color: var(--ok-texto); text-decoration: underline; text-decoration-thickness: 1px; }
+.vista-comparar del { background: var(--alerta-fondo); color: var(--alerta-texto); text-decoration: line-through; }
+.vista-comparar .cambio-actual { outline: 2px solid var(--naranja); outline-offset: 1px; border-radius: 2px; }
+.bloque-nuevo { border-left: 3px solid var(--ok-texto); padding-left: 8px; }
+.bloque-eliminado { border-left: 3px solid var(--alerta-texto); padding-left: 8px; }
+.fila-lado { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; font-size: .92rem; }
+.fila-lado.bloque-nuevo, .fila-lado.bloque-eliminado { border-left: 0; padding-left: 0; }
+.celda-lado { padding: 4px 6px; border-radius: var(--radio); background: var(--lienzo); min-height: 1.5em; }
+.cabecera-lado { position: sticky; top: -12px; background: var(--tarjeta); font-weight: 600; padding: 4px 0; z-index: 1; }
+.navegar-cambios { display: flex; align-items: center; justify-content: space-between; gap: 6px; position: sticky; top: 0; z-index: 2; padding: 4px 0; background: var(--lienzo); }
+.navegar-cambios .pildora { white-space: nowrap; padding-left: 14px; padding-right: 14px; }
+.navegar-cambios span { font-variant-numeric: tabular-nums; white-space: nowrap; font-size: .92rem; }
+.salto-iguales { justify-self: center; font: inherit; font-style: italic; min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: var(--secundario); text-decoration: underline; cursor: pointer; }
+.cifras#cifras-comparar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 640px) { .cifras#cifras-comparar { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

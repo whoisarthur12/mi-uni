@@ -53,6 +53,15 @@ module.exports = {
     { nombre: 'ajustes-red', hash: '#/ajustes/red', preparar: (p) => p.waitForSelector('#consultas-externas') },
     { nombre: 'ajustes-copias', hash: '#/ajustes/copias', preparar: (p) => p.waitForSelector('text=Restaurar una copia') },
     { nombre: 'exportar-contrasena', hash: '#/ajustes/copias', preparar: async (p) => { await p.click('text=Exportar todo'); await p.waitForSelector('dialog[open] input[type=password]'); await p.fill('#dlg-c0', 'abc'); await p.fill('#dlg-c1', 'abd'); await p.click('dialog[open] button[value=ok]'); await p.waitForSelector('dialog[open] .dialogo-error:not([hidden])'); } },
+    { nombre: 'comparador-vacio', hash: '#/m/comparador', preparar: (p) => p.waitForSelector('#b-comparar') },
+    { nombre: 'comparador-resultado', hash: '#/m/comparador', preparar: async (p) => {
+      await p.waitForSelector('#b-comparar');
+      await p.fill('#texto-a', 'El gato come pescado.\nSegundo párrafo igual.\nEste se borra.'); await p.fill('#texto-b', 'La gata come pescado fresco.\nSegundo párrafo igual.\nUno nuevo.');
+      await p.click('#b-comparar'); await p.waitForSelector('#vista-comparar ins'); await p.click('#b-siguiente'); } },
+    { nombre: 'comparador-lado', hash: '#/m/comparador', preparar: async (p) => {
+      await p.waitForSelector('#b-comparar');
+      await p.fill('#texto-a', 'El gato come pescado.\nSegundo párrafo igual.'); await p.fill('#texto-b', 'La gata come pescado fresco.\nSegundo párrafo igual.');
+      await p.click('#b-comparar'); await p.waitForSelector('#vista-comparar ins'); await p.check('#vista-lado'); await p.check('#solo-cambios'); await p.waitForSelector('.salto-iguales'); } },
     { nombre: 'escaner-vacio', hash: '#/m/escaner', preparar: (p) => p.waitForSelector('#b-tomar') },
     ...(FX_ESC ? [{ nombre: 'escaner-esquinas', hash: '#/m/escaner', preparar: async (p) => {
       await p.waitForSelector('#b-elegir-fotos');

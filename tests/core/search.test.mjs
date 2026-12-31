@@ -58,6 +58,6 @@ test('el título pesa más que la descripción', () => {
 });
 
 test('encuentra herramientas por categoría (INSTRUCTIONS, Fase 1)', () => {
-  assert.deepEqual(ids('escritura'), ['contador', 'citas', 'portadas']);
+  assert.deepEqual(ids('escritura'), ['contador', 'comparador', 'citas', 'portadas']);
   assert.deepEqual(buscar('pdf', IX).filter((e) => e.tipo === 'herramienta').map((e) => e.id).sort(), ['compresor', 'dividir', 'escaner', 'firmar', 'formulario', 'imagenes-pdf', 'marca', 'metadatos', 'numerar', 'pdf-imagenes', 'unir']);
 });
