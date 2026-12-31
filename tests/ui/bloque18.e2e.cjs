@@ -29,7 +29,9 @@ async function caso(n, veinte, L) {
       const visitas = [];
       for (const f of filas) {
         await p.click(`.fila-ajuste[data-seccion="${f.id}"]`); await p.waitForFunction((h) => location.hash === h, f.href);
-        await p.waitForSelector('h1'); const titulo = await p.title();
+        // El hash cambia antes de que llegue «hashchange»: hasta entonces sigue en pantalla el panel (título «Ajustes»).
+        await p.waitForFunction(() => !document.querySelector('.panel-ajustes') && document.querySelector('h1') && document.title.startsWith(document.querySelector('h1').firstChild.textContent.replace(/\.\s*$/, '').trim()));
+        const titulo = await p.title();
         const pest = await p.getAttribute('.pestanas a[aria-current="page"]', 'data-pest');
         visitas.push(`${f.id}:${titulo.replace(' — Mi Uni', '')}:${pest}`);
         if (await p.$('.volver-ajustes')) await p.click('.volver-ajustes'); else await ir('#/ajustes', '.panel-ajustes');
