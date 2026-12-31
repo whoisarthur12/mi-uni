@@ -43,12 +43,20 @@ estaban vendorizados (ADR-008). Lo único añadido es APA 6, que es CC BY-SA 3.0
   - Entran las fuentes **marcadas** del proyecto elegido, o todas.
   - Se ordenan como pide el estilo y se muestran con sus cursivas y, en APA, MLA y Chicago, con sangría francesa.
   - **Copiar** pone en el portapapeles HTML con cursivas, que Word y Google Docs conservan, junto con texto plano.
-  - **Descargar** en Word (.docx), Markdown o texto.
+  - **Descargar** en Word (.docx), **PDF**, Markdown o texto.
 - **El .docx** es WordprocessingML escrito a mano, como en Portadas:
   - un párrafo por referencia, con sangría francesa de 1,27 cm;
   - cursivas como formato real de Word, no como asteriscos;
   - doble espacio en APA y MLA;
   - letra, tamaño, papel y márgenes de Ajustes › Formato.
+- **El PDF** (bloque 18) sirve para unir portada + trabajo + bibliografía en «Unir y ordenar» (CONTEXT §3.3, paso 4):
+  - misma maqueta que el .docx: título centrado en negrita, sangría francesa de 1,27 cm (o el número a la izquierda en
+    IEEE y NLM), doble espacio en APA y MLA, y 6 pt entre entradas a espacio sencillo;
+  - vectorial, con las fuentes estándar del PDF y sin incrustar ninguna, como en Portadas: Times para Times New Roman y
+    Georgia, y Helvetica para Arial y Calibri, con su cursiva y negrita reales;
+  - las URL y los DOI largos se cortan tras «/», «.» o «-», nunca en «htt|ps»; ninguna entrada deja un renglón suelto
+    al pie de página;
+  - las letras que no existen en esas fuentes (✓, griego…) salen como «?» y la ventana lo avisa: en el .docx sí salen.
 - **Citas en el texto:** «Citar» da la cita entre paréntesis y la narrativa, con la página si se escribe, por ejemplo
   «(Kucsko y Maurer, 2013, p. 55)» y «Kucsko y Maurer (2013, p. 55)». En estilos numéricos solo hay una forma.
 - **Exportar las fuentes** marcadas en BibTeX, RIS o CSL JSON, para llevarlas a Zotero o a otro teléfono.
@@ -65,6 +73,7 @@ estaban vendorizados (ADR-008). Lo único añadido es APA 6, que es CC BY-SA 3.0
 | Catálogo de estilos | `js/engines/citas/estilos.js` |
 | BibTeX / RIS / CSL JSON | `js/engines/citas/formatos.js` |
 | .docx de la bibliografía | `js/engines/citas/docx.js` |
+| PDF de la bibliografía (renglones puros + pdf-lib) | `js/engines/pdf/bibliografia.js` |
 | Pantalla | `js/modules/citas/index.js` |
 
 - **Sin conexión:**

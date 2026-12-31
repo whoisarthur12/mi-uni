@@ -1,6 +1,6 @@
 {
  "module": "citas",
- "version": 2,
+ "version": 3,
  "files": [
   {
    "path": "../../vendor/citeproc-2.4.63/citeproc.mjs",
@@ -56,6 +56,11 @@
    "path": "../../vendor/csl/locales-en-US.xml",
    "size": 32649,
    "sha256": "ac864c7c21166b4390d82c31792cdc509400727fa0060b43d8aa17e07f9cb079"
+  },
+  {
+   "path": "../../vendor/cantoo-pdf-lib-2.11.1/pdf-lib.esm.min.js",
+   "size": 614304,
+   "sha256": "ac197f002ca7b6f7789334be108ee13a97928b561eafa774d303d43bb7dd7fd1"
   }
  ]
 }
