@@ -541,3 +541,12 @@ input[type=range] { width: 100%; min-height: 44px; accent-color: var(--tinta); }
 .previa-grafico { display: block; width: 100%; height: auto; border-radius: 6px; background: #ffffff; }
 .exportar-grafico { margin-top: 12px; }
 .exportar-grafico .acciones-fila { padding-bottom: 12px; }
+
+/* Diagramas (bloque 25) */
+#texto-diagrama { width: 100%; min-height: 14rem; margin-top: 8px; padding: 12px; border: 1px solid var(--borde-campo); border-radius: 12px; background: var(--tarjeta); color: var(--tinta); font: 0.875rem/1.5 ui-monospace, Menlo, Consolas, monospace; resize: vertical; tab-size: 2; }
+.marco-diagrama { overflow-x: auto; }
+.marco-diagrama .previa-grafico { margin: 0 auto; }
+.lista-diagramas { margin: 0; padding: 8px 0; list-style: none; }
+.lista-diagramas li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 4px 0; border-bottom: 1px solid var(--regla); }
+.lista-diagramas li:last-child { border-bottom: 0; }
+.lista-diagramas .icono-solo { margin-left: auto; }

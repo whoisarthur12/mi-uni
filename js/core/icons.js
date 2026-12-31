@@ -13,6 +13,7 @@ const D = {
   metadatos: 'M3.5 12.5V3.5h9l8 8-9 9z M8 8h.01',
   contador: 'M5 4.5h14v15H5z M8 8.5h8 M8 12h8 M8 15.5h4 M15 15.5h1',
   citas: 'M5 4.5h10.5A3.5 3.5 0 0119 8v12H8.5A3.5 3.5 0 015 16.5z M9 9h6 M9 13h6',
+  diagramas: 'M9 3.5h6v4H9z M4 16.5h6v4H4z M14 16.5h6v4h-6z M12 7.5v4 M7 16.5v-2.5h10v2.5',
   graficos: 'M4 20h16 M6.5 20v-6 M11 20V8 M15.5 20v-9 M20 20V5',
   plantillas: 'M6 3.5h12v17H6z M9 8h6 M9 11.5h6 M9 15h6 M9 3.5v17',
   horarios: 'M4 6.5h16v13H4z M4 10.5h16 M8.5 4v4 M15.5 4v4 M8 14h3 M13 14h3 M8 17h3',

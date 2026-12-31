@@ -5,6 +5,7 @@ import { diag, codigoDeError } from '../../core/diag.js';
 import { leer, escribir } from '../../core/db.js';
 import { elegirArchivos } from '../../core/files.js';
 import { ventanaResultado } from '../../core/resultado.js';
+import { svgAPng, copiarPng } from '../../core/svg-png.js';
 import { leerTabla, columnas } from '../../engines/graficos/datos.js';
 import { grafico, TIPOS, PALETAS, formato } from '../../engines/graficos/svg.js';
 
@@ -15,17 +16,6 @@ const TAMANOS = { pequena: ['Pequeña', 15], mediana: ['Mediana', 20], grande: [
 const PROPORCIONES = { ancha: ['16:9', 960, 540], clasica: ['4:3', 960, 720], cuadrada: ['Cuadrada', 800, 800] };
 
 const opcionesBase = () => ({ tipo: 'barras', x: 0, series: null, titulo: '', ejeX: '', ejeY: '', leyenda: true, cuadricula: true, etiquetas: false, tam: 'mediana', paleta: 'okabe', proporcion: 'ancha', transparente: false, escala: 2 });
-
-/** SVG (texto) → PNG a `escala`× (img desde un blob: lo permite la CSP, img-src blob:). */
-export async function svgAPng(svg, ancho, alto, escala) {
-  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
-  try {
-    const img = new Image(); img.src = url; await img.decode();
-    const cv = document.createElement('canvas'); cv.width = Math.round(ancho * escala); cv.height = Math.round(alto * escala);
-    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-    return await new Promise((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error('El navegador no pudo crear el PNG.'))), 'image/png'));
-  } finally { URL.revokeObjectURL(url); }
-}
 
 export default {
   async montar(zona) {
@@ -183,11 +173,10 @@ export default {
     } } }, 'SVG');
     const bCopiar = h('button.pildora.pildora-sec', { type: 'button', id: 'b-copiar-grafico', on: { click: () => {
       // Safari exige crear el ClipboardItem dentro del toque, con la imagen como promesa.
-      if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') { avisar('Este navegador no permite copiar imágenes: usa «Imagen PNG» y luego insértala.'); return; }
-      const r = grafico(espec()); const promesa = svgAPng(r.svg, r.ancho, r.alto, Number(op.escala) || 2);
-      navigator.clipboard.write([new ClipboardItem({ 'image/png': promesa })])
+      const r = grafico(espec());
+      copiarPng(svgAPng(r.svg, r.ancho, r.alto, Number(op.escala) || 2))
         .then(() => avisar('Copiado. Pégalo en Word, Docs o una presentación.'))
-        .catch(() => avisar('No se pudo copiar (el navegador lo bloqueó). Usa «Imagen PNG».'));
+        .catch((e) => avisar(e.code === 'SIN_PORTAPAPELES' ? 'Este navegador no permite copiar imágenes: usa «Imagen PNG» y luego insértala.' : 'No se pudo copiar (el navegador lo bloqueó). Usa «Imagen PNG».'));
     } } }, 'Copiar imagen');
     acciones.append(bPng, bSvg, bCopiar);
     const segEscala = seg('escala', 'Resolución del PNG', [[2, '2×'], [3, '3×']]);
