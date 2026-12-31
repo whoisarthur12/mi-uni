@@ -702,6 +702,8 @@ Se descarta la telemetría remota. En su lugar, un **registro local** pensado pa
 
 **Aceptación.** Pegar una tabla de Excel con coma decimal produce un gráfico correcto; el PNG exportado conserva nitidez al insertarlo en un documento.
 
+**Hecho (bloque 24).** Motor SVG propio en vez de Chart.js o ECharts (ADR-019; el spike S9 no se hizo). Lee TSV, CSV y JSON, detecta encabezados y el separador decimal y lo hace confirmar. Ofrece 8 tipos y 3 paletas aptas para daltonismo. Exporta PNG a 2× o 3× desde el mismo SVG, SVG, y copia la imagen. Detalle en `docs/graficos.md`.
+
 ---
 
 ### 9.13 Mapas mentales, diagramas de flujo y líneas de tiempo
