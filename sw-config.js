@@ -5,7 +5,7 @@
 
   // Subir SHELL_VERSION en cada publicación que cambie un archivo del shell (si no, los teléfonos
   // con la app instalada seguirían con la versión vieja hasta que se borre la caché).
-  const SHELL_VERSION = 23;
+  const SHELL_VERSION = 24;
   const PRECACHE_MODE = 'reload'; // salta la caché HTTP de Pages (max-age=600)
 
   const SHELL_FILES = [
@@ -190,7 +190,7 @@
       },
     },
     horarios: {
-      version: 1,
+      version: 2,
       files: [
         'js/modules/horarios/index.js',
         'js/engines/horario/modelo.js', 'js/engines/horario/generar.js', 'js/engines/horario/generar-worker.js', 'js/engines/horario/ics.js', 'js/engines/horario/maqueta.js',
@@ -198,6 +198,12 @@
       ],
       // pdf-lib para el PDF del horario (unos 0,6 MB). El PNG y el .ics no necesitan nada más.
       assets: { manifest: 'js/modules/horarios/assets.json', files: ['js/vendor/cantoo-pdf-lib-2.11.1/pdf-lib.esm.min.js'] },
+    },
+    graficos: {
+      version: 1,
+      files: ['js/modules/graficos/index.js', 'js/engines/graficos/datos.js', 'js/engines/graficos/svg.js'],
+      // Sin dependencias: el SVG se escribe a mano y el PNG sale de dibujarlo en un canvas.
+      assets: { manifest: 'js/modules/graficos/assets.json', files: [] },
     },
     plantillas: {
       version: 1,

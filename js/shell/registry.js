@@ -53,5 +53,8 @@ export const HERRAMIENTAS = [
   { id: 'plantillas', nombre: 'Plantillas', desc: 'Hojas rayadas, Cornell, cuadriculadas y planificadores para imprimir.', icono: 'plantillas', categoria: 'Organización',
     claves: ['hoja', 'imprimir', 'Cornell', 'rayada', 'cuadriculada', 'cuadrícula', 'puntos', 'milimetrada', 'planificador', 'agenda', 'calendario', 'checklist', 'tareas', 'repaso', 'tarjetas', 'flashcards', 'cuaderno'], estado: 'disponible', offline: true,
     cargar: () => import('../modules/plantillas/index.js') },
+  { id: 'graficos', nombre: 'Gráficos', desc: 'Pega una tabla de Excel y sale un gráfico listo para tu trabajo.', icono: 'graficos', categoria: 'Visual',
+    claves: ['gráfica', 'grafica', 'chart', 'barras', 'líneas', 'pastel', 'circular', 'torta', 'dispersión', 'histograma', 'Excel', 'Sheets', 'CSV', 'tabla', 'datos', 'estadística'], estado: 'disponible', offline: true,
+    cargar: () => import('../modules/graficos/index.js') },
 ];
 export const herramienta = (id) => HERRAMIENTAS.find((t) => t.id === id);
