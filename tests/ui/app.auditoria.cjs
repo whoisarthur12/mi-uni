@@ -114,6 +114,12 @@ module.exports = {
       const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('button:has-text("Elegir un PDF")')]); await fc.setFiles(`${FX}/sint-texto-30p.pdf`);
       await p.waitForSelector('#meta-antes', { timeout: 60000 }); await p.fill('#m-autor', 'María José Peña'); await p.click('button:has-text("Guardar el PDF")');
       await p.waitForSelector('#meta-despues', { timeout: 60000 }); } }] : []),
+    { nombre: 'contador-vacio', hash: '#/m/contador', preparar: (p) => p.waitForSelector('#texto') },
+    { nombre: 'contador-con-texto', hash: '#/m/contador', preparar: async (p) => {
+      await p.waitForSelector('#texto');
+      const P = 'El Gobierno aprobó ayer un plan para mejorar el transporte público en las principales ciudades del país. La medida incluye nuevas rutas de autobús, o sea, más frecuencias en horas de mayor demanda y descuentos para estudiantes. Según el Dr. Pérez, las obras empezarán en marzo y durarán dos años.';
+      await p.fill('#texto', Array(6).fill(P).join('\n\n')); await p.fill('#limite', '200');
+      await p.waitForSelector('#c-inflesz', { timeout: 30000 }); await p.click('summary:has-text("Ajustes")'); } },
     { nombre: 'no-encontrado', hash: '#/nada' },
   ],
 };

@@ -179,7 +179,7 @@ async function caso(n, dirFx, pdf) {
 (async () => {
   const dirFx = fs.mkdtempSync(path.join(os.tmpdir(), 'miuni-b12-fx-')); fixtures(dirFx);
   const pdf = await pdfPrueba();
-  await ctl('shellVersion=13&down=false');
+  await ctl('shellVersion=14&down=false');
   let mal = 0;
   for (const n of (process.argv[2] || 'chromium,firefox,webkit').split(',')) {
     const r = await caso(n, dirFx, pdf);
