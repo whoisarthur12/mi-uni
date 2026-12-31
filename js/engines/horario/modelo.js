@@ -27,7 +27,9 @@ export const COLORES = [
 export const TINTA_BLOQUE = '#1d1d1b';
 export const color = (id) => COLORES.find((c) => c.id === id) || COLORES[0];
 
-export const MAX_MATERIAS = 15, MAX_SECCIONES = 20, MAX_BLOQUES = 8;
+export const MAX_MATERIAS = 15;
+export const MAX_SECCIONES = 20;
+export const MAX_BLOQUES = 8;
 
 /** «8:00», «08:00», «8», «14.30», «2:30 pm» → minutos; null si no es una hora válida. */
 export function aMinutos(t) {

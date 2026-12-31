@@ -47,5 +47,8 @@ export const HERRAMIENTAS = [
     cargar: () => import('../modules/citas/index.js') },
   { id: 'portadas', nombre: 'Portadas', desc: 'Con los datos de tu perfil y tu curso.', icono: 'portada', categoria: 'Escritura', claves: ['carátula', 'caratula', 'portada', 'trabajo', 'perfil', 'curso', 'APA', 'Word', 'docx', 'logo'], estado: 'disponible', offline: true,
     cargar: () => import('../modules/portadas/index.js') },
+  { id: 'horarios', nombre: 'Horarios', desc: 'Combina tus secciones sin choques y llévalo al calendario.', icono: 'horarios', categoria: 'Organización',
+    claves: ['horario', 'secciones', 'materias', 'semestre', 'choques', 'calendario', 'ics', 'inscripción', 'inscripcion', 'selección', 'seleccion', 'clases'], estado: 'disponible', offline: true,
+    cargar: () => import('../modules/horarios/index.js') },
 ];
 export const herramienta = (id) => HERRAMIENTAS.find((t) => t.id === id);
