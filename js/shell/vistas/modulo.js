@@ -1,6 +1,7 @@
 import { h, fmtMB } from '../../core/dom.js';
 import { icono } from '../../core/icons.js';
 import { herramienta } from '../registry.js';
+import { AYUDA } from '../ayuda.js';
 import { preguntarSW, registro } from '../../core/sw-client.js';
 import { downloadModule, isComplete, removeModule } from '../../core/offline.js';
 import { diag, codigoDeError } from '../../core/diag.js';
@@ -79,6 +80,13 @@ export async function vistaModulo(main, ctx, id) {
   const events = crearCanal(id);
   const desmontar = () => { try { mod.desmontar?.(); } finally { events.cerrar(); } };
   try { await mod.montar(zona, { ...ctx, events }); } catch (e) { desmontar(); throw e; }
+  // Ayuda corta (Fase 8): plegada bajo el título de la herramienta, para no estorbar a quien ya la conoce.
+  const pasos = AYUDA[id];
+  if (pasos) {
+    const ayuda = h('details.ayuda-modulo', {}, h('summary', {}, '¿Cómo se usa?'), h('ol', {}, ...pasos.map((t) => h('li', {}, t))),
+      h('p.suave.pequeno', {}, 'Todo se hace en este dispositivo: tus archivos no se suben a ningún sitio.'));
+    const titulo = zona.querySelector('h1'); if (titulo) titulo.after(ayuda); else zona.prepend(ayuda);
+  }
   if (t.offline) main.append(await tarjetaOffline(id));
   return { desmontar };
 }

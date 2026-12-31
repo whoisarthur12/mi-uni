@@ -46,13 +46,24 @@ async function caso(n) {
       await ir('#/', '.rejilla .tarjeta'); await ir('#/m/compresor', 'h1'); await p.waitForTimeout(500); const enComp = await p.$$eval('.archivo-nombre', (x) => x.filter((e) => e.offsetParent).length);
       return { enUnir, enComp, bien: enUnir === 0 && enComp === 0 };
     });
+    await paso('4 ayuda corta: las 22 herramientas muestran «¿Cómo se usa?» plegado bajo el título', async () => {
+      const ids = await p.evaluate(async () => (await import('./js/shell/registry.js')).HERRAMIENTAS.filter((t) => t.estado === 'disponible').map((t) => t.id));
+      const sin = [];
+      for (const id of ids) {
+        await ir('#/', '.rejilla .tarjeta'); await ir(`#/m/${id}`, 'details.ayuda-modulo');
+        const ok = await p.evaluate(() => { const d = document.querySelector('details.ayuda-modulo'); return !d.open && d.previousElementSibling?.tagName === 'H1' && d.querySelectorAll('li').length >= 1; });
+        if (!ok) sin.push(id);
+      }
+      await p.click('details.ayuda-modulo > summary'); const abierta = await p.$eval('details.ayuda-modulo', (d) => d.open && d.querySelector('li').offsetHeight > 0);
+      return { total: ids.length, sin, abierta, bien: ids.length === 22 && !sin.length && abierta };
+    });
     r.errores = errs; r.peticionesAjenas = ajenas;
   } finally { await ctx.close(); fs.rmSync(dir, { recursive: true, force: true }); }
   return r;
 }
 
 (async () => {
-  await ctl('shellVersion=28&down=false');
+  await ctl('shellVersion=29&down=false');
   let mal = 0;
   for (const n of (process.argv[2] || 'chromium,firefox,webkit').split(',')) {
     const r = await caso(n);
