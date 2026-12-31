@@ -24,21 +24,25 @@ export function elegirDeLista(titulo, opciones, { multiple = false, aceptar = 'E
 const esPdf = (r) => /pdf/i.test(r.mime) || /\.pdf$/i.test(r.nombre);
 
 /**
- * Elige PDFs guardados en los proyectos. Devuelve [{ blob, nombre }] (vacío si cancela) o null si no hay ninguno.
+ * Elige recursos guardados en los proyectos que cumplan `filtro(recurso)`. Devuelve [{ blob, nombre, tipo }] (vacío si
+ * cancela) o null si no hay ninguno.
  */
-export async function elegirPdfDeProyecto({ multiple = false } = {}) {
+export async function elegirDeProyecto({ filtro, titulo, multiple = false }) {
   const ps = await listarProyectos().catch(() => []);
-  const pdfs = [];
-  for (const p of ps) for (const r of await listarRecursos(p.id)) if (esPdf(r)) pdfs.push({ p, r });
-  if (!pdfs.length) return null;
-  const v = await elegirDeLista(multiple ? 'Elige los PDF' : 'Elige un PDF', pdfs.map(({ p, r }) => ({ valor: r.id, texto: r.nombre, detalle: `${p.nombre} · ${fmtMB(r.size)}` })), { multiple });
+  const hay = [];
+  for (const p of ps) for (const r of await listarRecursos(p.id)) if (filtro(r)) hay.push({ p, r });
+  if (!hay.length) return null;
+  const v = await elegirDeLista(titulo, hay.map(({ p, r }) => ({ valor: r.id, texto: r.nombre, detalle: `${p.nombre} · ${fmtMB(r.size)}` })), { multiple });
   if (!v) return [];
   const ids = multiple ? v : [v];
-  return Promise.all(ids.map(async (id) => { const { r } = pdfs.find((x) => x.r.id === id); return { blob: await leerRecurso(r.id), nombre: r.nombre }; }));
+  return Promise.all(ids.map(async (id) => { const { r } = hay.find((x) => x.r.id === id); return { blob: await leerRecurso(r.id), nombre: r.nombre, tipo: r.tipo }; }));
 }
 
+/** Elige PDFs guardados en los proyectos. Devuelve [{ blob, nombre }] (vacío si cancela) o null si no hay ninguno. */
+export const elegirPdfDeProyecto = ({ multiple = false } = {}) => elegirDeProyecto({ filtro: esPdf, titulo: multiple ? 'Elige los PDF' : 'Elige un PDF', multiple });
+
 /** Guarda blobs en un proyecto existente o nuevo. Devuelve el mensaje para el usuario, o null si canceló. */
-export async function guardarEnProyectoUI(blobs, nombres, { origen }) {
+export async function guardarEnProyectoUI(blobs, nombres, { origen, tipo = 'documento' }) {
   const ps = await listarProyectos().catch(() => []);
   let pid = await elegirDeLista('Guardar en un proyecto', [...ps.map((p) => ({ valor: p.id, texto: p.nombre })), { valor: '__nuevo', texto: 'Nuevo proyecto…' }]);
   if (!pid) return null;
@@ -48,7 +52,7 @@ export async function guardarEnProyectoUI(blobs, nombres, { origen }) {
       if (n == null) return null;
       pid = (await crearProyecto(n)).id;
     }
-    for (let i = 0; i < blobs.length; i++) await guardarRecurso(pid, blobs[i], { nombre: nombres[i], origen });
+    for (let i = 0; i < blobs.length; i++) await guardarRecurso(pid, blobs[i], { nombre: nombres[i], origen, tipo });
     return `Guardado en el proyecto (${blobs.length} ${blobs.length === 1 ? 'archivo' : 'archivos'}). Recuerda respaldarlo.`;
   } catch (e) { return `No se pudo guardar: ${e.message}`; }
 }
