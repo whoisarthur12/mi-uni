@@ -1,8 +1,13 @@
-# ADR-023 (PROPUESTA): Office → PDF con pandoc.wasm + Typst como motor liviano; LibreOffice WASM aplazado
+# ADR-023: Office → PDF con pandoc.wasm + Typst como motor liviano; LibreOffice WASM aplazado
 
-- **Estado:** **propuesta, espera al dueño.**
-  - **No se ha añadido nada a la app.**
-  - Las descargas grandes necesitan su visto bueno (regla inicial), y la fidelidad se decide con sus 15 documentos reales.
+- **Estado:** **aceptada por el dueño** (31-dic-2026):
+  - **A, aprobada:** la descarga opcional de ~28 MB (pandoc.wasm + Typst) y las fuentes Liberation (OFL), Carlito (OFL)
+    y Caladea (Apache-2.0).
+  - **El .pptx va por el motor de Presentaciones:** aprobado.
+  - **C, LibreOffice WASM:** aplazado. Se reabre si los documentos reales salen mal con el motor liviano.
+  - **Licencia de pandoc** (GPL-2.0-or-later, compatible con AGPL-3.0): aprobada. Se anota en `LICENSES.md` al
+    vendorizarla.
+  - **B, los 15 documentos reales:** pendientes de que el dueño los envíe.
 
 ## Contexto
 CONTEXT §9 (Office → PDF) y §7, puntos 2 y 3, más INSTRUCTIONS Fase 7, piden dos motores:

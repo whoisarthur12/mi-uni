@@ -1,8 +1,6 @@
 # ADR-021: Ecuaciones con MathJax (SVG en un worker) y editor propio, sin MathLive
 
-- **Estado:** **decidida con la delegación del dueño** («elige la opción más lógica», 31-dic-2026).
-  - **Pendiente de su visto bueno.**
-  - **Contradicción que señalo:** CONTEXT §9.15 pide MathLive y KaTeX, pero MathLive no funciona con nuestra CSP.
+- **Estado:** **aceptada por el dueño** (31-dic-2026): MathJax con editor propio y **se mantiene la CSP** (`style-src 'self'`, sin `'unsafe-inline'`). MathLive queda descartado.
 
 ## Contexto
 CONTEXT §9.15 e INSTRUCTIONS 6.4 piden:

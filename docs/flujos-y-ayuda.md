@@ -7,7 +7,7 @@ PDF**. No aparece la herramienta de la que viene el PDF.
 - **Portada → Unir:** creas la portada y en Unir añades tu trabajo detrás.
 - **Unir ↔ Comprimir:** el PDF unido va a comprimirse, y el comprimido, si hace falta, a unirse.
 - **Bibliografía → copiar:** ya estaba en Citas, con «Copiar».
-- **Office → Comprimir:** llegará con la Fase 7 (ADR-023, en propuesta).
+- **Office → Comprimir:** llegará con la Fase 7 (ADR-023, aceptada).
 
 **Cómo funciona.**
 - `js/core/traspaso.js` guarda los archivos **en memoria** y abre la otra herramienta, que los recoge al montarse.
