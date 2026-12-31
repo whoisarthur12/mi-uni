@@ -720,6 +720,8 @@ Se descarta la telemetría remota. En su lugar, un **registro local** pensado pa
 
 **Aceptación.** Un diagrama de 30 nodos se renderiza y exporta a PNG/SVG/PDF sin errores; las plantillas funcionan sin conexión.
 
+**Hecho (bloque 25).** Motor propio en vez de Mermaid y markmap (ADR-020), con el texto como `<text>` y sin `foreignObject`, así el PNG no falla. El flujo acepta un subconjunto de la sintaxis de Mermaid o texto llano; el mapa mental sale de un esquema en Markdown; la línea de tiempo es vertical. El PDF es vectorial. Incluye «Mis diagramas» como biblioteca local. Detalle en `docs/diagramas.md`.
+
 ---
 
 ### 9.14 Presentaciones desde Markdown
