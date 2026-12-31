@@ -52,7 +52,8 @@ export async function guardarEnProyectoUI(blobs, nombres, { origen, tipo = 'docu
       if (n == null) return null;
       pid = (await crearProyecto(n)).id;
     }
-    for (let i = 0; i < blobs.length; i++) await guardarRecurso(pid, blobs[i], { nombre: nombres[i], origen, tipo });
+    // tipo: uno para todos, o una lista (uno por archivo: p. ej., el horario y sus exportaciones).
+    for (let i = 0; i < blobs.length; i++) await guardarRecurso(pid, blobs[i], { nombre: nombres[i], origen, tipo: Array.isArray(tipo) ? tipo[i] : tipo });
     return `Guardado en el proyecto (${blobs.length} ${blobs.length === 1 ? 'archivo' : 'archivos'}). Recuerda respaldarlo.`;
   } catch (e) { return `No se pudo guardar: ${e.message}`; }
 }
