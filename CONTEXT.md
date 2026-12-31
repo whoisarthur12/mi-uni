@@ -377,6 +377,16 @@ Reglas: un módulo **no importa a otro módulo directamente**; comparte código 
 
 **Ejemplo correcto:** al añadir una referencia, el sistema anuncia `referencia:añadida`; el módulo de bibliografía muestra un aviso "¿Incluirla en tu lista?". **Ejemplo incorrecto:** que la bibliografía se reescriba sola.
 
+**Auditoría de la Fase 8 (31-dic-2026).** Detalle en `docs/fase8-auditoria.md`.
+- **Ningún módulo se suscribe a eventos**, así que no hay automatismos silenciosos.
+- **Los payloads solo llevan identificadores:** lo comprueba `tests/ui/fase8.e2e.cjs` con un recurso de cada una de las
+  23 herramientas.
+- **Una violación, corregida:**
+  - Plantillas leía el almacén interno de Horarios.
+  - Ahora lee el **contrato `horario-fijado`** (`js/core/horario-fijado.js`), que Horarios publica al guardar y que
+    viaja en la copia completa. Solo lleva día, horas, materia, código, color, sección, profesor y aula.
+  - `tests/policy/almacenes-ajenos.test.mjs` impide que se repita.
+
 ### 8.8 Diagnóstico local (en lugar de telemetría)
 
 Se descarta la telemetría remota. En su lugar, un **registro local** pensado para mejorar la app y ayudar al dueño a medir rendimiento en celulares reales:
