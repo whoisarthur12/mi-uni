@@ -5,7 +5,7 @@
 
   // Subir SHELL_VERSION en cada publicación que cambie un archivo del shell (si no, los teléfonos
   // con la app instalada seguirían con la versión vieja hasta que se borre la caché).
-  const SHELL_VERSION = 19;
+  const SHELL_VERSION = 20;
   const PRECACHE_MODE = 'reload'; // salta la caché HTTP de Pages (max-age=600)
 
   const SHELL_FILES = [
@@ -172,11 +172,11 @@
       },
     },
     citas: {
-      version: 3,
+      version: 4, // 4: renglones.js aparte (bloque 20)
       files: [
         'js/modules/citas/index.js', 'js/modules/citas/lookup.js',
         'js/engines/citas/cite.js', 'js/engines/citas/cite-worker.js', 'js/engines/citas/motor.js', 'js/engines/citas/estilos.js',
-        'js/engines/citas/formatos.js', 'js/engines/citas/docx.js', 'js/engines/pdf/bibliografia.js', 'js/engines/pdf/motores.js',
+        'js/engines/citas/formatos.js', 'js/engines/citas/docx.js', 'js/engines/pdf/bibliografia.js', 'js/engines/pdf/renglones.js', 'js/engines/pdf/motores.js',
       ],
       assets: {
         manifest: 'js/modules/citas/assets.json',
@@ -185,6 +185,23 @@
           'js/vendor/csl/apa-es.csl', 'js/vendor/csl/apa.csl', 'js/vendor/csl/apa6-es.csl', 'js/vendor/csl/ieee.csl',
           'js/vendor/csl/modern-language-association.csl', 'js/vendor/csl/chicago-author-date.csl', 'js/vendor/csl/harvard-cite-them-right.csl',
           'js/vendor/csl/nlm-citation-sequence.csl', 'js/vendor/csl/locales-es-ES.xml', 'js/vendor/csl/locales-en-US.xml',
+          'js/vendor/cantoo-pdf-lib-2.11.1/pdf-lib.esm.min.js',
+        ],
+      },
+    },
+    comparador: {
+      version: 1,
+      files: [
+        'js/modules/comparador/index.js',
+        'js/engines/text/texto.js', 'js/engines/text/extraer.js', 'js/engines/text/diff.js', 'js/engines/text/informe.js', 'js/engines/text/comparar-worker.js',
+        'js/engines/pdf/texto.js', 'js/engines/pdf/motores.js', 'js/engines/pdf/informe-comparacion.js', 'js/engines/pdf/renglones.js',
+      ],
+      // pdf.js para leer PDF (unos 2,2 MB) y pdf-lib para el informe PDF (unos 0,6 MB).
+      assets: {
+        manifest: 'js/modules/comparador/assets.json',
+        files: [
+          'js/vendor/pdfjs-6.5.438/pdf.min.mjs', 'js/vendor/pdfjs-6.5.438/pdf.worker.min.mjs',
+          'js/vendor/pdfjs-6.5.438/wasm/jbig2.wasm', 'js/vendor/pdfjs-6.5.438/wasm/openjpeg.wasm', 'js/vendor/pdfjs-6.5.438/wasm/qcms_bg.wasm',
           'js/vendor/cantoo-pdf-lib-2.11.1/pdf-lib.esm.min.js',
         ],
       },
