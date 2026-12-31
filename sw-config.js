@@ -5,7 +5,7 @@
 
   // Subir SHELL_VERSION en cada publicación que cambie un archivo del shell (si no, los teléfonos
   // con la app instalada seguirían con la versión vieja hasta que se borre la caché).
-  const SHELL_VERSION = 27;
+  const SHELL_VERSION = 28;
   const PRECACHE_MODE = 'reload'; // salta la caché HTTP de Pages (max-age=600)
 
   const SHELL_FILES = [
@@ -13,7 +13,7 @@
     './css/ui.css', './js/theme-boot.js', './js/app.js',
     './js/core/router.js', './js/core/net-guard.js', './js/core/workers.js', './js/core/lockdown.js',
     './js/core/sw-client.js', './js/core/offline.js', './js/core/theme.js', './js/core/dom.js', './js/core/icons.js',
-    './js/core/events.js', './js/core/events-modelo.js', './js/core/diag.js', './js/core/diag-modelo.js', './js/core/search.js', './js/core/version.js', './js/core/plantillas.js', './js/core/files.js', './js/core/backup.js', './js/core/fuentes.js', './js/core/fuentes-modelo.js', './js/core/almacen.js', './js/core/cifrado.js', './js/core/elegir-proyecto.js', './js/core/resultado.js', './js/core/svg-png.js', './js/core/db.js', './js/core/ajustes.js', './js/core/ajustes-modelo.js',
+    './js/core/events.js', './js/core/events-modelo.js', './js/core/diag.js', './js/core/diag-modelo.js', './js/core/search.js', './js/core/version.js', './js/core/plantillas.js', './js/core/files.js', './js/core/backup.js', './js/core/fuentes.js', './js/core/fuentes-modelo.js', './js/core/almacen.js', './js/core/cifrado.js', './js/core/elegir-proyecto.js', './js/core/resultado.js', './js/core/svg-png.js', './js/core/traspaso.js', './js/core/db.js', './js/core/ajustes.js', './js/core/ajustes-modelo.js',
     './js/core/proyectos.js', './js/core/zip.js', './js/core/respaldo.js', './js/core/dialogo.js', './js/core/memoria.js', './js/core/memoria-modelo.js',
     './js/shell/shell.js', './js/shell/registry.js',
     './js/shell/vistas/inicio.js', './js/shell/vistas/privacidad.js', './js/shell/vistas/creditos.js', './js/shell/creditos-datos.js', './js/shell/vistas/proyectos.js', './js/shell/vistas/ajustes.js', './js/shell/vistas/modulo.js', './js/shell/vistas/proyecto.js', './js/shell/vistas/diagnostico.js', './js/shell/vistas/papelera.js', './js/shell/vistas/cursos.js',
@@ -26,7 +26,7 @@
   //         `manifest` lista tamaño y SHA-256 de cada uno; se guarda al final = descarga completa.
   const MODULES = {
     compresor: {
-      version: 2, // 2: rasterizado con pdf.js y guarda nueva (bloque 13)
+      version: 3, // 2: rasterizado con pdf.js y guarda nueva (bloque 13); 3: flujos conectados (bloque 28)
       // Código liviano del módulo y del motor PDF compartido (js/engines/pdf, INSTRUCTIONS 2.1).
       files: [
         'js/modules/compresor/index.js', 'js/modules/compresor/motor.js', 'js/modules/compresor/busqueda.js',
@@ -44,7 +44,7 @@
       },
     },
     unir: {
-      version: 6, // 2: partes/porTamano y abrir-ui.js (bloque 8); 3: el worker importa estampar.js (bloque 9); 4: op firmar (bloque 10); 5: formulario.js (bloque 11); 6: guarda nueva y op metadatos (bloque 13)
+      version: 7, // 2: partes/porTamano y abrir-ui.js (bloque 8); 3: el worker importa estampar.js (bloque 9); 4: op firmar (bloque 10); 5: formulario.js (bloque 11); 6: guarda nueva y op metadatos (bloque 13); 7: flujos conectados (bloque 28)
       files: [
         'js/modules/unir/index.js', 'js/modules/unir/modelo.js',
         'js/engines/pdf/motores.js', 'js/engines/pdf/pdf-open.js', 'js/engines/pdf/output-guard.js',

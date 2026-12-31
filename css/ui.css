@@ -601,3 +601,7 @@ input[type=range] { width: 100%; min-height: 44px; accent-color: var(--tinta); }
 .pres-salir { margin-left: 8px; font-size: 1rem; }
 .pres-contador, .pres-reloj { min-width: 64px; text-align: center; font-variant-numeric: tabular-nums; color: #d6d3ca; }
 @media (max-width: 700px) { .presentador.con-notas .pres-escena { grid-template-columns: 1fr; } .pres-actual { max-height: 55vh; } }
+
+/* Flujos conectados (bloque 28): «Seguir con este PDF» en las ventanas de resultado */
+.seguir-con { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--regla); }
+.seguir-con > span { flex-basis: 100%; }

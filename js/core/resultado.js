@@ -3,13 +3,20 @@
 import { h, fmtMB, descargarBlob } from './dom.js';
 import { guardarArchivo, puedeElegirDondeGuardar, puedeCompartir, compartirArchivos, comoArchivo } from './files.js';
 import { guardarEnProyectoUI } from './elegir-proyecto.js';
+import { enviarA, SEGUIR_PDF } from './traspaso.js';
+
+/** Botones «Seguir con este PDF»: Comprimir, Unir… (menos la herramienta de origen). Para las ventanas propias. */
+export function seguirCon(archivos, origen) {
+  return h('div.seguir-con', {}, h('span.suave.pequeno', {}, archivos.length > 1 ? 'Seguir con estos PDF:' : 'Seguir con este PDF:'),
+    ...SEGUIR_PDF.filter((s) => s.destino !== origen).map((s) => h('button.pildora.pildora-sec', { type: 'button', 'data-seguir': s.destino, on: { click: () => enviarA(s.destino, archivos, { origen }) } }, s.etiqueta)));
+}
 
 /**
  * Pinta la ventana en `contenedor`, lo muestra y le da el foco.
  * { id, blob, nombre, paginas, avisos?: string[], origen, avisar(texto), extra?: Element[] }
  * Para otros archivos (ZIP, imagen): titulo, tipo (MIME), cifra (texto en vez de «N páginas») y nota (o '' sin nota).
  */
-export function ventanaResultado(contenedor, { id, blob, nombre, paginas, avisos = [], origen, avisar, extra = [], titulo = 'PDF listo', tipo = 'application/pdf', tipoRecurso = 'documento', cifra, nota = 'Se comprobó que abre y que tiene todas sus páginas. El original no se tocó.' }) {
+export function ventanaResultado(contenedor, { id, blob, nombre, paginas, avisos = [], origen, avisar, extra = [], titulo = 'PDF listo', tipo = 'application/pdf', tipoRecurso = 'documento', seguir = true, cifra, nota = 'Se comprobó que abre y que tiene todas sus páginas. El original no se tocó.' }) {
   const archivo = comoArchivo(blob, nombre, tipo);
   contenedor.replaceChildren(h('div.ventana', { tabindex: '-1', 'aria-labelledby': `t-res-${id}` },
     h('div.ventana-barra', {}, h('span.ventana-puntos', { 'aria-hidden': 'true' }), h('span', { id: `t-res-${id}` }, titulo)),
@@ -23,7 +30,9 @@ export function ventanaResultado(contenedor, { id, blob, nombre, paginas, avisos
         puedeElegirDondeGuardar() ? h('button.pildora.pildora-sec', { type: 'button', on: { click: async () => { if ((await guardarArchivo(blob, nombre)) === 'guardado') avisar('Guardado donde elegiste.'); } } }, 'Guardar en…') : '',
         puedeCompartir([archivo]) ? h('button.pildora.pildora-sec', { type: 'button', on: { click: () => compartirArchivos([archivo], { titulo: nombre }) } }, 'Compartir') : '',
         h('button.pildora.pildora-sec', { type: 'button', on: { click: async () => { const m = await guardarEnProyectoUI([blob], [nombre], { origen, tipo: tipoRecurso }); if (m) avisar(m); } } }, 'Guardar en un proyecto'),
-        ...extra))));
+        ...extra),
+      // Flujos conectados: el PDF pasa por el núcleo a otra herramienta (sin descargarlo ni volver a elegirlo).
+      seguir && tipo === 'application/pdf' ? seguirCon([archivo], origen) : '')));
   contenedor.hidden = false;
   contenedor.firstChild.focus();
 }

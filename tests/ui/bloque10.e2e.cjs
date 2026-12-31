@@ -166,7 +166,7 @@ async function caso(n, pdf, png) {
 }
 
 (async () => {
-  const pdf = await generar(); await ctl('shellVersion=27&down=false');
+  const pdf = await generar(); await ctl('shellVersion=28&down=false');
   const png = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'miuni-b10-png-')), 'firma.png');
   execFileSync('python3', ['-I', '-c', 'import sys; from PIL import Image, ImageDraw; im=Image.new("RGBA",(300,120),(0,0,0,0)); d=ImageDraw.Draw(im); d.ellipse([10,10,290,110], fill=(220,30,30,255)); im.save(sys.argv[1])', png]);
   let mal = 0;
