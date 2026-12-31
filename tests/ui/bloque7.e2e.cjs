@@ -180,7 +180,7 @@ async function caso(n, pdfs) {
 
 (async () => {
   const pdfs = await generar();
-  await ctl('shellVersion=22&down=false');
+  await ctl('shellVersion=23&down=false');
   const motores = (process.argv[2] || 'chromium,firefox,webkit').split(',');
   let mal = 0;
   for (const n of motores) {

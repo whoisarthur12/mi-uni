@@ -514,3 +514,15 @@ input[type=range] { width: 100%; min-height: 44px; accent-color: var(--tinta); }
 .comparar-opciones th, .comparar-opciones td { padding: 4px 6px; text-align: left; border-bottom: 1px solid var(--regla); white-space: nowrap; }
 .comparar-opciones tr[aria-current="true"] { background: var(--tarjeta); }
 .comparar-opciones .enlace { min-width: 44px; }
+
+/* Plantillas imprimibles (bloque 23) */
+.catalogo-plantillas { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin: 12px 0 4px; }
+.tarjeta-plantilla { display: grid; justify-items: center; align-content: start; gap: 6px; min-height: 44px; padding: 10px 6px; border: 1px solid var(--regla); border-radius: 14px; background: var(--tarjeta); color: var(--tinta); font: inherit; text-align: center; cursor: pointer; }
+.tarjeta-plantilla[aria-checked="true"] { border-color: var(--naranja); box-shadow: 0 0 0 2px var(--naranja) inset; }
+.mini-plantilla { border-radius: 3px; box-shadow: 0 0 0 1px var(--regla); }
+.tp-nombre { font-weight: 600; font-size: 0.875rem; line-height: 1.2; }
+.tp-desc { display: none; }
+.fila-rango .campo, .fila-rango input, .fila-rango select { min-width: 0; }
+.opciones-plantilla .segmentos { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.marco-plantilla { display: flex; justify-content: center; padding: 16px 8px; border-radius: var(--radio); background: var(--control); }
+.previa-plantilla { display: block; max-width: 100%; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.18); }

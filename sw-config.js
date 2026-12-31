@@ -5,7 +5,7 @@
 
   // Subir SHELL_VERSION en cada publicación que cambie un archivo del shell (si no, los teléfonos
   // con la app instalada seguirían con la versión vieja hasta que se borre la caché).
-  const SHELL_VERSION = 22;
+  const SHELL_VERSION = 23;
   const PRECACHE_MODE = 'reload'; // salta la caché HTTP de Pages (max-age=600)
 
   const SHELL_FILES = [
@@ -198,6 +198,15 @@
       ],
       // pdf-lib para el PDF del horario (unos 0,6 MB). El PNG y el .ics no necesitan nada más.
       assets: { manifest: 'js/modules/horarios/assets.json', files: ['js/vendor/cantoo-pdf-lib-2.11.1/pdf-lib.esm.min.js'] },
+    },
+    plantillas: {
+      version: 1,
+      files: [
+        'js/modules/plantillas/index.js', 'js/engines/plantillas/catalogo.js', 'js/engines/pdf/plantillas.js', 'js/engines/pdf/motores.js',
+        // El horario en blanco puede traer el horario fijado: lee los datos con el modelo de Horarios.
+        'js/engines/horario/modelo.js', 'js/engines/horario/generar.js',
+      ],
+      assets: { manifest: 'js/modules/plantillas/assets.json', files: ['js/vendor/cantoo-pdf-lib-2.11.1/pdf-lib.esm.min.js'] },
     },
     corrector: {
       version: 1,
