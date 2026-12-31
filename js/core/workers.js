@@ -58,3 +58,6 @@ export function compileWasm(url, base = import.meta.url) {
   }
   return wasmCache.get(href);
 }
+
+/** Suelta un .wasm compilado (los motores grandes, al salir de su herramienta): el navegador puede liberar su código. */
+export function olvidarWasm(url, base = import.meta.url) { wasmCache.delete(urlLocal(url, base).href); }

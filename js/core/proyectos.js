@@ -40,7 +40,7 @@ export async function crearProyecto(nombre, { plantilla = PLANTILLA_POR_DEFECTO,
 export async function renombrarProyecto(id, nombre) {
   const n = String(nombre || '').replace(/\s+/g, ' ').trim().slice(0, 120);
   if (!n) throw error('Ponle un nombre al proyecto.', 'SIN_NOMBRE');
-  await retocar(id, { nombre: n });
+  await retocar(id, { nombre: n, modificado: ahoraISO() });
 }
 /** Cambia el curso del proyecto (null = sin curso). */
 export async function cambiarCursoProyecto(id, cursoId) { await retocar(id, { cursoId: esId(cursoId) ? cursoId : null, modificado: ahoraISO() }); }
@@ -208,8 +208,11 @@ export async function limpiarIncompletos() {
 const seguro = (s) => s.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').slice(0, 120);
 export const nombreZip = (p, fecha = new Date()) => `${seguro(p.nombre)} - respaldo ${fecha.toISOString().slice(0, 10)}.zip`;
 
-/** Proyecto → Blob ZIP (sin copiar datos). Marca la fecha del respaldo al generarlo (antes de la descarga). */
-export async function exportarProyecto(id) {
+/**
+ * Proyecto → Blob ZIP (sin copiar datos). Por defecto marca la fecha del respaldo al generarlo (la descarga directa
+ * no avisa si se completa). Con `marcar: false` no la marca: quien llama usa marcarRespaldo() al saber que se guardó.
+ */
+export async function exportarProyecto(id, { marcar = true } = {}) {
   const p = await obtenerProyecto(id);
   if (!p) throw error('Ese proyecto ya no existe.', 'SIN_PROYECTO');
   const rs = await listarRecursos(id);
@@ -222,10 +225,13 @@ export async function exportarProyecto(id) {
   const fecha = ahoraISO();
   const manif = new Blob([JSON.stringify({ formato: FORMATO, exportado: fecha, proyecto: { ...p, ultimoRespaldo: fecha }, recursos: meta }, null, 1)], { type: 'application/json' });
   const zip = buildZip([{ name: 'proyecto.json', blob: manif, crc32: await crc32Blob(manif) }, ...archivos]);
-  await retocar(id, { ultimoRespaldo: fecha });
+  if (marcar) await marcarRespaldo([id], fecha);
   publicar('proyecto:exportado', { proyectoId: id, bytes: zip.size, recursos: rs.length });
-  return { zip, nombre: nombreZip(p, new Date(fecha)), bytes: zip.size };
+  return { zip, nombre: nombreZip(p, new Date(fecha)), bytes: zip.size, fecha };
 }
+
+/** Anota que estos proyectos quedaron respaldados en `fecha` (la del ZIP que se guardó). */
+export async function marcarRespaldo(ids, fecha = ahoraISO()) { for (const id of ids) await retocar(id, { ultimoRespaldo: fecha }); }
 
 /**
  * ZIP → proyecto nuevo, archivo por archivo y trozo por trozo (memoria: ~1 trozo).

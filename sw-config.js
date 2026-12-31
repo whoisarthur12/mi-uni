@@ -5,7 +5,7 @@
 
   // Subir SHELL_VERSION en cada publicación que cambie un archivo del shell (si no, los teléfonos
   // con la app instalada seguirían con la versión vieja hasta que se borre la caché).
-  const SHELL_VERSION = 31;
+  const SHELL_VERSION = 32;
   const PRECACHE_MODE = 'reload'; // salta la caché HTTP de Pages (max-age=600)
 
   const SHELL_FILES = [
@@ -200,7 +200,7 @@
       assets: { manifest: 'js/modules/horarios/assets.json', files: ['js/vendor/cantoo-pdf-lib-2.11.1/pdf-lib.esm.min.js'] },
     },
     office: {
-      version: 1,
+      version: 2, // 2: suelta Typst compilado al salir (Fase 8)
       files: [
         'js/modules/office/index.js', 'js/modules/office/motor.js',
         'js/engines/office/xml.js', 'js/engines/office/docx.js', 'js/engines/office/xlsx.js', 'js/engines/office/pptx.js', 'js/engines/office/typst.js',

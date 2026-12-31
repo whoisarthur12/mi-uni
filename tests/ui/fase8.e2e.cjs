@@ -82,13 +82,30 @@ async function caso(n) {
         return { vacio, vuelto, bien: vacio === null && vuelto?.length === 1 && vuelto[0].materia === 'Química' && vuelto[0].dia === 2 && res.proyectos >= 0 };
       });
     });
+    await paso('4 recordatorio de respaldo: cancelar «Exportar todo» no cuenta como copia; renombrar sí cuenta como cambio', async () => {
+      const P = './js/core/proyectos.js';
+      const pid = await p.evaluate(async (P) => { const M = await import(P); const pr = await M.crearProyecto('Respaldo F8'); await M.guardarRecurso(pr.id, new Blob(['x']), { nombre: 'a.txt' }); return pr.id; }, P);
+      const leer = () => p.evaluate(async ([P, id]) => (await (await import(P)).obtenerProyecto(id)), [P, pid]);
+      // Cancelar el selector de guardado (Chromium); en Firefox y WebKit no hay selector: la descarga clásica sí cuenta.
+      await p.evaluate(() => { if (self.showSaveFilePicker) self.showSaveFilePicker = async () => { throw new DOMException('cancelado', 'AbortError'); }; });
+      const conSelector = await p.evaluate(() => typeof self.showSaveFilePicker === 'function');
+      await ir('#/ajustes/copias', 'text=Exportar todo'); await p.click('text=Exportar todo'); await p.waitForSelector('dialog[open] input[type=password]');
+      const descarga = conSelector ? null : p.waitForEvent('download');
+      await p.click('dialog[open] button:has-text("Exportar")'); await esperarEstado(conSelector ? /No se guardó la copia/ : /Copia lista/);
+      if (descarga) await descarga;
+      const tras = await leer();
+      const renombrado = await p.evaluate(async ([P, id]) => { const M = await import(P); await M.marcarRespaldo([id], new Date(Date.now() - 60000).toISOString()); await M.renombrarProyecto(id, 'Respaldo F8 (nuevo nombre)'); const x = await M.obtenerProyecto(id); return x.modificado > x.ultimoRespaldo; }, [P, pid]);
+      await p.evaluate(async ([P, id]) => (await import(P)).borrarProyecto(id), [P, pid]);
+      return { conSelector, ultimoRespaldo: tras.ultimoRespaldo || null, renombrado,
+        bien: (conSelector ? !tras.ultimoRespaldo : !!tras.ultimoRespaldo) && renombrado };
+    });
     r.errores = errs; r.peticionesAjenas = ajenas;
   } finally { await ctx.close(); fs.rmSync(dir, { recursive: true, force: true }); }
   return r;
 }
 
 (async () => {
-  await ctl('shellVersion=31&down=false');
+  await ctl('shellVersion=32&down=false');
   let mal = 0;
   for (const n of (process.argv[2] || 'chromium,firefox,webkit').split(',')) {
     const r = await caso(n);

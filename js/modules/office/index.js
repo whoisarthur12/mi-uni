@@ -9,7 +9,7 @@ import { diag, codigoDeError } from '../../core/diag.js';
 import { zonaSoltar } from '../../core/files.js';
 import { ventanaResultado } from '../../core/resultado.js';
 import { abrirPdfjs } from '../../engines/pdf/motores.js';
-import { convertir, emojiGuardada, EXTENSIONES, MB_EMOJI } from './motor.js';
+import { convertir, emojiGuardada, soltarMotor, EXTENSIONES, MB_EMOJI } from './motor.js';
 
 const TIPOS = { docx: 'Word', xlsx: 'Excel', pptx: 'PowerPoint' };
 const extension = (n) => String(n || '').toLowerCase().split('.').pop();
@@ -20,7 +20,7 @@ let ctrl = null;
 let quitarZona = null;
 
 export default {
-  desmontar() { ctrl?.abort(); ctrl = null; quitarZona?.(); quitarZona = null; },
+  desmontar() { ctrl?.abort(); ctrl = null; quitarZona?.(); quitarZona = null; soltarMotor(); },
 
   async montar(zona) {
     const st = { archivo: null, nombre: '', forzar: false };

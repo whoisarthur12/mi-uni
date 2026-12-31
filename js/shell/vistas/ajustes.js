@@ -1,6 +1,6 @@
 import { h, fmtMB } from '../../core/dom.js';
 import { formulario as abrirFormulario } from '../../core/dialogo.js';
-import { exportarTodo, leerRespaldo, importarTodo } from '../../core/backup.js';
+import { exportarTodo, leerRespaldo, importarTodo, marcarCopia } from '../../core/backup.js';
 import { elegirArchivos, guardarArchivo } from '../../core/files.js';
 import { resumenAlmacen, nivelCuota, fmtTamano } from '../../core/almacen.js';
 import { registroRed, HOSTS_METADATOS } from '../../core/net-guard.js';
@@ -128,6 +128,7 @@ export async function vistaAjustes(main, ctx, seccion = '') {
         alCifrar: (x, t) => verProgreso(`Cifrando ${fmtMB(x)} de ${fmtMB(t)}`) });
       verProgreso('');
       const como = await guardarArchivo(r.zip, r.nombre);
+      if (como !== 'cancelado') await marcarCopia(r); // cancelar no cuenta como copia: el aviso sigue
       avisar(como === 'cancelado' ? 'No se guardó la copia.' : `Copia ${r.cifrada ? 'cifrada ' : ''}lista: ${r.nombre} (${fmtMB(r.bytes)}, ${r.proyectos} ${r.proyectos === 1 ? 'proyecto' : 'proyectos'}). Guárdala fuera del teléfono.`);
     } catch (e) { verProgreso(''); avisar(`No se pudo hacer la copia: ${e.message}`); }
     b.disabled = false;
