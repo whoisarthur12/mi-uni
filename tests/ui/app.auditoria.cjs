@@ -1,4 +1,5 @@
 // Pantallas de la app para tools/auditar.cjs. Uso: node tools/auditar.cjs tests/ui/app.auditoria.cjs
+const FX_ESC = process.env.FX_ESCANER; // fotos sintéticas del escáner (tests/ui/bloque19.e2e.cjs las genera)
 const FX = process.env.FX_S12; // PDFs sintéticos de spikes/s12-pdf (opcional: sin ellos no se auditan las pantallas del Compresor con archivo)
 // Volver a montar el módulo: ir a #/ y regresar (si la URL no cambia, la página conserva el estado anterior).
 const conPdf = (f) => async (p) => { await p.evaluate(() => { location.hash = '#/'; }); await p.waitForSelector('.rejilla'); await p.evaluate(() => { location.hash = '#/m/compresor'; }); await p.waitForSelector('text=Elegir un PDF'); await p.setInputFiles('input[type=file][accept*=pdf]', `${FX}/${f}`); };
@@ -52,6 +53,18 @@ module.exports = {
     { nombre: 'ajustes-red', hash: '#/ajustes/red', preparar: (p) => p.waitForSelector('#consultas-externas') },
     { nombre: 'ajustes-copias', hash: '#/ajustes/copias', preparar: (p) => p.waitForSelector('text=Restaurar una copia') },
     { nombre: 'exportar-contrasena', hash: '#/ajustes/copias', preparar: async (p) => { await p.click('text=Exportar todo'); await p.waitForSelector('dialog[open] input[type=password]'); await p.fill('#dlg-c0', 'abc'); await p.fill('#dlg-c1', 'abd'); await p.click('dialog[open] button[value=ok]'); await p.waitForSelector('dialog[open] .dialogo-error:not([hidden])'); } },
+    { nombre: 'escaner-vacio', hash: '#/m/escaner', preparar: (p) => p.waitForSelector('#b-tomar') },
+    ...(FX_ESC ? [{ nombre: 'escaner-esquinas', hash: '#/m/escaner', preparar: async (p) => {
+      await p.waitForSelector('#b-elegir-fotos');
+      const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('#b-elegir-fotos')]); await fc.setFiles(require('path').join(FX_ESC, 'foto-13-madera-cortada.jpg'));
+      await p.waitForSelector('#editor-esquinas:not([hidden]) .esquina', { timeout: 60000 }); } },
+    { nombre: 'escaner-paginas', hash: '#/m/escaner', preparar: async (p) => {
+      await p.waitForSelector('#b-elegir-fotos');
+      if (await p.$('#editor-esquinas:not([hidden])')) await p.click('#editor-esquinas button:has-text("Cancelar")'); // viene de la pantalla anterior
+      await p.waitForFunction(() => !document.querySelector('#b-elegir-fotos').disabled);
+      const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('#b-elegir-fotos')]); await fc.setFiles(require('path').join(FX_ESC, 'foto-02-oscura.jpg'));
+      await p.waitForSelector('#b-esquinas-ok', { timeout: 60000 }); await p.click('#b-esquinas-ok');
+      await p.waitForSelector('#paginas-escaner li', { timeout: 60000 }); await p.waitForFunction(() => !document.querySelector('#b-crear-escaneo').disabled); } }] : []),
     { nombre: 'unir-vacio', hash: '#/m/unir', preparar: (p) => p.waitForSelector('button:has-text("Añadir PDF")') },
     ...(FX ? [{ nombre: 'unir-paginas', hash: '#/m/unir', preparar: async (p) => {
       await p.waitForSelector('button:has-text("Añadir PDF")');

@@ -8,3 +8,7 @@ tests/real/*
 
 # Caché de Python de los generadores de fixtures
 __pycache__/
+
+# Spike S2: fotos de prueba (sintéticas o del dueño) y OpenCV.js medido, fuera del repo
+spikes/s2-escaner/fotos/
+spikes/s2-escaner/ocv/

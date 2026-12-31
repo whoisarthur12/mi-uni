@@ -7,9 +7,11 @@
 import { descargarBlob } from './dom.js';
 
 /** Abre el selector de archivos. Devuelve un array de File (vacío si el usuario cancela, cuando se puede saber). */
-export function elegirArchivos({ accept = '', multiple = false } = {}) {
+export function elegirArchivos({ accept = '', multiple = false, capture = '' } = {}) {
   return new Promise((resolve) => {
     const input = Object.assign(document.createElement('input'), { type: 'file', accept, multiple, hidden: true });
+    // capture «environment»: en el teléfono abre directo la cámara trasera; en el computador se ignora.
+    if (capture) input.setAttribute('capture', capture);
     input.addEventListener('change', () => { resolve([...input.files]); input.remove(); }, { once: true });
     input.addEventListener('cancel', () => { resolve([]); input.remove(); }, { once: true });
     document.body.append(input);
