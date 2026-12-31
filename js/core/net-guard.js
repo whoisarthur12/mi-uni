@@ -60,6 +60,11 @@ export function normalizarISBN(entrada) {
   return null;
 }
 
+// El usuario puede apagar las consultas externas en Ajustes › Red (CONTEXT §8.4). core/ajustes.js lo mantiene al día.
+let consultasPermitidas = true;
+export function permitirConsultas(si) { consultasPermitidas = si !== false; }
+export const consultasActivas = () => consultasPermitidas;
+
 /** URL de consulta: el único dato del usuario que sale es el DOI o el ISBN ya validado. */
 export function urlMetadatos(tipo, id) {
   const e = encodeURIComponent;
@@ -75,6 +80,7 @@ export function urlMetadatos(tipo, id) {
  */
 export async function consultarMetadatos(tipo, id, { porElUsuario, tiempoMs = 10000, fetchImpl = fetch } = {}) {
   if (porElUsuario !== true) throw Object.assign(new Error('Las consultas de red solo se hacen a pedido del usuario.'), { code: 'NO_PEDIDA' });
+  if (!consultasPermitidas) throw Object.assign(new Error('Las búsquedas en internet están desactivadas en Ajustes › Red. Actívalas allí o escribe la fuente a mano.'), { code: 'DESACTIVADA' });
   const url = urlMetadatos(tipo, id);
   const host = new URL(url).host;
   cuentas.permitidas++; anotar({ host, ruta: new URL(url).pathname.split('/').slice(0, 2).join('/'), bloqueada: false, externa: true });

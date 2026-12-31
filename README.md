@@ -114,3 +114,8 @@ APA 7 (portada de estudiante), universitaria, sobria y con logo. Se llenan solas
 
 ## Citas y bibliografía ([`docs/citas.md`](docs/citas.md))
 Tu biblioteca de fuentes en el teléfono, con bibliografía y citas en APA 7 (español por defecto, también en inglés), APA 6, IEEE, MLA, Chicago, Harvard y Vancouver. Añade fuentes buscando un DOI o un ISBN (solo se envía ese número), escribiéndolas a mano o importando BibTeX, RIS o CSL JSON. Copia con cursivas o descarga en Word, Markdown o texto; funciona sin conexión salvo la búsqueda.
+
+## Privacidad, créditos y estado del MVP
+- Dentro de la app: **Privacidad** (`#/privacidad`), **Créditos y licencias** (`#/creditos`, generados desde [`js/vendor/VERSIONS.md`](js/vendor/VERSIONS.md) con `node tools/gen-creditos.mjs`) y enlace al código fuente (AGPL-3.0).
+- Las búsquedas DOI/ISBN se pueden apagar en Ajustes › Red.
+- Estado del hito MVP: [`docs/hito-mvp.md`](docs/hito-mvp.md).

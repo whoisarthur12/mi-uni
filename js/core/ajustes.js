@@ -4,6 +4,7 @@ import { leer, escribir } from './db.js';
 import { normalizar, aplicarCambio, POR_DEFECTO } from './ajustes-modelo.js';
 import { publicar } from './events.js';
 import { diag, codigoDeError } from './diag.js';
+import { permitirConsultas } from './net-guard.js';
 
 let actual = normalizar(POR_DEFECTO);
 let persistente = true;
@@ -13,7 +14,7 @@ let cargado = null;
 export function cargarAjustes() {
   if (!cargado) {
     cargado = leer('ajustes', 'principal')
-      .then((v) => { actual = normalizar(v || POR_DEFECTO); })
+      .then((v) => { actual = normalizar(v || POR_DEFECTO); permitirConsultas(actual.datos.consultasExternas); })
       .catch((e) => { persistente = false; diag('ajustes:sin-almacenamiento', { modulo: 'nucleo', exito: false, codigo: codigoDeError(e) }); });
   }
   return cargado.then(() => actual);
@@ -32,6 +33,7 @@ function enFila(calcular) {
     const nuevo = calcular(actual);
     if (persistente) await escribir('ajustes', 'principal', nuevo);
     actual = nuevo;
+    permitirConsultas(actual.datos.consultasExternas);
     for (const f of oyentes) { try { f(actual); } catch (e) { console.error(e); } }
     publicar('perfil:actualizado', {});
     return actual;

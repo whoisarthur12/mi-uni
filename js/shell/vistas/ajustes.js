@@ -3,7 +3,8 @@ import { formulario as abrirFormulario } from '../../core/dialogo.js';
 import { exportarTodo, leerRespaldo, importarTodo } from '../../core/backup.js';
 import { elegirArchivos, guardarArchivo } from '../../core/files.js';
 import { resumenAlmacen, nivelCuota, fmtTamano } from '../../core/almacen.js';
-import { registroRed } from '../../core/net-guard.js';
+import { registroRed, HOSTS_METADATOS } from '../../core/net-guard.js';
+import { CODIGO_FUENTE } from '../../core/version.js';
 import { TEMAS, NOMBRE_TEMA, temaActual, fijarTema } from '../../core/theme.js';
 import { buscarActualizacion } from '../../core/sw-client.js';
 import { ajustes, cargarAjustes, guardarAjustes, reemplazarAjustes, sePuedeGuardar } from '../../core/ajustes.js';
@@ -177,15 +178,25 @@ export async function vistaAjustes(main, ctx) {
   };
   pintarAlmacen();
 
-  // Red: qué se conectó en esta pestaña (net-guard)
+  // Red: qué se conectó en esta pestaña (net-guard) y el interruptor de las consultas DOI/ISBN (CONTEXT §8.4)
   const red = h('div.grupo', {});
+  const interruptorRed = h('input', { type: 'checkbox', id: 'consultas-externas' });
+  interruptorRed.checked = ajustes().datos.consultasExternas;
+  interruptorRed.addEventListener('change', async () => {
+    try {
+      await guardarAjustes({ datos: { consultasExternas: interruptorRed.checked } });
+      avisar(interruptorRed.checked ? 'Búsquedas DOI/ISBN activadas: solo ocurren cuando pulsas «Buscar».' : 'Búsquedas DOI/ISBN desactivadas: la app no se conecta a ningún sitio externo.');
+    } catch (e) { avisar(`No se pudo guardar: ${e.message}`); interruptorRed.checked = !interruptorRed.checked; }
+  });
   const pintarRed = () => {
     const rr = registroRed();
     red.replaceChildren(
       h('p.dato', {}, h('span', {}, 'Conexión'), h('span.suave', { id: 'en-linea' }, navigator.onLine ? 'Con internet' : 'Sin internet')),
       h('p.dato', {}, h('span', {}, 'Adónde se conecta la app'), h('span.suave', {}, `Solo a ${location.host}`)),
       h('p.dato', {}, h('span', {}, 'Peticiones en esta sesión'), h('span.suave', { id: 'peticiones' }, `${rr.permitidas}${rr.bloqueadas ? ` · ${rr.bloqueadas} bloqueadas` : ''}`)),
-      h('p.suave.pequeno', {}, 'Mi Uni solo baja sus propios archivos de este sitio. Tus documentos, tu perfil y tus proyectos nunca se envían.'),
+      h('p.dato', {}, h('span', {}, 'Búsquedas DOI/ISBN en esta sesión'), h('span.suave', { id: 'externas' }, String(rr.ultimas.filter((x) => x.externa).length))),
+      h('label.opcion-check', { for: 'consultas-externas' }, interruptorRed, h('span', {}, 'Permitir buscar DOI e ISBN en internet (Citas y bibliografía)')),
+      h('p.suave.pequeno', {}, `Al pulsar «Buscar» se envía solo ese número a ${Object.values(HOSTS_METADATOS).map((u) => new URL(u).host).join(', ')}. Apagado, la app no se conecta a ningún otro sitio. Mi Uni solo baja sus propios archivos de este sitio. Tus documentos, tu perfil y tus proyectos nunca se envían.`),
     );
   };
   pintarRed();
@@ -227,6 +238,10 @@ export async function vistaAjustes(main, ctx) {
     h('div.grupo', {},
       h('p.dato', {}, h('span', {}, 'Versión'), h('span.suave', {}, `Shell ${ctx.version}`)),
       h('div.campo', {}, bAct),
+      h('div.acciones-fila', {},
+        h('a.enlace', { href: '#/privacidad' }, 'Privacidad'),
+        h('a.enlace', { href: '#/creditos' }, 'Créditos y licencias'),
+        h('a.enlace', { href: CODIGO_FUENTE, target: '_blank', rel: 'noopener noreferrer' }, 'Código fuente')),
     ),
     h('h2.titulo-seccion', {}, 'Diagnóstico'),
     h('p.suave', {}, `Registro local de tiempos y errores, opcional. Ahora: ${ajustes().datos.diagnostico ? 'activado' : 'desactivado'}.`),

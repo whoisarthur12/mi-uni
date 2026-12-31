@@ -5,7 +5,7 @@
 
   // Subir SHELL_VERSION en cada publicación que cambie un archivo del shell (si no, los teléfonos
   // con la app instalada seguirían con la versión vieja hasta que se borre la caché).
-  const SHELL_VERSION = 16;
+  const SHELL_VERSION = 17;
   const PRECACHE_MODE = 'reload'; // salta la caché HTTP de Pages (max-age=600)
 
   const SHELL_FILES = [
@@ -16,7 +16,7 @@
     './js/core/events.js', './js/core/events-modelo.js', './js/core/diag.js', './js/core/diag-modelo.js', './js/core/search.js', './js/core/version.js', './js/core/plantillas.js', './js/core/files.js', './js/core/backup.js', './js/core/fuentes.js', './js/core/fuentes-modelo.js', './js/core/almacen.js', './js/core/cifrado.js', './js/core/elegir-proyecto.js', './js/core/resultado.js', './js/core/db.js', './js/core/ajustes.js', './js/core/ajustes-modelo.js',
     './js/core/proyectos.js', './js/core/zip.js', './js/core/respaldo.js', './js/core/dialogo.js', './js/core/memoria.js', './js/core/memoria-modelo.js',
     './js/shell/shell.js', './js/shell/registry.js',
-    './js/shell/vistas/inicio.js', './js/shell/vistas/proyectos.js', './js/shell/vistas/ajustes.js', './js/shell/vistas/modulo.js', './js/shell/vistas/proyecto.js', './js/shell/vistas/diagnostico.js', './js/shell/vistas/papelera.js', './js/shell/vistas/cursos.js',
+    './js/shell/vistas/inicio.js', './js/shell/vistas/privacidad.js', './js/shell/vistas/creditos.js', './js/shell/creditos-datos.js', './js/shell/vistas/proyectos.js', './js/shell/vistas/ajustes.js', './js/shell/vistas/modulo.js', './js/shell/vistas/proyecto.js', './js/shell/vistas/diagnostico.js', './js/shell/vistas/papelera.js', './js/shell/vistas/cursos.js',
     './js/vendor/inter-4.001/inter-latin-wght-normal.woff2',
     './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png',
   ];
@@ -172,7 +172,7 @@
       },
     },
     citas: {
-      version: 1,
+      version: 2,
       files: [
         'js/modules/citas/index.js', 'js/modules/citas/lookup.js',
         'js/engines/citas/cite.js', 'js/engines/citas/cite-worker.js', 'js/engines/citas/motor.js', 'js/engines/citas/estilos.js',

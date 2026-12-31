@@ -392,3 +392,13 @@ input[type=range] { width: 100%; min-height: 44px; accent-color: var(--tinta); }
 .cita-caja { display: grid; gap: 8px; padding: 12px var(--relleno); margin: 0 calc(-1 * var(--relleno)); background: var(--inset); }
 .cita-fila { display: grid; gap: 4px; }
 #f-title, #f-notas { resize: vertical; font: inherit; line-height: 1.4; padding: 10px 12px; border-radius: var(--radio); border: 1px solid var(--borde-campo); background: var(--lienzo); color: var(--tinta); }
+
+/* Privacidad, créditos y pie de Inicio */
+.pie-inicio { margin-top: var(--ritmo); }
+.pie-inicio .acciones-fila { gap: 4px 18px; }
+.texto-largo p { margin: 0; line-height: 1.55; }
+.lista-texto { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; line-height: 1.5; }
+.credito { display: grid; gap: 2px; padding: 12px 0; }
+.credito-nombre { margin: 0; overflow-wrap: anywhere; }
+.credito p { margin: 0; overflow-wrap: anywhere; }
+.texto-largo p .enlace { display: inline; padding: 13px 0; } /* en línea sin romper el párrafo; el relleno da 44 px de toque */

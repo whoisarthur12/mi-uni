@@ -195,7 +195,7 @@ async function caso(n, bibFixture, mods) {
   const veinte = JSON.parse(fs.readFileSync(path.join(raiz, 'tests/fixtures/fuentes-20.json'), 'utf8'));
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'miuni-b16-fx-'));
   const bibFixture = path.join(tmp, 'mis-fuentes.bib'); fs.writeFileSync(bibFixture, aBibtex(veinte));
-  await ctl('shellVersion=16&down=false');
+  await ctl('shellVersion=17&down=false');
   let mal = 0;
   for (const n of (process.argv[2] || 'chromium,firefox,webkit').split(',')) {
     const r = await caso(n, bibFixture, mods);
