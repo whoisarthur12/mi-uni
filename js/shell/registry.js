@@ -35,6 +35,7 @@ export const HERRAMIENTAS = [
     claves: ['contar', 'palabras', 'caracteres', 'páginas', 'límite', 'legibilidad', 'tiempo de lectura', 'exposición', 'oraciones', 'muletillas', 'word count'], estado: 'disponible', offline: true,
     cargar: () => import('../modules/contador/index.js') },
   { id: 'citas', nombre: 'Citas y bibliografía', desc: 'APA 7 a partir de un DOI o un ISBN.', icono: 'citas', categoria: 'Escritura', claves: ['referencias', 'APA', 'fuentes', 'DOI', 'ISBN', 'libro', 'artículo'], estado: 'pronto' },
-  { id: 'portadas', nombre: 'Portadas', desc: 'Con los datos de tu perfil y tu curso.', icono: 'portada', categoria: 'Escritura', claves: ['carátula', 'trabajo', 'perfil', 'curso'], estado: 'pronto' },
+  { id: 'portadas', nombre: 'Portadas', desc: 'Con los datos de tu perfil y tu curso.', icono: 'portada', categoria: 'Escritura', claves: ['carátula', 'caratula', 'portada', 'trabajo', 'perfil', 'curso', 'APA', 'Word', 'docx', 'logo'], estado: 'disponible', offline: true,
+    cargar: () => import('../modules/portadas/index.js') },
 ];
 export const herramienta = (id) => HERRAMIENTAS.find((t) => t.id === id);
