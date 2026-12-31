@@ -21,7 +21,7 @@ export function medir(texto, tam, negrita = false) {
   return (w * tam) / 1000;
 }
 // Símbolos frecuentes que Helvetica estándar (WinAnsi) no tiene: en el PDF se escriben con letras.
-const EQUIV = { '≥': '>=', '≤': '<=', '≠': '!=', '≈': '~', '→': '->', '←': '<-', '↔': '<->', '⇒': '=>', '√': 'raíz ', '∞': 'inf.', '∑': 'suma ', 'π': 'pi', 'Δ': 'Delta ', 'α': 'alfa', 'β': 'beta', '−': '-', '✓': 'Sí', '✔': 'Sí', '✗': 'No', '\u00a0': ' ' };
+const EQUIV = { '≥': '>=', '≤': '<=', '≠': '!=', '≈': '~', '→': '->', '←': '<-', '↔': '<->', '⇒': '=>', '√': 'raíz ', '∞': 'inf.', '∑': 'suma ', 'π': 'pi', 'Δ': 'Delta ', 'α': 'alfa', 'β': 'beta', 'μ': 'µ', '·': '·', '−': '-', '✓': 'Sí', '✔': 'Sí', '✗': 'No', '\u00a0': ' ' };
 /** Texto que Helvetica estándar puede escribir en un PDF: equivalentes para los símbolos comunes; lo demás, «?». */
 export const paraPdf = (t) => [...String(t)].map((c) => (MAPA.has(c) ? c : EQUIV[c] ?? (c === '\\n' ? ' ' : '?'))).join('');
 /** Parte un texto en líneas que caben en \`ancho\` (corta palabras largas si hace falta). */
