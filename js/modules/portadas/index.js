@@ -129,7 +129,7 @@ export default {
       }
       const p = ajustes()?.perfil || {};
       notaPerfil.replaceChildren(...(p.nombre || p.universidad ? ['Los campos vacíos no salen en la portada. Lo que escribas aquí no cambia tu perfil.']
-        : ['Completa tu perfil en Ajustes y estos campos se llenarán solos. Los campos vacíos no salen en la portada. ', h('a.pildora.pildora-sec.enlace-perfil', { href: '#/ajustes' }, 'Completar mi perfil')]));
+        : ['Completa tu perfil en Ajustes y estos campos se llenarán solos. Los campos vacíos no salen en la portada. ', h('a.pildora.pildora-sec.enlace-perfil', { href: '#/ajustes/perfil' }, 'Completar mi perfil')]));
     }
     function pintarCursos() {
       const cs = (ajustes()?.cursos || []).filter((c) => !c.archivado || c.id === st.cursoId);

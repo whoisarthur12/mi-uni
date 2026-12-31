@@ -372,7 +372,7 @@ export default {
         h('label.campo', { for: 'doi-isbn' }, h('span', {}, 'DOI o ISBN'), entradaId),
         consultasActivas()
           ? h('p.suave.pequeno', { id: 'aviso-red' }, 'Al pulsar «Buscar» se envía solo ese número a CrossRef (DOI) u Open Library y Google Books (ISBN), y se usa internet. Nada más sale del teléfono. Revisa siempre lo que llega.')
-          : h('p.suave.pequeno', { id: 'aviso-red' }, 'Las búsquedas en internet están desactivadas en ', h('a.enlace', { href: '#/ajustes' }, 'Ajustes › Red'), '. Puedes escribir la fuente a mano o importar un archivo.'),
+          : h('p.suave.pequeno', { id: 'aviso-red' }, 'Las búsquedas en internet están desactivadas en ', h('a.enlace', { href: '#/ajustes/red' }, 'Ajustes › Red'), '. Puedes escribir la fuente a mano o importar un archivo.'),
         h('div.acciones-fila', {}, bBuscar, h('button.pildora.pildora-sec', { type: 'button', id: 'b-mano', on: { click: () => abrirFormulario({}) } }, 'Escribirla a mano'))),
       form,
       h('h2.titulo-seccion', {}, 'Tus fuentes'),

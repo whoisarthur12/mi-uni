@@ -20,11 +20,11 @@ export function vistaPrivacidad(main) {
       h('p', {}, `La app se descarga de ${location.host} (GitHub Pages), como cualquier página web: GitHub ve tu dirección IP al descargarla, pero no recibe tus archivos ni tus datos. Las herramientas pesadas se bajan de ese mismo sitio solo cuando las abres o pulsas «Descargar».`),
       h('p', {}, 'Única excepción: en «Citas y bibliografía», al pulsar «Buscar» con un DOI o un ISBN, se envía solo ese número a:'),
       lista(...hosts),
-      h('p', {}, `Sin cookies, sin decirles desde qué página llegas y sin nada más tuyo. Ahora están ${consultasActivas() ? 'activadas' : 'desactivadas'}; puedes apagarlas en `, h('a.enlace', { href: '#/ajustes' }, 'Ajustes › Red'), '.')),
+      h('p', {}, `Sin cookies, sin decirles desde qué página llegas y sin nada más tuyo. Ahora están ${consultasActivas() ? 'activadas' : 'desactivadas'}; puedes apagarlas en `, h('a.enlace', { href: '#/ajustes/red' }, 'Ajustes › Red'), '.')),
     ...seccion('Qué no hay',
       lista('Analítica, publicidad ni rastreadores.', 'Letras, librerías o imágenes traídas de otros sitios: todo viene de este.', 'Envío automático de errores: el diagnóstico es local, opcional y viene apagado; copiarlo para mandarlo lo decides tú.')),
     ...seccion('Cómo comprobarlo',
-      h('p', {}, 'El navegador aplica una regla de seguridad (CSP) que bloquea cualquier conexión a otros sitios que no sean este y los tres de arriba. En ', h('a.enlace', { href: '#/ajustes' }, 'Ajustes › Red'), ' ves cuántas peticiones hizo la app en esta sesión, y en un computador puedes mirarlas todas en las herramientas de desarrollo del navegador (pestaña «Red»).'),
+      h('p', {}, 'El navegador aplica una regla de seguridad (CSP) que bloquea cualquier conexión a otros sitios que no sean este y los tres de arriba. En ', h('a.enlace', { href: '#/ajustes/red' }, 'Ajustes › Red'), ' ves cuántas peticiones hizo la app en esta sesión, y en un computador puedes mirarlas todas en las herramientas de desarrollo del navegador (pestaña «Red»).'),
       h('p', {}, 'El código es abierto (AGPL-3.0): cualquiera puede revisarlo. ', externo(CODIGO_FUENTE, 'Ver el código fuente'), '.')),
     h('p', {}, h('a.enlace', { href: '#/creditos' }, 'Créditos y licencias')),
   );

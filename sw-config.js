@@ -157,7 +157,7 @@
       },
     },
     portadas: {
-      version: 1,
+      version: 2,
       files: [
         'js/modules/portadas/index.js',
         'js/engines/portada/modelo.js', 'js/engines/portada/docx.js', 'js/engines/pdf/portada.js', 'js/engines/pdf/motores.js',
