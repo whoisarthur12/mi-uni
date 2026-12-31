@@ -120,6 +120,11 @@ module.exports = {
       const P = 'El Gobierno aprobó ayer un plan para mejorar el transporte público en las principales ciudades del país. La medida incluye nuevas rutas de autobús, o sea, más frecuencias en horas de mayor demanda y descuentos para estudiantes. Según el Dr. Pérez, las obras empezarán en marzo y durarán dos años.';
       await p.fill('#texto', Array(6).fill(P).join('\n\n')); await p.fill('#limite', '200');
       await p.waitForSelector('#c-inflesz', { timeout: 30000 }); await p.click('summary:has-text("Ajustes")'); } },
+    { nombre: 'portadas', hash: '#/m/portadas', preparar: async (p) => {
+      await p.waitForSelector('#f-titulo'); await p.fill('#f-titulo', 'Efectos del uso de redes sociales en el rendimiento académico');
+      await p.waitForFunction(() => document.querySelector('#vista').dataset.listo, null, { timeout: 30000 }); await p.click('summary:has-text("Letra, márgenes y papel")'); } },
+    { nombre: 'portadas-logo', hash: '#/m/portadas', preparar: async (p) => {
+      await p.waitForSelector('#f-titulo'); await p.selectOption('#plantilla', 'logo'); await p.waitForSelector('#caja-logo:not([hidden])'); } },
     { nombre: 'no-encontrado', hash: '#/nada' },
   ],
 };
