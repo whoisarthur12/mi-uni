@@ -402,3 +402,14 @@ input[type=range] { width: 100%; min-height: 44px; accent-color: var(--tinta); }
 .credito-nombre { margin: 0; overflow-wrap: anywhere; }
 .credito p { margin: 0; overflow-wrap: anywhere; }
 .texto-largo p .enlace { display: inline; padding: 13px 0; } /* en línea sin romper el párrafo; el relleno da 44 px de toque */
+
+/* Ajustes: panel de secciones */
+.panel-ajustes { display: grid; background: var(--tarjeta); border-radius: var(--radio-ventana); overflow: hidden; }
+.fila-ajuste { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 12px 16px; color: var(--tinta); text-decoration: none; border-top: 1px solid var(--regla); }
+.fila-ajuste:first-child { border-top: 0; }
+.fila-ajuste:hover, .fila-ajuste:focus-visible { background: var(--inset); }
+.fila-ajuste-texto { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.fila-ajuste-texto .suave { overflow-wrap: anywhere; }
+.fila-ajuste-titulo { font-weight: 500; }
+.fila-ajuste-flecha { font-size: 1.4em; color: var(--secundario); }
+.volver-ajustes { margin-bottom: 4px; }

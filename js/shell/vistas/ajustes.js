@@ -22,7 +22,21 @@ function campoLista(etiqueta, seccion, clave, opciones) {
     h('select', { dataset: { seccion, clave } }, ...opciones.map(([v, t]) => h('option', { value: v, selected: v === valor }, t))));
 }
 
-export async function vistaAjustes(main, ctx) {
+// Secciones de Ajustes: la pantalla principal es un panel con una fila por sección (como los Ajustes del teléfono);
+// cada fila abre #/ajustes/<id> con solo esa sección y «‹ Ajustes» para volver. Cursos y Diagnóstico tienen su vista.
+export const SECCIONES = [
+  { id: 'perfil', titulo: 'Perfil', texto: 'Nombre, universidad, carrera y matrícula' },
+  { id: 'cursos', titulo: 'Cursos', texto: 'Materias del semestre, para proyectos y portadas', ruta: '#/ajustes/cursos' },
+  { id: 'formato', titulo: 'Formato de trabajos', texto: 'Estilo de cita, papel, márgenes, letra y zona horaria' },
+  { id: 'apariencia', titulo: 'Apariencia', texto: 'Tema claro, oscuro o el del sistema' },
+  { id: 'copias', titulo: 'Copias y respaldos', texto: 'Copia de todo, exportar o importar ajustes y avisos' },
+  { id: 'almacenamiento', titulo: 'Almacenamiento', texto: 'Cuánto ocupan tus proyectos y las herramientas' },
+  { id: 'red', titulo: 'Red y privacidad', texto: 'Qué se conecta y las búsquedas DOI/ISBN' },
+  { id: 'app', titulo: 'App', texto: 'Versión, actualizaciones, créditos y código fuente' },
+  { id: 'diagnostico', titulo: 'Diagnóstico', texto: 'Registro local de tiempos y errores, opcional', ruta: '#/ajustes/diagnostico' },
+];
+
+export async function vistaAjustes(main, ctx, seccion = '') {
   await cargarAjustes();
   const a = ajustes();
   const estado = h('p.suave.pequeno', { role: 'status' });
@@ -33,8 +47,8 @@ export async function vistaAjustes(main, ctx) {
   const marcar = () => segs.forEach((b, i) => b.setAttribute('aria-checked', String(TEMAS[i] === temaActual())));
 
   const zonas = ZONAS.includes(a.region.zonaHoraria) ? ZONAS : [a.region.zonaHoraria, ...ZONAS];
-  const formulario = h('form', { on: { submit: (e) => e.preventDefault() } },
-    h('h2.titulo-seccion', {}, 'Perfil'),
+  const form = (...hijos) => h('form', { on: { submit: (e) => e.preventDefault(), change: alCambiar } }, ...hijos);
+  const fPerfil = () => form(
     h('p.suave', {}, 'Se usa para rellenar portadas y documentos. Se guarda solo en este teléfono.'),
     h('div.grupo', {},
       campoTexto('Nombre completo', 'perfil', 'nombre', { autocomplete: 'name' }),
@@ -43,11 +57,8 @@ export async function vistaAjustes(main, ctx) {
       campoTexto('Carrera', 'perfil', 'carrera'),
       campoTexto('Matrícula (opcional)', 'perfil', 'matricula', { autocomplete: 'off', inputmode: 'text' }),
       campoTexto('Ciudad', 'perfil', 'ciudad', { autocomplete: 'address-level2' }),
-    ),
-    h('h2.titulo-seccion', {}, 'Cursos'),
-    h('p.suave', {}, `${((n) => (n === 0 ? 'Ningún curso activo' : n === 1 ? '1 curso activo' : `${n} cursos activos`))(a.cursos.filter((c) => !c.archivado).length)}. Se usan en proyectos y portadas.`),
-    h('p', {}, h('a.enlace', { href: '#/ajustes/cursos' }, 'Ver y editar cursos')),
-    h('h2.titulo-seccion', {}, 'Formato de trabajos'),
+    ));
+  const fFormato = () => form(
     h('p.suave', {}, 'Valores por defecto. Las reglas propias de tu universidad se añadirán cuando tengamos su reglamento.'),
     h('div.grupo', {},
       campoLista('Estilo de cita', 'formato', 'estiloCita', ESTILOS_CITA.map((x) => [x.id, x.nombre])),
@@ -60,14 +71,12 @@ export async function vistaAjustes(main, ctx) {
     h('div.grupo', {},
       campoLista('Zona horaria', 'region', 'zonaHoraria', zonas.map((z) => [z, z.replace(/_/g, ' ').replace('America/', 'América / ').replace('Europe/', 'Europa / ')])),
       h('p.dato', {}, h('span', {}, 'Hoy es'), h('span.suave', { id: 'hoy' }, fmtFecha(new Date(), a.region.zonaHoraria))),
-    ),
-    h('h2.titulo-seccion', {}, 'Respaldos'),
-    h('div.grupo', {},
-      campoLista('Avisar si un proyecto no tiene copia en', 'datos', 'avisoRespaldoDias', [3, 7, 14, 30].map((n) => [String(n), `${n} días`])),
-    ),
-  );
+    ));
+  const fRespaldos = () => form(h('div.grupo', {},
+    campoLista('Avisar si un proyecto no tiene copia en', 'datos', 'avisoRespaldoDias', [3, 7, 14, 30].map((n) => [String(n), `${n} días`]))));
+  const pintarHoy = (zona) => { const x = main.querySelector('#hoy'); if (x) x.textContent = fmtFecha(new Date(), zona); };
 
-  formulario.addEventListener('change', async (e) => {
+  async function alCambiar(e) {
     const el = e.target; const { seccion, clave } = el.dataset;
     if (!seccion) return;
     let v = el.value;
@@ -75,11 +84,10 @@ export async function vistaAjustes(main, ctx) {
     try {
       const n = await guardarAjustes({ [seccion]: { [clave]: v } });
       if (el.tagName === 'INPUT') el.value = clave === 'margenCm' ? decimal(n[seccion][clave]) : n[seccion][clave];
-      if (clave === 'zonaHoraria') main.querySelector('#hoy').textContent = fmtFecha(new Date(), n.region.zonaHoraria);
+      if (clave === 'zonaHoraria') pintarHoy(n.region.zonaHoraria);
       avisar(sePuedeGuardar() ? 'Guardado.' : 'Cambiado solo en esta sesión: este navegador no deja guardar datos.');
     } catch (err) { avisar(`No se pudo guardar: ${err.message}`); }
-  });
-
+  }
   // Exportar / importar perfil y ajustes (JSON)
   const archivo = h('input', { type: 'file', accept: 'application/json,.json', hidden: true });
   const exportar = () => {
@@ -92,11 +100,11 @@ export async function vistaAjustes(main, ctx) {
     const f = archivo.files[0]; if (!f) return;
     try {
       const n = await reemplazarAjustes(importarJSON(await f.text()));
-      for (const el of formulario.querySelectorAll('[data-seccion]')) {
+      for (const el of main.querySelectorAll('[data-seccion]')) {
         const v = n[el.dataset.seccion][el.dataset.clave];
         el.value = el.dataset.clave === 'margenCm' ? decimal(v) : String(v);
       }
-      main.querySelector('#hoy').textContent = fmtFecha(new Date(), n.region.zonaHoraria);
+      pintarHoy(n.region.zonaHoraria);
       avisar('Ajustes importados.');
     }
     catch (err) { avisar(err.message); }
@@ -151,7 +159,7 @@ export async function vistaAjustes(main, ctx) {
       const r = await importarTodo(info, { conAjustes: v.que === 'todo', alAvanzar: (b, t) => verProgreso(`Restaurando y verificando ${fmtMB(b)} de ${fmtMB(t)}`) });
       verProgreso('');
       const msg = `Restaurados ${r.proyectos} ${r.proyectos === 1 ? 'proyecto' : 'proyectos'} (${fmtMB(r.bytes)})${r.copias ? `, ${r.copias} como copia porque ya existían` : ''}${r.ajustes ? ', con el perfil y los ajustes' : ''}.`;
-      if (r.ajustes) { main.replaceChildren(); await vistaAjustes(main, ctx); main.querySelector('.estado-fijo [role=status]').textContent = msg; } // pinta los ajustes restaurados
+      if (r.ajustes) { main.replaceChildren(); await vistaAjustes(main, ctx, seccion); main.querySelector('.estado-fijo [role=status]').textContent = msg; } // pinta los ajustes restaurados
       else avisar(msg);
     } catch (e) { verProgreso(''); avisar(`No se terminó: ${e.message}`); }
   }
@@ -176,7 +184,6 @@ export async function vistaAjustes(main, ctx) {
       s.persistente === false ? h('div.campo', {}, pedir) : '',
     );
   };
-  pintarAlmacen();
 
   // Red: qué se conectó en esta pestaña (net-guard) y el interruptor de las consultas DOI/ISBN (CONTEXT §8.4)
   const red = h('div.grupo', {});
@@ -199,11 +206,13 @@ export async function vistaAjustes(main, ctx) {
       h('p.suave.pequeno', {}, `Al pulsar «Buscar» se envía solo ese número a ${Object.values(HOSTS_METADATOS).map((u) => new URL(u).host).join(', ')}. Apagado, la app no se conecta a ningún otro sitio. Mi Uni solo baja sus propios archivos de este sitio. Tus documentos, tu perfil y tus proyectos nunca se envían.`),
     );
   };
-  pintarRed();
-  const enLinea = () => pintarRed();
-  addEventListener('online', enLinea); addEventListener('offline', enLinea);
-  // La vista no tiene desmontar(): el oyente se quita solo cuando el nodo deja de estar en el documento.
-  const vigia = setInterval(() => { if (!red.isConnected) { removeEventListener('online', enLinea); removeEventListener('offline', enLinea); clearInterval(vigia); } }, 5000);
+  const vigilarRed = () => {
+    pintarRed();
+    const enLinea = () => pintarRed();
+    addEventListener('online', enLinea); addEventListener('offline', enLinea);
+    // La vista no tiene desmontar(): el oyente se quita solo cuando el nodo deja de estar en el documento.
+    const vigia = setInterval(() => { if (!red.isConnected) { removeEventListener('online', enLinea); removeEventListener('offline', enLinea); clearInterval(vigia); } }, 5000);
+  };
 
   const bAct = h('button.pildora.pildora-sec', { type: 'button', on: { click: async () => {
     avisar('Buscando…');
@@ -212,41 +221,66 @@ export async function vistaAjustes(main, ctx) {
     if (r.hay) ctx.mostrarActualizacion();
   } } }, 'Buscar actualización');
 
-  main.append(
-    h('h1.par', {}, 'Ajustes. ', h('span.suave', {}, 'Se aplican en todas las herramientas.')),
-    sePuedeGuardar() ? '' : h('p.estado-error', {}, 'Este navegador no deja guardar datos (¿ventana privada?). Los cambios se perderán al cerrar.'),
-    h('h2.titulo-seccion', {}, 'Tema'),
-    h('div.segmentos', { role: 'radiogroup', 'aria-label': 'Tema' }, ...segs),
-    formulario,
-    h('div.acciones-fila', {},
-      h('button.pildora.pildora-sec', { type: 'button', on: { click: exportar } }, 'Exportar ajustes'),
-      h('button.pildora.pildora-sec', { type: 'button', on: { click: () => archivo.click() } }, 'Importar ajustes'),
-      archivo,
-    ),
-    h('h2.titulo-seccion', {}, 'Copia de todo'),
-    h('p.suave', {}, 'Un solo ZIP con tu perfil, tus ajustes y todos tus proyectos. Guárdalo fuera del teléfono; sirve para pasar a otro teléfono o recuperar todo.'),
-    progresoCopia,
-    h('div.acciones-fila', {},
-      h('button.pildora.pildora-sec', { type: 'button', on: { click: copiaCompleta } }, 'Exportar todo'),
-      h('button.pildora.pildora-sec', { type: 'button', on: { click: restaurarCopia } }, 'Restaurar una copia'),
-    ),
-    h('h2.titulo-seccion', {}, 'Almacenamiento'),
-    almacen,
-    h('h2.titulo-seccion', {}, 'Red'),
-    red,
-    h('h2.titulo-seccion', {}, 'App'),
-    h('div.grupo', {},
-      h('p.dato', {}, h('span', {}, 'Versión'), h('span.suave', {}, `Shell ${ctx.version}`)),
-      h('div.campo', {}, bAct),
+  const sec = SECCIONES.find((x) => x.id === seccion && !x.ruta);
+  const aviso = sePuedeGuardar() ? '' : h('p.estado-error', {}, 'Este navegador no deja guardar datos (¿ventana privada?). Los cambios se perderán al cerrar.');
+  if (!sec) {
+    const resumen = {
+      perfil: a.perfil.nombre || 'Sin completar: tus portadas saldrán vacías',
+      cursos: ((n) => (n === 0 ? 'Ningún curso activo' : n === 1 ? '1 curso activo' : `${n} cursos activos`))(a.cursos.filter((c) => !c.archivado).length),
+      formato: `${ESTILOS_CITA.find((x) => x.id === a.formato.estiloCita)?.nombre || a.formato.estiloCita} · ${PAPELES.find((x) => x.id === a.formato.papel)?.nombre || a.formato.papel}`,
+      apariencia: NOMBRE_TEMA[temaActual()],
+      red: a.datos.consultasExternas ? 'Búsquedas DOI/ISBN activadas' : 'Búsquedas DOI/ISBN desactivadas',
+      app: `Shell ${ctx.version}`,
+      diagnostico: a.datos.diagnostico ? 'Activado' : 'Desactivado',
+    };
+    main.append(
+      h('h1.par', {}, 'Ajustes. ', h('span.suave', {}, 'Elige una sección.')),
+      aviso,
+      seccion ? h('p.estado-error', {}, 'Esa sección no existe; aquí están todas.') : '',
+      h('nav.panel-ajustes', { 'aria-label': 'Secciones de Ajustes' },
+        ...SECCIONES.map((x) => h('a.fila-ajuste', { href: x.ruta || `#/ajustes/${x.id}`, dataset: { seccion: x.id } },
+          h('span.fila-ajuste-texto', {}, h('span.fila-ajuste-titulo', {}, x.titulo), h('span.suave.pequeno', {}, resumen[x.id] || x.texto)),
+          h('span.fila-ajuste-flecha', { 'aria-hidden': 'true' }, '›')))),
+    );
+    return;
+  }
+  const cuerpo = {
+    perfil: () => [fPerfil()],
+    formato: () => [fFormato()],
+    apariencia: () => [h('p.suave', {}, 'Solo en este dispositivo. «Sistema» sigue el modo claro u oscuro del teléfono.'), h('div.segmentos', { role: 'radiogroup', 'aria-label': 'Tema' }, ...segs)],
+    copias: () => [
+      h('p.suave', {}, 'Un solo ZIP con tu perfil, tus ajustes y todos tus proyectos. Guárdalo fuera del teléfono; sirve para pasar a otro teléfono o recuperar todo.'),
+      progresoCopia,
+      h('div.acciones-fila', {},
+        h('button.pildora.pildora-sec', { type: 'button', on: { click: copiaCompleta } }, 'Exportar todo'),
+        h('button.pildora.pildora-sec', { type: 'button', on: { click: restaurarCopia } }, 'Restaurar una copia')),
+      h('h2.titulo-seccion', {}, 'Solo perfil y ajustes'),
+      h('p.suave', {}, 'Un archivo pequeño (.json) sin proyectos, para llevar tus datos y preferencias a otro navegador.'),
+      h('div.acciones-fila', {},
+        h('button.pildora.pildora-sec', { type: 'button', on: { click: exportar } }, 'Exportar ajustes'),
+        h('button.pildora.pildora-sec', { type: 'button', on: { click: () => archivo.click() } }, 'Importar ajustes'),
+        archivo),
+      h('h2.titulo-seccion', {}, 'Avisos'),
+      fRespaldos(),
+    ],
+    almacenamiento: () => { pintarAlmacen(); return [almacen]; },
+    red: () => { vigilarRed(); return [red]; },
+    app: () => [
+      h('div.grupo', {},
+        h('p.dato', {}, h('span', {}, 'Versión'), h('span.suave', {}, `Shell ${ctx.version}`)),
+        h('div.campo', {}, bAct)),
       h('div.acciones-fila', {},
         h('a.enlace', { href: '#/privacidad' }, 'Privacidad'),
         h('a.enlace', { href: '#/creditos' }, 'Créditos y licencias'),
         h('a.enlace', { href: CODIGO_FUENTE, target: '_blank', rel: 'noopener noreferrer' }, 'Código fuente')),
-    ),
-    h('h2.titulo-seccion', {}, 'Diagnóstico'),
-    h('p.suave', {}, `Registro local de tiempos y errores, opcional. Ahora: ${ajustes().datos.diagnostico ? 'activado' : 'desactivado'}.`),
-    h('p', {}, h('a.enlace', { href: '#/ajustes/diagnostico' }, 'Ver diagnóstico')),
-    h('p', {}, h('a.enlace', { href: './pruebas/' }, 'Páginas de prueba de la Fase 0')),
+      h('p', {}, h('a.enlace', { href: './pruebas/' }, 'Páginas de prueba de la Fase 0')),
+    ],
+  }[sec.id]();
+  main.append(
+    h('a.enlace.volver-ajustes', { href: '#/ajustes' }, '‹ Ajustes'),
+    h('h1.par', {}, `${sec.titulo}. `, h('span.suave', {}, sec.texto + '.')),
+    aviso,
+    ...cuerpo,
     h('div.estado-fijo', {}, estado),
   );
 }
