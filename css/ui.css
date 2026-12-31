@@ -550,3 +550,26 @@ input[type=range] { width: 100%; min-height: 44px; accent-color: var(--tinta); }
 .lista-diagramas li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 4px 0; border-bottom: 1px solid var(--regla); }
 .lista-diagramas li:last-child { border-bottom: 0; }
 .lista-diagramas .icono-solo { margin-left: auto; }
+
+/* Ecuaciones (bloque 26) */
+.marco-ecuacion { display: flex; align-items: center; justify-content: safe center; min-height: 140px; padding: 16px; overflow-x: auto; border-radius: 16px; border: 1px solid var(--regla);
+  background-color: #fff; background-image: linear-gradient(45deg, #eeeeec 25%, transparent 25%, transparent 75%, #eeeeec 75%), linear-gradient(45deg, #eeeeec 25%, transparent 25%, transparent 75%, #eeeeec 75%);
+  background-size: 16px 16px; background-position: 0 0, 8px 8px; }
+.marco-ecuacion.con-error { box-shadow: 0 0 0 2px var(--naranja); }
+.marco-ecuacion.oscuro { background-color: #26251e; background-image: linear-gradient(45deg, #33322b 25%, transparent 25%, transparent 75%, #33322b 75%), linear-gradient(45deg, #33322b 25%, transparent 25%, transparent 75%, #33322b 75%); }
+.previa-ecuacion { display: block; max-width: 100%; height: auto; }
+.error-ecuacion { margin: 8px 0 0; padding: 10px 12px; border-radius: var(--radio); background: var(--alerta-fondo); color: var(--alerta-texto); font-weight: 600; }
+#latex-ecuacion { width: 100%; margin-top: 12px; padding: 12px; border: 1px solid var(--borde-campo); border-radius: 12px; background: var(--tarjeta); color: var(--tinta); font: 1rem/1.5 ui-monospace, Menlo, Consolas, monospace; resize: vertical; }
+.pestanas-ecuacion { display: flex; overflow-x: auto; scrollbar-width: none; }
+.pestanas-ecuacion button { flex: 0 0 auto; padding: 0 14px; }
+.pestanas-ecuacion button[aria-selected="true"] { background: var(--lienzo); box-shadow: 0 0 0 1px var(--regla); }
+.teclado-ecuacion { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; margin-top: 8px; }
+.tecla-ecuacion { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 6px; border: 1px solid var(--regla); border-radius: 12px; background: var(--tarjeta); color: var(--tinta); font: inherit; font-size: 0.8125rem; cursor: pointer; touch-action: manipulation; overflow: hidden; }
+.tecla-ecuacion:active { background: var(--control); }
+.tecla-ecuacion img { display: block; max-width: 100%; height: auto; pointer-events: none; }
+.lista-ecuaciones { margin: 0; padding: 8px 0; list-style: none; }
+.lista-ecuaciones li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 4px 0; border-bottom: 1px solid var(--regla); min-height: 44px; }
+.lista-ecuaciones li:last-child { border-bottom: 0; }
+.lista-ecuaciones code { color: var(--secundario); overflow-wrap: anywhere; }
+.lista-ecuaciones .icono-solo { margin-left: auto; }
+.enlace-boton.codigo { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.875rem; text-align: left; overflow-wrap: anywhere; min-height: 44px; }

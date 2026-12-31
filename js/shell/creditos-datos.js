@@ -31,6 +31,12 @@ export const CREDITOS = [
   "motivo": "Visualizar: miniaturas, vista previa"
  },
  {
+  "paquete": "mathjax (MathJax, componentes es5/)",
+  "version": "3.2.2",
+  "licencia": "Apache-2.0",
+  "motivo": "Ecuaciones: LaTeX → SVG (trazos, sin foreignObject ni fuentes web) y MathML, en un worker"
+ },
+ {
   "paquete": "Inter (fuente; subconjunto latino de @fontsource-variable/inter)",
   "version": "4.001 (paquete 5.3.0)",
   "licencia": "OFL-1.1",

@@ -1,0 +1,41 @@
+{
+ "module": "ecuaciones",
+ "version": 1,
+ "files": [
+  {
+   "path": "../../vendor/mathjax-3.2.2/startup.js",
+   "size": 29566,
+   "sha256": "84f4ec49041b12a6dadc5d1689babc80f417435cfcbd890ec712e374152bbb88"
+  },
+  {
+   "path": "../../vendor/mathjax-3.2.2/core.js",
+   "size": 218533,
+   "sha256": "44d9c29f77d89537e024d165e2c0d7e981a98d75ed53b6c236fac899ed631abb"
+  },
+  {
+   "path": "../../vendor/mathjax-3.2.2/liteDOM.js",
+   "size": 22827,
+   "sha256": "30e7d3f231e5c86b0c6ecdc283e5b6f2a46d6ddee140745a050bd5ccfe62b3ef"
+  },
+  {
+   "path": "../../vendor/mathjax-3.2.2/tex-full.js",
+   "size": 345624,
+   "sha256": "de76b151355304bde8217d8056264d9c2bec2f47acb7ffd4d142cbe14f5b0035"
+  },
+  {
+   "path": "../../vendor/mathjax-3.2.2/svg.js",
+   "size": 208515,
+   "sha256": "6fdee599b240851fd27b31017e1a18802d99743ac4fae8204998997176647609"
+  },
+  {
+   "path": "../../vendor/mathjax-3.2.2/svg-fuente-tex.js",
+   "size": 1065875,
+   "sha256": "6afb8e7f4f7f19255c4b111f4a00c06716b70ea9b977516127c054e7799d2da4"
+  },
+  {
+   "path": "../../vendor/mathjax-3.2.2/LICENSE",
+   "size": 11358,
+   "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  }
+ ]
+}

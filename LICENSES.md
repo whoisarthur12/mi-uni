@@ -12,6 +12,7 @@ Proyecto: **AGPL-3.0-only** (obligado por Ghostscript; ver `CONTEXT.md` §6).
 | pdf.js (`pdfjs-dist` 6.5.438) | Apache-2.0; wasm OpenJPEG (BSD-2), JBIG2 de PDFium (BSD-3), qcms (MIT) | Sí (Apache-2.0 compatible con AGPL-3.0) | Ver «Código fuente correspondiente» abajo; licencias de los wasm en `js/vendor/pdfjs-6.5.438/wasm/` |
 | nspell 2.1.5 + is-buffer 2.0.5 | MIT | Sí | Ver «Código fuente correspondiente» abajo |
 | Diccionario es_DO de RLA-ES 2.9 | GPL-3.0+ **o** LGPL-3.0+ **o** MPL-1.1+ (a elección): **se usa GPL-3.0-or-later** | Sí (GPL-3.0 y AGPL-3.0 son combinables, §13 de ambas) | Ver «Código fuente correspondiente» abajo |
+| MathJax 3.2.2 | Apache-2.0 | Sí (Apache-2.0 compatible con AGPL-3.0) | Ver «Código fuente correspondiente» abajo |
 | Inter 4.001 (fuente) | SIL Open Font License 1.1 | Sí (la OFL permite incluirla en software de cualquier licencia; no se vende sola) | Ver «Código fuente correspondiente» abajo |
 
 ## Código fuente correspondiente (AGPL §6 y §13)
@@ -140,3 +141,22 @@ SHA-256:
 - `OFL.txt`: `3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345`
 
 La interfaz de la app enlazará a este archivo y al repositorio de Mi Uni (obligación de ofrecer el código a los usuarios que interactúan por red, AGPL §13).
+
+### MathJax — `js/vendor/mathjax-3.2.2/` (ADR-021)
+Seis componentes de `es5/` del paquete npm `mathjax` 3.2.2, **sin modificar** (solo renombrados al copiarlos). Licencia en
+`LICENSE` (Apache-2.0). Se cargan como módulos en un worker sin red, con el adaptador liteDOM: ni `document` ni estilos en
+línea.
+
+| Pieza | Fuente exacta | Verificación |
+|---|---|---|
+| mathjax **3.2.2** | https://registry.npmjs.org/mathjax/-/mathjax-3.2.2.tgz — `sha512-Bt+SSVU8eBG27zChVewOicYs7Xsdt40qm4+UpHyX7k0/O9NliPc+x77k1/FEsPsjKPZGJvtRZM1vO+geW0OhGw==`; SHA-256 del .tgz `1b9c0a1c44df864e915690558e72adb9cc5203360daefd385084ced3b6c64c09`; código fuente: https://github.com/mathjax/MathJax-src/tree/3.2.2 (`gitHead` del paquete de componentes: `600692ad9d3552cc25f85510d5797bc942ecc9f7`, repo `mathjax/MathJax`) | `npm view mathjax@3.2.2 dist.integrity gitHead` |
+
+| Archivo (origen en el paquete) | SHA-256 |
+|---|---|
+| startup.js (`es5/startup.js`) | `84f4ec49041b12a6dadc5d1689babc80f417435cfcbd890ec712e374152bbb88` |
+| core.js (`es5/core.js`) | `44d9c29f77d89537e024d165e2c0d7e981a98d75ed53b6c236fac899ed631abb` |
+| liteDOM.js (`es5/adaptors/liteDOM.js`) | `30e7d3f231e5c86b0c6ecdc283e5b6f2a46d6ddee140745a050bd5ccfe62b3ef` |
+| tex-full.js (`es5/input/tex-full.js`) | `de76b151355304bde8217d8056264d9c2bec2f47acb7ffd4d142cbe14f5b0035` |
+| svg.js (`es5/output/svg.js`) | `6fdee599b240851fd27b31017e1a18802d99743ac4fae8204998997176647609` |
+| svg-fuente-tex.js (`es5/output/svg/fonts/tex.js`) | `6afb8e7f4f7f19255c4b111f4a00c06716b70ea9b977516127c054e7799d2da4` |
+| LICENSE | `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30` |
