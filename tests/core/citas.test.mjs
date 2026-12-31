@@ -154,7 +154,7 @@ test('.docx de la bibliografía: título centrado, sangría francesa, cursivas c
   const blob = docxDeBibliografia({ titulo: 'Referencias', entradas: m.bibliografia().map((b) => b.html), estilo: estilo('apa'), formato: { fuente: 'Arial', tamanoPt: 11, papel: 'a4' } });
   const partes = {}; for (const z of await readZip(blob)) partes[z.name] = await (await z.blob()).text();
   const doc = partes['word/document.xml'];
-  assert.match(doc, /<w:jc w:val="center"\/><\/w:pPr><w:r><w:rPr><w:b\/><w:bCs\/><\/w:rPr><w:t>Referencias<\/w:t>/);
+  assert.match(doc, /<w:pPr><w:jc w:val="center"\/><\/w:pPr><w:r><w:rPr><w:b\/><w:bCs\/><\/w:rPr><w:t>Referencias<\/w:t>/);
   assert.equal((doc.match(/<w:ind w:left="720" w:hanging="720"\/>/g) || []).length, 20);
   assert.match(doc, /<w:r><w:rPr><w:i\/><w:iCs\/><\/w:rPr><w:t xml:space="preserve">Nature<\/w:t><\/w:r>/);
   assert.match(doc, /<w:pgSz w:w="11906" w:h="16838"\/>/);

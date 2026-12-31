@@ -31,7 +31,7 @@ export function docxDeBibliografia({ titulo, entradas, estilo, formato = {} }) {
   const sangria = estilo.sangria || estilo.numerico ? '<w:ind w:left="720" w:hanging="720"/>' : '';
   const tabs = estilo.numerico ? '<w:tabs><w:tab w:val="left" w:pos="720"/></w:tabs>' : '';
   const despues = estilo.interlineado >= 2 ? 0 : 120;
-  const cuerpo = `<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:bCs/></w:rPr><w:t>${esc(titulo)}</w:t></w:r></w:p>`
+  const cuerpo = `<w:p><w:pPr>${despues ? '<w:spacing w:after="240"/>' : ''}<w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:bCs/></w:rPr><w:t>${esc(titulo)}</w:t></w:r></w:p>`
     + entradas.map((h) => `<w:p><w:pPr>${tabs}<w:spacing w:after="${despues}"/>${sangria}</w:pPr>${corridas(h)}</w:p>`).join('');
   const documento = `${XML}<w:document ${NS}><w:body>${cuerpo}<w:sectPr><w:pgSz w:w="${w}" w:h="${hh}"/><w:pgMar w:top="${m}" w:right="${m}" w:bottom="${m}" w:left="${m}" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`;
   const estilos = `${XML}<w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${fuente}" w:hAnsi="${fuente}" w:eastAsia="${fuente}" w:cs="${fuente}"/><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/><w:lang w:val="es-DO" w:eastAsia="es-DO" w:bidi="ar-SA"/></w:rPr></w:rPrDefault>`
