@@ -21,6 +21,7 @@ export const ALLOW_HOSTS = [
   'js/core/net-guard.js', 'index.html', // futuros (producción)
   'tests/policy/',                     // esta prueba
   'tests/ui/bloque16.e2e.cjs',         // simula esos hosts con ctx.route: no sale nada a la red
+  'tests/ui/bloque17.e2e.cjs',         // comprueba que Privacidad nombra esos hosts y que apagado no se pide nada
 ];
 export const ALLOW_IMPORT = ['spikes/s5-citas/js/net-guard.js', 'spikes/s5-citas/js/lookup.js', 'spikes/s5-citas/test/', 'js/core/net-guard.js', 'js/modules/citas/lookup.js', 'tests/policy/', 'tests/core/citas.test.mjs', 'tests/ui/bloque16.e2e.cjs'];
 const PROD = ['js/core/', 'js/engines/', 'js/modules/', 'js/shell/'];
