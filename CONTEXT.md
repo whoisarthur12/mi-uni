@@ -683,6 +683,8 @@ Se descarta la telemetría remota. En su lugar, un **registro local** pensado pa
 
 **Aceptación.** Las medidas impresas son exactas (comprobar con regla en una impresión real), los márgenes de perforación son correctos y el PDF pesa muy poco.
 
+**Hecho (bloque 23).** Las 12 plantillas, con vista previa en canvas a partir de las mismas figuras que el PDF (no hace falta pdf.js). La página se dibuja una vez y se reutiliza como XObject: 20 páginas rayadas pesan 9,7 KB. El horario en blanco puede traer el horario fijado en Horarios. Detalle y cifras en `docs/plantillas.md`. Falta la prueba con regla en una impresión real.
+
 ---
 
 ### 9.12 Gráficos desde datos pegados
