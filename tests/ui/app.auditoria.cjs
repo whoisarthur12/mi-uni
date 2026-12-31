@@ -62,6 +62,16 @@ module.exports = {
       await p.waitForSelector('#b-comparar');
       await p.fill('#texto-a', 'El gato come pescado.\nSegundo párrafo igual.'); await p.fill('#texto-b', 'La gata come pescado fresco.\nSegundo párrafo igual.');
       await p.click('#b-comparar'); await p.waitForSelector('#vista-comparar ins'); await p.check('#vista-lado'); await p.check('#solo-cambios'); await p.waitForSelector('.salto-iguales'); } },
+    { nombre: 'horarios-materias', hash: '#/m/horarios', preparar: async (p) => {
+      await p.waitForSelector('#b-anadir-materia');
+      await p.evaluate(async () => { const { escribir } = await import('./js/core/db.js'); const { leerBloques } = await import('./js/engines/horario/modelo.js');
+        const M = [['Cálculo II', 'MAT-201', ['Lu Mi 8:00-9:40 A-204', 'Ma Ju 10:00-11:40 B-12']], ['Física I', 'FIS-101', ['Lu Mi 10:00-11:40 L-3', 'Vi 8:00-11:40 L-1']], ['Lengua Española', 'LET-100', ['Vi 14:00-16:00 C-4', 'Sá 8:00-10:00 C-4']]];
+        await escribir('ajustes', 'horarios', { materias: M.map(([nombre, codigo, ss], i) => ({ id: `m${i}`, nombre, codigo, secciones: ss.map((t, k) => ({ id: `m${i}s${k}`, nombre: `0${k + 1}`, profesor: 'Prof. Ruiz', bloques: leerBloques(t).bloques })) })), prefs: { evitarDias: [6] } }); });
+      await p.reload(); await p.waitForSelector('#lista-materias details.materia');
+      await p.click('#lista-materias details.materia >> nth=0 >> summary'); await p.click('.seccion >> nth=0 >> summary:has-text("Escribir las horas")'); } },
+    { nombre: 'horarios-opciones', hash: '#/m/horarios', preparar: async (p) => {
+      await p.waitForSelector('#b-generar'); await p.click('#b-generar'); await p.waitForSelector('#semana-opcion');
+      await p.click('#semana-opcion summary'); await p.click('#b-fijar'); await p.waitForSelector('#semana-fijada'); await p.click('#b-pdf'); await p.waitForSelector('#t-res-horario-pdf'); } },
     { nombre: 'corrector-dudas', hash: '#/m/corrector', preparar: async (p) => {
       await p.waitForSelector('#texto-corrector');
       await p.fill('#texto-corrector', 'La fotosintesis es un proseso que tambien estudian en la UASD. Cogí la guagua y comí mangú.');

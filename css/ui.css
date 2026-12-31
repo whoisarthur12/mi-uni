@@ -484,14 +484,14 @@ input[type=range] { width: 100%; min-height: 44px; accent-color: var(--tinta); }
 .campo-mini { display: grid; gap: 4px; min-width: 0; }
 .campo-mini > span { font-size: .875rem; color: var(--secundario); }
 .campo-mini input, .fila-bloque select, .fila-bloque input { min-width: 0; min-height: 44px; padding: 0 10px; border: 1px solid var(--borde-campo); border-radius: 12px; background: var(--lienzo); color: var(--tinta); font: inherit; }
-.seccion .campo-mini input, .seccion .fila-bloque select, .seccion .fila-bloque input { background: var(--tarjeta); }
+.campo-mini input::placeholder, .fila-bloque input::placeholder, .pegar-horas textarea::placeholder { color: var(--secundario); opacity: 1; }
 .fila-bloque { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: "dia ini guion fin" "aula aula aula quitar"; gap: 6px; align-items: center; padding-bottom: 8px; border-bottom: 1px solid var(--regla); }
 .fila-bloque > select { grid-area: dia; } .fila-bloque > input[type=time]:first-of-type { grid-area: ini; } .fila-bloque > span { grid-area: guion; }
 .fila-bloque > input[type=time]:last-of-type { grid-area: fin; } .fila-bloque > input[type=text] { grid-area: aula; } .fila-bloque > button { grid-area: quitar; justify-self: end; }
 .fila-bloque input[type=time] { padding: 0 6px; }
 @media (min-width: 620px) { .fila-bloque { grid-template-columns: 4.6rem minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, 1.2fr) 44px; grid-template-areas: "dia ini guion fin aula quitar"; border-bottom: 0; padding-bottom: 0; } }
 .fila-bloque.invalida input[type=time] { border-color: var(--alerta-texto); border-width: 2px; }
-.pegar-horas textarea { width: 100%; min-height: 4.5rem; padding: 10px 12px; border: 1px solid var(--borde-campo); border-radius: 12px; background: var(--tarjeta); color: var(--tinta); font: inherit; }
+.pegar-horas textarea { width: 100%; min-height: 4.5rem; padding: 10px 12px; border: 1px solid var(--borde-campo); border-radius: 12px; background: var(--lienzo); color: var(--tinta); font: inherit; }
 .dias-libres { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 9999px; background: var(--lienzo); border: 1px solid var(--borde-campo); cursor: pointer; }
 .chip input { width: 18px; height: 18px; margin: 0; accent-color: var(--tinta); }

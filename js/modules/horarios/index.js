@@ -187,7 +187,7 @@ export default {
     const P = () => st.prefs;
     const dias = h('div.dias-libres', { role: 'group', 'aria-label': 'Días que prefieres libres' }, ...DIAS.slice(0, 6).map((d) => {
       const i = h('input', { type: 'checkbox', id: `evitar-${d.n}`, checked: P().evitarDias.includes(d.n), on: { change: () => { P().evitarDias = DIAS.filter((x) => document.getElementById(`evitar-${x.n}`)?.checked).map((x) => x.n); cambio(); } } });
-      return h('label.chip', { for: `evitar-${d.n}` }, i, h('span', {}, d.corto));
+      return h('label.chip.opcion-check', { for: `evitar-${d.n}` }, i, h('span', {}, d.corto));
     }));
     const desde = h('input', { type: 'time', id: 'pref-desde', value: P().desde != null ? aHora(P().desde) : '', on: { change: () => { P().desde = aMinutos(desde.value); cambio(); } } });
     const hasta = h('input', { type: 'time', id: 'pref-hasta', value: P().hasta != null ? aHora(P().hasta) : '', on: { change: () => { P().hasta = aMinutos(hasta.value); cambio(); } } });
