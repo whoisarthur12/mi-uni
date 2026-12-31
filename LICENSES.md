@@ -160,3 +160,72 @@ línea.
 | svg.js (`es5/output/svg.js`) | `6fdee599b240851fd27b31017e1a18802d99743ac4fae8204998997176647609` |
 | svg-fuente-tex.js (`es5/output/svg/fonts/tex.js`) | `6afb8e7f4f7f19255c4b111f4a00c06716b70ea9b977516127c054e7799d2da4` |
 | LICENSE | `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30` |
+
+### Typst (typst.ts) — `js/vendor/typst.ts-0.7.0/` y `js/vendor/typst-ts-web-compiler-0.7.0/` (ADR-023)
+Compilador de [Typst](https://typst.app) a WASM y su envoltorio de JS, **sin modificar**. Licencia Apache-2.0 (`LICENSE`;
+el paquete del compilador no trae copia propia: es la del mismo repositorio). Corre en un worker sin red; la página compila
+el WASM y le pasa las fuentes. No se usa el cargador de fuentes de `init.mjs` (tiene `new Function`, que la CSP bloquearía):
+el worker añade los bytes con `add_raw_font`.
+
+| Pieza | Fuente exacta | Verificación |
+|---|---|---|
+| typst.ts **0.7.0** | https://registry.npmjs.org/@myriaddreamin/typst.ts/-/typst.ts-0.7.0.tgz — `sha512-JtO5Td/1QesH1IBKAZtbayFNK8u2sl3iz18Y67uYqBEdcXiu3z+wpZcDDKlmVJvAcCgSjHTnuk6ZLfkYclrGGQ==`; SHA-256 del .tgz `64531402581285b5a16e578b1386884b40c54949a8e146377bc09a3652ce6bc6`; código: https://github.com/Myriad-Dreamin/typst.ts (`gitHead` `61cd6bdf5c08f508ce63406f58a92b0971ee84b8`) | `npm view @myriaddreamin/typst.ts@0.7.0 dist.integrity gitHead` |
+| typst-ts-web-compiler **0.7.0** | https://registry.npmjs.org/@myriaddreamin/typst-ts-web-compiler/-/typst-ts-web-compiler-0.7.0.tgz — `sha512-nMwMcfOBy5pABPDuVM7/u8425SxhPUM+OJe6daqqgVOT3+neCTz4JKwx2L8XasfEHTNvd0cUI07LR9q5ADo7Gw==`; SHA-256 del .tgz `07aa4e9a92632eba4898df1e09c9b91456e3c0c6e0ac8d44375979f2375e4cca`; mismo `gitHead` | `npm view @myriaddreamin/typst-ts-web-compiler@0.7.0 dist.integrity gitHead` |
+
+| Archivo (origen en el paquete) | SHA-256 |
+|---|---|
+| typst.ts-0.7.0/compiler.mjs (`dist/esm/compiler.mjs`) | `177542abd7f2e7bac627242151034a02a2b48663165a9a3af213af5e9ef0e8a8` |
+| typst.ts-0.7.0/init.mjs (`dist/esm/init.mjs`) | `c5d8390f2cb1a91b29b6f2d539ea5b19ed67247aa41ba35b76d14bc5244926f3` |
+| typst.ts-0.7.0/internal.types.mjs (`dist/esm/internal.types.mjs`) | `949173641e52b965e42e53f5f834f2ba23295aae6bfdda211728b2b6d501c68d` |
+| typst.ts-0.7.0/options.init.mjs (`dist/esm/options.init.mjs`) | `980a5ddd6f022c379264d23140346b6248fec3bc7df4a17e6931598f97920ed2` |
+| typst.ts-0.7.0/wasm.mjs (`dist/esm/wasm.mjs`) | `ea7b0961cd5c9b2d3ef3b9d92fb881f84db1b756f2664ab817bba1e51c311dcc` |
+| typst.ts-0.7.0/LICENSE y typst-ts-web-compiler-0.7.0/LICENSE | `06292ffcdd7d313747999255a8411e14933df33e24427a46d169cc5ff845227c` |
+| typst-ts-web-compiler-0.7.0/typst_ts_web_compiler.mjs (`pkg/typst_ts_web_compiler.mjs`) | `96735c6da3dd220255ba368e34c695227fc67e0b4104e7a8e039dd9bc2fc5312` |
+| typst-ts-web-compiler-0.7.0/typst_ts_web_compiler_bg.wasm (`pkg/typst_ts_web_compiler_bg.wasm`) | `1fc968438a672366dfec39c96c842c26ed29caff4eb1bcaab19a6c60867de5fd` |
+
+### Fuentes de Office — `js/vendor/fuentes-office-ubuntu24.04/` (ADR-023)
+Archivos **sin modificar** (ni subconjuntos ni renombrados: la OFL lo exige para usar el nombre reservado), tomados de los
+paquetes oficiales de Ubuntu 24.04 «noble» (`archive.ubuntu.com`). Cada paquete trae su `copyright` (copiado como
+`COPYRIGHT-<paquete>.txt`) con el texto completo de la licencia. Las cinco primeras tienen las mismas medidas que Times New
+Roman, Arial, Courier New, Calibri y Cambria; EB Garamond solo se parece a Garamond. Noto Color Emoji se descarga aparte,
+solo cuando un documento tiene emojis.
+
+| Paquete Debian/Ubuntu | Licencia | SHA-256 del .deb |
+|---|---|---|
+| `fonts-liberation` 1:2.1.5-3 (Liberation 2.1.5, https://github.com/liberationfonts/liberation-fonts) | OFL-1.1 | `065c2ab1abc9108b17d401016dc594b79750904390f095845c93bb06e1153acc` |
+| `fonts-crosextra-carlito` 20230309-2 (https://github.com/googlefonts/carlito) | OFL-1.1 | `c238087a909a4f1d1c5c1a5e1ed42ab9cb522f09ea2715e8deab6ee2751b9a01` |
+| `fonts-crosextra-caladea` 20200211-2 (https://github.com/huertatipografica/Caladea) | Apache-2.0 u OFL-1.1 | `1a85651d71331a0e07dafa5d54e9aa54b445c29ae0dacb8c7cd224b1b7baaf82` |
+| `fonts-ebgaramond` 0.016+git20210310.42d4f9f2-1 (https://github.com/georgd/EB-Garamond) | OFL-1.1 | `b74198e51e69e2509b191e141d2b4632d4147b8b7cf19b96edbe26144ee87ee0` |
+| `fonts-noto-color-emoji` 2.047-0ubuntu0.24.04.1 (https://github.com/googlefonts/noto-emoji) | OFL-1.1 (fuente), Apache-2.0 (imágenes) | `b102b62ce6a7313315223cff5e052bdf8fc0ad162c9e961ce0dc2202bc139ce2` |
+
+| Archivo | SHA-256 |
+|---|---|
+| COPYRIGHT-crosextra-caladea.txt | `fdcbde3df55bf0305856d516a80d795463824abcfce755ba76fb41d91e359e2a` |
+| COPYRIGHT-crosextra-carlito.txt | `207ec1cf5426235729d4a5b869377e41b6aacf17abd181480096a1a05ef80b65` |
+| COPYRIGHT-ebgaramond.txt | `36deb8323ecc0e8fea2a181a9b7fce65f139ae557a44e9b4606d33417218ae06` |
+| COPYRIGHT-liberation.txt | `f32df582a2aab128c07b2f7e36e7b928dc5f6bd82657b905c04f91459f9e5cf9` |
+| COPYRIGHT-noto-color-emoji.txt | `3720722d2046accb40e1696f096b57c658b0b47d74031b3d114cf7545b840b3c` |
+| Caladea-Bold.ttf | `ae3cb2dcbc925809dd29d2a44e9802211cab66be541bacbfc9c08c74b27c3742` |
+| Caladea-BoldItalic.ttf | `ccabaa7b7e2fdf253d2b1a5fa699dd8a3df8d835a9eb285ad82631a677eb76c0` |
+| Caladea-Italic.ttf | `4359a8e24f748b6447b1ff6d7a174febe70961d29f8bb8634b56dacd740a3deb` |
+| Caladea-Regular.ttf | `f1e899278b7b4491aba5b6a8253c4b04c050cc59b21865be5c37559a775153cd` |
+| Carlito-Bold.ttf | `bb5d20f79b82599ec72983597437373a80f2d2085fa91fc144fd74e876a594db` |
+| Carlito-BoldItalic.ttf | `b32928186c119599e03ca6a1ffc680fdcb7fac95772f4b95d989cf6cd3861517` |
+| Carlito-Italic.ttf | `0b019225e58d702bfedcbd35c21696769f8ee115cb6343f84c2f240312450d1c` |
+| Carlito-Regular.ttf | `f6418f708baede9789daef5d458c0f53d2a888af9820e8062934e504fedc6595` |
+| EBGaramond12-Bold.otf | `f58cd4bb02b0dfa215513b2d7033db0d86d5d25c214006dc282955795f45e00e` |
+| EBGaramond12-Italic.otf | `86368d83c243438e640106bc33fd27942a5f70962a334546d1e3b4bb4a42de05` |
+| EBGaramond12-Regular.otf | `222794214c518fc0c3913585eb1e662a69153ad460a9eb75dde87718fe992a42` |
+| LiberationMono-Bold.ttf | `626655e94dd82f3f42549daf995c921b0915fa8ab1f4b839559e8892ea41d240` |
+| LiberationMono-BoldItalic.ttf | `15eb161953e3ecc7fc05a3fec8a59e0f4e0a54a4e375736adf8e98d65981f813` |
+| LiberationMono-Italic.ttf | `a71b2c25c89da05cf0e7c4dbba8d473fdead0b181ae56165217747d2c1f39215` |
+| LiberationMono-Regular.ttf | `395fa5ab8d40c8eba390ced528744ea75a7f69aabf3e68b6f925ca0e39a27370` |
+| LiberationSans-Bold.ttf | `3973aa5054fb467dd5627245d3dc82e37bf16fe075756156a570455871351582` |
+| LiberationSans-BoldItalic.ttf | `c80fa7f2ffa0e01d4d8dcd6a6d1e43eda665222d1b4db597dde1174c456006cf` |
+| LiberationSans-Italic.ttf | `830c5fa600505fb4c1a271b4271c53c44bae43f492b2a240d0e98a3a7a380121` |
+| LiberationSans-Regular.ttf | `4659bc0c58c5028dd488ec928d41d9265db43d9b669fc14ca8b0832daca7b144` |
+| LiberationSerif-Bold.ttf | `9e66c25e20868756bf12eb24a520a4552727c9cd108f577f7ae33e3c0110e39c` |
+| LiberationSerif-BoldItalic.ttf | `379010e87421a883f7bbfa7936d23dfe0257a54ce850819b74556e9f2c615a8a` |
+| LiberationSerif-Italic.ttf | `eaeaf7f2b12544ecde64290c1fa7ec403ff70fd58b313637b265400b20249242` |
+| LiberationSerif-Regular.ttf | `705903ae1382f0150f115d6f10a30f5b2f3d6ade649c474afe6366c39174fb65` |
+| NotoColorEmoji.ttf | `93cdc4ee9aa40e2afceecc63da0ca05ec7aab4bec991ece51a6b52389f48a477` |
